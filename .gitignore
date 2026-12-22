@@ -1,0 +1,44 @@
+# Ignore everything in the WordPress root by default
+/*
+
+# Keep this .gitignore file
+!/.gitignore
+
+# Un-ignore wp-content, but ignore everything inside it by default
+!/wp-content/
+/wp-content/*
+
+# Track only your custom theme(s)
+!/wp-content/themes/
+/wp-content/themes/*
+!/wp-content/themes/encantees/
+# Uncomment if you also want to track the "ipsum" theme:
+# !/wp-content/themes/ipsum/
+
+# Uncomment later if you add custom plugins/mu-plugins:
+# !/wp-content/mu-plugins/
+# /wp-content/mu-plugins/*
+
+# Always ignore sensitive, generated, and environment files anywhere
+wp-config.php
+.htaccess
+.env
+.env.*
+*.log
+*.sql
+*.sql.gz
+*.zip
+debug.log
+
+# Dependencies & build artifacts
+node_modules/
+vendor/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+

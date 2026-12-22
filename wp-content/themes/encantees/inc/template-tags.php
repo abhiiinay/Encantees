@@ -1,0 +1,973 @@
+<?php
+/**
+ * Helper functions used by the templates.
+ *
+ * @package Encantees
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * Default values for every Customizer setting. Shared by the Customizer and the templates.
+ *
+ * @return array
+ */
+function encantees_defaults() {
+	return array(
+		// Hero.
+		'hero_eyebrow'       => __( 'YEAR-END SALE', 'encantees' ),
+		'hero_eyebrow_note'  => __( 'UP TO [XX]% OFF · UNTIL [DATE]', 'encantees' ),
+		'hero_title'         => __( 'Smell like', 'encantees' ),
+		'hero_words'         => __( 'confidence., midnight., success., yourself.', 'encantees' ),
+		'hero_text'          => __( 'Original designer and niche perfumes from the brands you love, delivered to your door. 100% authentic, always.', 'encantees' ),
+		'hero_cta_label'     => __( 'Shop the sale', 'encantees' ),
+		'hero_cta_url'       => '',
+		'hero_quiz_label'    => __( 'Find my scent in 30 seconds', 'encantees' ),
+		'hero_vertical'      => __( 'EAU DE PARFUM — 100 ML', 'encantees' ),
+		'hero_image'         => 0,
+		// Strip.
+		'marquee'            => __( "100% original perfumes\nCash on delivery\nFree shipping over ₹[AMOUNT]\nEasy [N]-day returns\nBuy any 2, get [X]% off", 'encantees' ),
+		// Products.
+		'bestsellers_count'  => 8,
+		'story_product'      => 0,
+		// Brands.
+		'brands_fallback'    => 'Azzaro, Bellavita',
+		'brands_max'         => 5,
+		'brands_url'         => '',
+		// Newsletter.
+		'newsletter_title'   => __( "First dibs on\ndrops and deals.", 'encantees' ),
+		'newsletter_text'    => __( 'New arrivals, restocks and members-only offers. One email a week, at most.', 'encantees' ),
+		'newsletter_action'  => '',
+		'newsletter_field'   => 'EMAIL',
+		'newsletter_to'      => '',
+		// Contact and social.
+		'whatsapp'           => '',
+		'contact_email'      => '',
+		'contact_phone'      => '',
+		'contact_hours'      => '',
+		'instagram'          => '',
+		'facebook'           => '',
+		'youtube'            => '',
+		// Footer.
+		'footer_tagline'     => __( 'Original perfumes from the brands you love.', 'encantees' ),
+		'footer_wordmark'    => '',
+		'footer_payments'    => __( 'UPI · Visa · Mastercard · RuPay · Net banking · COD', 'encantees' ),
+		// Deal of the day.
+		'deal_product'       => 0,
+		'deal_ends'          => '',
+		'deal_title'         => '',
+		'deal_text'          => '',
+		// Duo.
+		'duo_product_1'      => 0,
+		'duo_product_2'      => 0,
+		'duo_text'           => __( 'Buy any 2 perfumes and get an extra [X]% off at checkout. One for day, one for night, or one to give away.', 'encantees' ),
+		'duo_badge'          => __( '+ extra [X]% off at checkout', 'encantees' ),
+		// Why Encantees.
+		'why_title'          => __( 'Perfume shopping, done properly.', 'encantees' ),
+		'why_text'           => __( 'Buying perfume online should feel as safe as buying it in a store. Here’s what you get with every order.', 'encantees' ),
+		'why_items'          => __( "Only originals | Every bottle is 100% original and sealed. No testers, no copies.\nPay your way | Cash on delivery, UPI, cards or net banking. Whatever suits you.\nPacked with care | Bottles are packed to arrive safely. Free shipping on orders over ₹[AMOUNT].\nEasy returns | Changed your mind? Return unopened bottles within [N] days.", 'encantees' ),
+		'why_seal'           => __( '100% ORIGINAL · SEALED · AUTHENTIC ·', 'encantees' ),
+		// Sections on or off.
+		'show_deal'          => true,
+		'show_budget'        => true,
+		'show_duo'           => true,
+		'show_why'           => true,
+		'show_marquee'       => true,
+		'show_moods'         => true,
+		'show_bestsellers'   => true,
+		'show_story'         => true,
+		'show_quiz'          => true,
+		'show_brands'        => true,
+		'show_newsletter'    => true,
+	);
+}
+
+/**
+ * Read a theme setting with its default.
+ *
+ * @param string $key Setting key without the enc_ prefix.
+ * @return mixed
+ */
+function encantees_mod( $key ) {
+	$defaults = encantees_defaults();
+	$default  = isset( $defaults[ $key ] ) ? $defaults[ $key ] : '';
+	return get_theme_mod( 'enc_' . $key, $default );
+}
+
+/**
+ * Inline SVG icons. Static markup, safe to echo.
+ *
+ * @param string $name Icon name.
+ * @param int    $size Width and height in px.
+ * @return string
+ */
+function encantees_icon( $name, $size = 20 ) {
+	$paths = array(
+		'arrow-right' => '<path d="M5 12h14M13 6l6 6-6 6"/>',
+		'arrow-left'  => '<path d="M19 12H5M11 6l-6 6 6 6"/>',
+		'plus'        => '<path d="M12 5v14M5 12h14"/>',
+		'search'      => '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
+		'user'        => '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
+		'menu'        => '<path d="M4 7h16M4 12h16M4 17h16"/>',
+		'close'       => '<path d="M6 6l12 12M18 6L6 18"/>',
+		'check'       => '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+		'shield'      => '<path d="M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6l7-3z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>',
+		'card'        => '<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h3"/>',
+		'truck'       => '<path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z"/><circle cx="7" cy="17.5" r="1.5"/><circle cx="17" cy="17.5" r="1.5"/>',
+		'return'      => '<path d="M4 4v6h6"/><path d="M5.5 15a7 7 0 1 0 1.6-7.3L4 10"/>',
+	);
+	if ( ! isset( $paths[ $name ] ) ) {
+		return '';
+	}
+	return sprintf(
+		'<svg class="enc-icon" width="%1$d" height="%1$d" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">%2$s</svg>',
+		absint( $size ),
+		$paths[ $name ]
+	);
+}
+
+/**
+ * Shop page URL, or the home page if WooCommerce is off.
+ *
+ * @return string
+ */
+function encantees_shop_url() {
+	if ( function_exists( 'wc_get_page_permalink' ) ) {
+		return wc_get_page_permalink( 'shop' );
+	}
+	return home_url( '/' );
+}
+
+/**
+ * Link to a term by slug, or '' when the term does not exist.
+ *
+ * @param string $slug     Term slug.
+ * @param string $taxonomy Taxonomy.
+ * @return string
+ */
+function encantees_term_link( $slug, $taxonomy ) {
+	if ( ! taxonomy_exists( $taxonomy ) ) {
+		return '';
+	}
+	$term = get_term_by( 'slug', $slug, $taxonomy );
+	if ( ! $term ) {
+		return '';
+	}
+	$link = get_term_link( $term );
+	return is_wp_error( $link ) ? '' : $link;
+}
+
+/**
+ * URL of the first published page found among the slugs, or ''.
+ *
+ * @param string[] $slugs Page slugs to try.
+ * @return string
+ */
+function encantees_page_url( $slugs ) {
+	foreach ( (array) $slugs as $slug ) {
+		$page = get_page_by_path( $slug );
+		if ( $page && 'publish' === $page->post_status ) {
+			return get_permalink( $page );
+		}
+	}
+	return '';
+}
+
+/**
+ * Hero headline words, from the comma-separated setting.
+ *
+ * @return string[]
+ */
+function encantees_hero_words() {
+	$words = array_filter( array_map( 'trim', explode( ',', (string) encantees_mod( 'hero_words' ) ) ) );
+	return $words ? array_values( $words ) : array( __( 'yourself.', 'encantees' ) );
+}
+
+/**
+ * Lines of a textarea setting.
+ *
+ * @param string $key Setting key.
+ * @return string[]
+ */
+function encantees_lines( $key ) {
+	return array_values( array_filter( array_map( 'trim', preg_split( '/\r\n|\r|\n/', (string) encantees_mod( $key ) ) ) ) );
+}
+
+/* -------------------------------------------------------------------------
+ * Products
+ * ---------------------------------------------------------------------- */
+
+/**
+ * Brand name of a product. Looks at WooCommerce Brands, then a "brand" attribute, then the Scent profile field.
+ *
+ * @param WC_Product $product Product.
+ * @return string
+ */
+function encantees_product_brand( $product ) {
+	$id = $product->get_parent_id() ? $product->get_parent_id() : $product->get_id();
+
+	foreach ( array( 'product_brand', 'pwb-brand' ) as $taxonomy ) {
+		if ( taxonomy_exists( $taxonomy ) ) {
+			$terms = get_the_terms( $id, $taxonomy );
+			if ( $terms && ! is_wp_error( $terms ) ) {
+				return $terms[0]->name;
+			}
+		}
+	}
+
+	$attribute = $product->get_attribute( 'pa_brand' );
+	if ( '' === $attribute ) {
+		$attribute = $product->get_attribute( 'brand' );
+	}
+	if ( '' !== $attribute ) {
+		$parts = explode( ',', $attribute );
+		return trim( $parts[0] );
+	}
+
+	return (string) get_post_meta( $id, '_enc_brand', true );
+}
+
+/**
+ * Short display name (Scent profile field) or the product title.
+ *
+ * @param WC_Product $product Product.
+ * @return string
+ */
+function encantees_product_name( $product ) {
+	$short = (string) $product->get_meta( '_enc_short_name' );
+	return '' !== $short ? $short : $product->get_name();
+}
+
+/**
+ * Subtitle such as "Eau de Parfum · 100 ml".
+ *
+ * @param WC_Product $product Product.
+ * @return string
+ */
+function encantees_product_subtitle( $product ) {
+	return (string) $product->get_meta( '_enc_subtitle' );
+}
+
+/**
+ * Top, heart and base notes with their descriptions.
+ *
+ * @param WC_Product $product Product.
+ * @return array
+ */
+function encantees_product_notes( $product ) {
+	$notes = array();
+	foreach ( array( 'top', 'heart', 'base' ) as $stage ) {
+		$notes[ $stage ] = array(
+			'note' => (string) $product->get_meta( '_enc_' . $stage . '_note' ),
+			'desc' => (string) $product->get_meta( '_enc_' . $stage . '_desc' ),
+		);
+	}
+	return $notes;
+}
+
+/**
+ * Note names that are filled in, for the small chips on product cards.
+ *
+ * @param WC_Product $product Product.
+ * @return string[]
+ */
+function encantees_note_chips( $product ) {
+	$chips = array();
+	foreach ( encantees_product_notes( $product ) as $stage ) {
+		if ( '' !== $stage['note'] ) {
+			$chips[] = $stage['note'];
+		}
+	}
+	return $chips;
+}
+
+/**
+ * One-line pitch: Scent profile field, else the short description.
+ *
+ * @param WC_Product $product Product.
+ * @return string
+ */
+function encantees_product_pitch( $product ) {
+	$pitch = (string) $product->get_meta( '_enc_pitch' );
+	if ( '' === $pitch ) {
+		$pitch = wp_trim_words( wp_strip_all_tags( $product->get_short_description() ), 22 );
+	}
+	return $pitch;
+}
+
+/**
+ * Biggest discount on a product, as a whole percent. 0 when not on sale.
+ *
+ * @param WC_Product $product Product.
+ * @return int
+ */
+function encantees_sale_percent( $product ) {
+	if ( ! $product->is_on_sale() ) {
+		return 0;
+	}
+	$best = 0;
+	if ( $product->is_type( 'variable' ) ) {
+		$prices = $product->get_variation_prices();
+		foreach ( $prices['regular_price'] as $variation_id => $regular ) {
+			$sale = isset( $prices['sale_price'][ $variation_id ] ) ? (float) $prices['sale_price'][ $variation_id ] : 0;
+			if ( (float) $regular > 0 && $sale > 0 && $sale < (float) $regular ) {
+				$best = max( $best, ( (float) $regular - $sale ) / (float) $regular * 100 );
+			}
+		}
+	} else {
+		$regular = (float) $product->get_regular_price();
+		$sale    = (float) $product->get_sale_price();
+		if ( $regular > 0 && $sale > 0 && $sale < $regular ) {
+			$best = ( $regular - $sale ) / $regular * 100;
+		}
+	}
+	return (int) round( $best );
+}
+
+/**
+ * Sale badge markup, e.g. "−40%".
+ *
+ * @param WC_Product $product Product.
+ * @param string     $class   Extra class.
+ * @return string
+ */
+function encantees_sale_badge( $product, $class = '' ) {
+	$percent = encantees_sale_percent( $product );
+	if ( ! $percent ) {
+		return '';
+	}
+	return sprintf(
+		'<span class="enc-badge %1$s"><span class="screen-reader-text">%2$s</span><span aria-hidden="true">−%3$d%%</span></span>',
+		esc_attr( $class ),
+		/* translators: %d: discount percent. */
+		esc_html( sprintf( __( '%d percent off', 'encantees' ), $percent ) ),
+		$percent
+	);
+}
+
+/**
+ * Add-to-cart button. AJAX for simple products, a link to the product for the rest.
+ *
+ * @param WC_Product $product Product.
+ * @param array      $args    class, label, icon, icon_only.
+ */
+function encantees_add_to_cart_button( $product, $args = array() ) {
+	$args = wp_parse_args(
+		$args,
+		array(
+			'class'     => 'enc-btn enc-btn--navy',
+			'label'     => __( 'Add to cart', 'encantees' ),
+			'icon'      => '',
+			'icon_only' => false,
+		)
+	);
+
+	$name = encantees_product_name( $product );
+	$icon = $args['icon'] ? encantees_icon( $args['icon'], 20 ) : '';
+
+	if ( $product->is_type( 'simple' ) && $product->is_purchasable() && $product->is_in_stock() ) {
+		$label   = $args['icon_only'] ? '<span class="screen-reader-text">' . esc_html( $args['label'] ) . '</span>' : '<span>' . wp_kses_post( $args['label'] ) . '</span>';
+		$classes = $args['class'] . ' add_to_cart_button';
+		if ( $product->supports( 'ajax_add_to_cart' ) ) {
+			$classes .= ' ajax_add_to_cart';
+		}
+		printf(
+			'<a href="%1$s" data-quantity="1" data-product_id="%2$d" data-product_sku="%3$s" class="%4$s" aria-label="%5$s" rel="nofollow">%6$s%7$s</a>',
+			esc_url( $product->add_to_cart_url() ),
+			absint( $product->get_id() ),
+			esc_attr( $product->get_sku() ),
+			esc_attr( $classes ),
+			/* translators: %s: product name. */
+			esc_attr( sprintf( __( 'Add %s to your cart', 'encantees' ), $name ) ),
+			$label, // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above.
+			$icon   // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG.
+		);
+		return;
+	}
+
+	if ( $product->is_in_stock() ) {
+		$text = $args['icon_only'] ? '<span class="screen-reader-text">' . esc_html__( 'Choose options', 'encantees' ) . '</span>' : '<span>' . esc_html__( 'Choose options', 'encantees' ) . '</span>';
+		printf(
+			'<a href="%1$s" class="%2$s" aria-label="%3$s">%4$s%5$s</a>',
+			esc_url( $product->get_permalink() ),
+			esc_attr( $args['class'] ),
+			/* translators: %s: product name. */
+			esc_attr( sprintf( __( 'Choose options for %s', 'encantees' ), $name ) ),
+			$text, // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above.
+			$args['icon_only'] ? encantees_icon( 'arrow-right', 20 ) : '' // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG.
+		);
+		return;
+	}
+
+	printf(
+		'<span class="%1$s is-disabled" aria-disabled="true">%2$s</span>',
+		esc_attr( $args['icon_only'] ? 'enc-soldout' : $args['class'] ),
+		esc_html__( 'Sold out', 'encantees' )
+	);
+}
+
+/**
+ * Header cart count. Replaced by WooCommerce cart fragments after AJAX add-to-cart.
+ *
+ * @return string
+ */
+function encantees_cart_count() {
+	$count = 0;
+	if ( function_exists( 'WC' ) && WC()->cart ) {
+		$count = WC()->cart->get_cart_contents_count();
+	}
+	return '<span class="enc-cart__count">' . esc_html( number_format_i18n( $count ) ) . '</span>';
+}
+
+/**
+ * Product for the "scent story" section: the chosen one, else the newest product with notes filled in.
+ *
+ * @return WC_Product|null
+ */
+function encantees_get_story_product() {
+	if ( ! function_exists( 'wc_get_product' ) ) {
+		return null;
+	}
+	$id = absint( encantees_mod( 'story_product' ) );
+	if ( $id ) {
+		$product = wc_get_product( $id );
+		if ( $product && 'publish' === $product->get_status() ) {
+			return $product;
+		}
+	}
+	$found = get_posts(
+		array(
+			'post_type'      => 'product',
+			'post_status'    => 'publish',
+			'posts_per_page' => 1,
+			'fields'         => 'ids',
+			'meta_query'     => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- one small query on the home page.
+				array(
+					'key'     => '_enc_top_note',
+					'value'   => '',
+					'compare' => '!=',
+				),
+			),
+		)
+	);
+	return $found ? wc_get_product( $found[0] ) : null;
+}
+
+/**
+ * Visible products ordered by sales.
+ *
+ * @param int $limit How many.
+ * @return WC_Product[]
+ */
+function encantees_get_bestsellers( $limit = 8 ) {
+	if ( ! function_exists( 'wc_get_product' ) ) {
+		return array();
+	}
+	$ids = get_posts(
+		array(
+			'post_type'      => 'product',
+			'post_status'    => 'publish',
+			'posts_per_page' => max( 1, absint( $limit ) ),
+			'fields'         => 'ids',
+			'no_found_rows'  => true,
+			'meta_key'       => 'total_sales', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
+			'orderby'        => array(
+				'meta_value_num' => 'DESC',
+				'date'           => 'DESC',
+			),
+			'tax_query'      => array( encantees_visibility_tax_query() ), // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query
+		)
+	);
+
+	return array_values( array_filter( array_map( 'wc_get_product', $ids ) ) );
+}
+
+/**
+ * Brands to list: WooCommerce Brands terms if present, else the names typed in the Customizer.
+ *
+ * @return array[] Each item has name and url.
+ */
+function encantees_get_brands() {
+	static $brands = null;
+	if ( null !== $brands ) {
+		return $brands;
+	}
+	$brands = array();
+
+	foreach ( array( 'product_brand', 'pwb-brand', 'pa_brand' ) as $taxonomy ) {
+		if ( ! taxonomy_exists( $taxonomy ) ) {
+			continue;
+		}
+		$terms = get_terms(
+			array(
+				'taxonomy'   => $taxonomy,
+				'hide_empty' => true,
+				'orderby'    => 'count',
+				'order'      => 'DESC',
+			)
+		);
+		if ( is_wp_error( $terms ) || ! $terms ) {
+			continue;
+		}
+		foreach ( $terms as $term ) {
+			if ( 'pa_brand' === $taxonomy ) {
+				$url = add_query_arg( 'filter_brand', $term->slug, encantees_shop_url() );
+			} else {
+				$link = get_term_link( $term );
+				$url  = is_wp_error( $link ) ? encantees_shop_url() : $link;
+			}
+			$brands[] = array(
+				'name' => $term->name,
+				'url'  => $url,
+			);
+		}
+		break;
+	}
+
+	if ( ! $brands ) {
+		foreach ( array_filter( array_map( 'trim', explode( ',', (string) encantees_mod( 'brands_fallback' ) ) ) ) as $name ) {
+			$brands[] = array(
+				'name' => $name,
+				'url'  => add_query_arg(
+					array(
+						's'         => $name,
+						'post_type' => 'product',
+					),
+					home_url( '/' )
+				),
+			);
+		}
+	}
+
+	return $brands;
+}
+
+/**
+ * The five moods. Products are matched by product tag (fresh, woody, floral, spicy, oud).
+ *
+ * @return array
+ */
+function encantees_moods() {
+	$moods = array(
+		'fresh'  => array(
+			'label' => __( 'Fresh', 'encantees' ),
+			'text'  => __( 'Citrus, sea air and green leaves. Clean, bright and easy to wear every day.', 'encantees' ),
+			'notes' => array( __( 'Bergamot', 'encantees' ), __( 'Sea salt', 'encantees' ), __( 'Green tea', 'encantees' ) ),
+			'tone'  => 'light',
+		),
+		'woody'  => array(
+			'label' => __( 'Woody', 'encantees' ),
+			'text'  => __( 'Sandalwood, cedar and vetiver. Warm, grounded and smooth from morning to night.', 'encantees' ),
+			'notes' => array( __( 'Sandalwood', 'encantees' ), __( 'Cedar', 'encantees' ), __( 'Vetiver', 'encantees' ) ),
+			'tone'  => 'navy',
+		),
+		'floral' => array(
+			'label' => __( 'Floral', 'encantees' ),
+			'text'  => __( 'Rose, jasmine and tuberose. Soft, romantic and elegant.', 'encantees' ),
+			'notes' => array( __( 'Rose', 'encantees' ), __( 'Jasmine', 'encantees' ), __( 'Tuberose', 'encantees' ) ),
+			'tone'  => 'blush',
+		),
+		'spicy'  => array(
+			'label' => __( 'Spicy', 'encantees' ),
+			'text'  => __( 'Saffron, cardamom and pepper. Bold, warm and made for evenings.', 'encantees' ),
+			'notes' => array( __( 'Saffron', 'encantees' ), __( 'Cardamom', 'encantees' ), __( 'Pink pepper', 'encantees' ) ),
+			'tone'  => 'gold',
+		),
+		'oud'    => array(
+			'label' => __( 'Oud', 'encantees' ),
+			'text'  => __( 'Rich oud, amber and resin. Deep, smoky and luxurious.', 'encantees' ),
+			'notes' => array( __( 'Oud', 'encantees' ), __( 'Amber', 'encantees' ), __( 'Incense', 'encantees' ) ),
+			'tone'  => 'ink',
+		),
+	);
+
+	/**
+	 * Filter the home page moods.
+	 *
+	 * @param array $moods Moods keyed by product tag slug.
+	 */
+	return apply_filters( 'encantees_moods', $moods );
+}
+
+/**
+ * Is this product something a shopper can add with one click (simple, purchasable, in stock)?
+ *
+ * @param WC_Product $product Product.
+ * @return bool
+ */
+function encantees_is_quick_buy( $product ) {
+	return $product && $product->is_type( 'simple' ) && $product->is_purchasable() && $product->is_in_stock();
+}
+
+/**
+ * Plain-text price, e.g. ₹1,000, for labels.
+ *
+ * @param float $amount Amount.
+ * @return string
+ */
+function encantees_money( $amount ) {
+	if ( ! function_exists( 'wc_price' ) ) {
+		return (string) $amount;
+	}
+	return html_entity_decode( wp_strip_all_tags( wc_price( $amount, array( 'decimals' => 0 ) ) ), ENT_QUOTES, 'UTF-8' );
+}
+
+/**
+ * Visibility filter shared by the product queries (hides hidden and, if set, out-of-stock products).
+ *
+ * @return array A tax_query clause.
+ */
+function encantees_visibility_tax_query() {
+	$visibility = wc_get_product_visibility_term_ids();
+	$exclude    = array( $visibility['exclude-from-catalog'] );
+	if ( 'yes' === get_option( 'woocommerce_hide_out_of_stock_items' ) ) {
+		$exclude[] = $visibility['outofstock'];
+	}
+	return array(
+		'taxonomy' => 'product_visibility',
+		'field'    => 'term_taxonomy_id',
+		'terms'    => array_filter( $exclude ),
+		'operator' => 'NOT IN',
+	);
+}
+
+/**
+ * Product for "Deal of the day": the one picked in the Customizer, else the biggest discount on sale.
+ *
+ * @return WC_Product|null
+ */
+function encantees_get_deal_product() {
+	if ( ! function_exists( 'wc_get_product' ) ) {
+		return null;
+	}
+	$id = absint( encantees_mod( 'deal_product' ) );
+	if ( $id ) {
+		$product = wc_get_product( $id );
+		if ( $product && 'publish' === $product->get_status() ) {
+			return $product;
+		}
+	}
+	$best    = null;
+	$percent = 0;
+	foreach ( wc_get_product_ids_on_sale() as $sale_id ) {
+		$product = wc_get_product( $sale_id );
+		if ( $product && $product->is_type( 'variation' ) ) {
+			$product = wc_get_product( $product->get_parent_id() );
+		}
+		if ( ! $product || 'publish' !== $product->get_status() || ! $product->is_visible() ) {
+			continue;
+		}
+		$p = encantees_sale_percent( $product );
+		if ( $p > $percent ) {
+			$best    = $product;
+			$percent = $p;
+		}
+	}
+	return $best;
+}
+
+/**
+ * When the deal ends. Order: the Customizer date, the product's scheduled sale end, else midnight (site time).
+ *
+ * @param WC_Product $product Product.
+ * @return array mode (date|midnight) and timestamp (for mode date).
+ */
+function encantees_deal_end( $product ) {
+	$now = time();
+	$set = trim( (string) encantees_mod( 'deal_ends' ) );
+	if ( '' !== $set ) {
+		try {
+			$date = new DateTime( $set, wp_timezone() );
+			if ( $date->getTimestamp() > $now ) {
+				return array(
+					'mode'      => 'date',
+					'timestamp' => $date->getTimestamp(),
+				);
+			}
+		} catch ( Exception $e ) { // phpcs:ignore Generic.CodeAnalysis.EmptyStatement.DetectedCatch -- fall through to the next option.
+		}
+	}
+	$sale_end = $product->get_date_on_sale_to();
+	if ( $sale_end && $sale_end->getTimestamp() > $now ) {
+		return array(
+			'mode'      => 'date',
+			'timestamp' => $sale_end->getTimestamp(),
+		);
+	}
+	return array(
+		'mode'      => 'midnight',
+		'timestamp' => 0,
+	);
+}
+
+/**
+ * Price ranges for "Shop by budget".
+ *
+ * @return array[]
+ */
+function encantees_budget_ranges() {
+	$ranges = array(
+		array(
+			'min'    => 0,
+			'max'    => 999.99,
+			/* translators: %s: price. */
+			'tab'    => sprintf( __( 'Under %s', 'encantees' ), encantees_money( 1000 ) ),
+			'kicker' => __( 'Under', 'encantees' ),
+			'big'    => encantees_money( 1000 ),
+			'text'   => __( 'Everyday favourites, easy on the wallet.', 'encantees' ),
+			/* translators: %s: price. */
+			'cta'    => sprintf( __( 'See all under %s', 'encantees' ), encantees_money( 1000 ) ),
+		),
+		array(
+			'min'    => 1000,
+			'max'    => 1999.99,
+			'tab'    => encantees_money( 1000 ) . ' – ' . encantees_money( 1999 ),
+			/* translators: %s: price. */
+			'kicker' => sprintf( __( '%s to', 'encantees' ), encantees_money( 1000 ) ),
+			'big'    => encantees_money( 1999 ),
+			'text'   => __( 'Designer bestsellers at sale prices.', 'encantees' ),
+			'cta'    => __( 'See all in this range', 'encantees' ),
+		),
+		array(
+			'min'    => 2000,
+			'max'    => 0,
+			/* translators: %s: price. */
+			'tab'    => sprintf( __( '%s+', 'encantees' ), encantees_money( 2000 ) ),
+			'kicker' => __( 'From', 'encantees' ),
+			'big'    => encantees_money( 2000 ),
+			'text'   => __( 'Luxury and niche perfumes for the days that matter.', 'encantees' ),
+			/* translators: %s: price. */
+			'cta'    => sprintf( __( 'See all from %s', 'encantees' ), encantees_money( 2000 ) ),
+		),
+	);
+
+	/**
+	 * Filter the budget ranges. max 0 means no upper limit.
+	 *
+	 * @param array $ranges Ranges.
+	 */
+	return apply_filters( 'encantees_budget_ranges', $ranges );
+}
+
+/**
+ * Bestselling visible products whose price is in a range.
+ *
+ * @param float $min   Lowest price.
+ * @param float $max   Highest price, 0 for no limit.
+ * @param int   $limit How many.
+ * @return WC_Product[]
+ */
+function encantees_get_products_by_price( $min, $max, $limit = 3 ) {
+	if ( ! function_exists( 'wc_get_product' ) ) {
+		return array();
+	}
+	$price = $max > 0
+		? array(
+			'key'     => '_price',
+			'value'   => array( (float) $min, (float) $max ),
+			'compare' => 'BETWEEN',
+			'type'    => 'DECIMAL(10,2)',
+		)
+		: array(
+			'key'     => '_price',
+			'value'   => (float) $min,
+			'compare' => '>=',
+			'type'    => 'DECIMAL(10,2)',
+		);
+
+	$ids = get_posts(
+		array(
+			'post_type'      => 'product',
+			'post_status'    => 'publish',
+			'posts_per_page' => max( 1, absint( $limit ) ),
+			'fields'         => 'ids',
+			'no_found_rows'  => true,
+			'meta_key'       => 'total_sales', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
+			'orderby'        => array(
+				'meta_value_num' => 'DESC',
+				'date'           => 'DESC',
+			),
+			'meta_query'     => array( $price ), // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
+			'tax_query'      => array( encantees_visibility_tax_query() ), // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query
+		)
+	);
+	return array_values( array_filter( array_map( 'wc_get_product', $ids ) ) );
+}
+
+/**
+ * Two different one-click products for "Build your duo": the Customizer picks, else the top bestsellers.
+ *
+ * @return WC_Product[] Zero or two products.
+ */
+function encantees_get_duo_products() {
+	if ( ! function_exists( 'wc_get_product' ) ) {
+		return array();
+	}
+	$picked = array();
+	foreach ( array( 'duo_product_1', 'duo_product_2' ) as $key ) {
+		$product = wc_get_product( absint( encantees_mod( $key ) ) );
+		if ( encantees_is_quick_buy( $product ) && 'publish' === $product->get_status() && ! isset( $picked[ $product->get_id() ] ) ) {
+			$picked[ $product->get_id() ] = $product;
+		}
+	}
+	if ( count( $picked ) < 2 ) {
+		foreach ( encantees_get_bestsellers( 12 ) as $product ) {
+			if ( count( $picked ) >= 2 ) {
+				break;
+			}
+			if ( encantees_is_quick_buy( $product ) && ! isset( $picked[ $product->get_id() ] ) ) {
+				$picked[ $product->get_id() ] = $product;
+			}
+		}
+	}
+	return count( $picked ) >= 2 ? array_slice( array_values( $picked ), 0, 2 ) : array();
+}
+
+/**
+ * "Why Encantees" reasons from the Customizer, one per line: "Title | Text".
+ *
+ * @return array[] Each item has title and text.
+ */
+function encantees_why_items() {
+	$items = array();
+	foreach ( encantees_lines( 'why_items' ) as $line ) {
+		$parts = array_map( 'trim', explode( '|', $line, 2 ) );
+		if ( '' === $parts[0] ) {
+			continue;
+		}
+		$items[] = array(
+			'title' => $parts[0],
+			'text'  => isset( $parts[1] ) ? $parts[1] : '',
+		);
+	}
+	return $items;
+}
+
+/* -------------------------------------------------------------------------
+ * Menus
+ * ---------------------------------------------------------------------- */
+
+/**
+ * Header menu shown until a menu is assigned to "Main menu (header)".
+ */
+function encantees_primary_menu_fallback() {
+	$shop  = encantees_shop_url();
+	$items = array(
+		array( __( 'Men', 'encantees' ), encantees_term_link( 'men', 'product_cat' ), '' ),
+		array( __( 'Women', 'encantees' ), encantees_term_link( 'women', 'product_cat' ), '' ),
+		array( __( 'Unisex', 'encantees' ), encantees_term_link( 'unisex', 'product_cat' ), '' ),
+		array( __( 'Brands', 'encantees' ), encantees_mod( 'brands_url' ), '' ),
+		array( __( 'Gifts', 'encantees' ), encantees_term_link( 'gifts', 'product_cat' ), '' ),
+		array( __( 'Sale', 'encantees' ), encantees_mod( 'hero_cta_url' ), 'is-sale' ),
+	);
+	echo '<ul class="enc-menu">';
+	foreach ( $items as $item ) {
+		printf(
+			'<li class="menu-item %1$s"><a href="%2$s">%3$s</a></li>',
+			esc_attr( $item[2] ),
+			esc_url( $item[1] ? $item[1] : $shop ),
+			esc_html( $item[0] )
+		);
+	}
+	echo '</ul>';
+}
+
+/**
+ * Links for a footer column when no menu is assigned. Only pages that exist are listed.
+ *
+ * @param string $location Menu location.
+ * @return array[] Label and URL pairs.
+ */
+function encantees_footer_fallback_links( $location ) {
+	$links = array();
+
+	if ( 'footer_shop' === $location ) {
+		foreach ( array(
+			'men'    => __( 'Men', 'encantees' ),
+			'women'  => __( 'Women', 'encantees' ),
+			'unisex' => __( 'Unisex', 'encantees' ),
+			'gifts'  => __( 'Gift sets', 'encantees' ),
+		) as $slug => $label ) {
+			$url = encantees_term_link( $slug, 'product_cat' );
+			if ( $url ) {
+				$links[] = array( $label, $url );
+			}
+		}
+		$links[] = array( __( 'All perfumes', 'encantees' ), encantees_shop_url() );
+	}
+
+	if ( 'footer_help' === $location ) {
+		if ( function_exists( 'wc_get_account_endpoint_url' ) ) {
+			$links[] = array( __( 'Track your order', 'encantees' ), wc_get_account_endpoint_url( 'orders' ) );
+			$links[] = array( __( 'My account', 'encantees' ), wc_get_page_permalink( 'myaccount' ) );
+		}
+		$pages = array(
+			array( __( 'Shipping', 'encantees' ), array( 'shipping', 'shipping-policy' ) ),
+			array( __( 'Returns & refunds', 'encantees' ), array( 'refund_returns', 'returns', 'refund-policy' ) ),
+			array( __( 'FAQs', 'encantees' ), array( 'faq', 'faqs' ) ),
+			array( __( 'Contact us', 'encantees' ), array( 'contact', 'contact-us' ) ),
+		);
+		foreach ( $pages as $page ) {
+			$url = encantees_page_url( $page[1] );
+			if ( $url ) {
+				$links[] = array( $page[0], $url );
+			}
+		}
+	}
+
+	if ( 'footer_company' === $location ) {
+		$about = encantees_page_url( array( 'about', 'about-us' ) );
+		if ( $about ) {
+			$links[] = array( __( 'About us', 'encantees' ), $about );
+		}
+		$links[] = array( __( 'Scent quiz', 'encantees' ), home_url( '/#scent-quiz' ) );
+		$privacy = get_privacy_policy_url();
+		if ( $privacy ) {
+			$links[] = array( __( 'Privacy policy', 'encantees' ), $privacy );
+		}
+		if ( function_exists( 'wc_terms_and_conditions_page_id' ) && wc_terms_and_conditions_page_id() ) {
+			$links[] = array( __( 'Terms of service', 'encantees' ), get_permalink( wc_terms_and_conditions_page_id() ) );
+		}
+	}
+
+	return $links;
+}
+
+/**
+ * Print a footer column: the assigned menu, or the fallback links.
+ *
+ * @param string $location Menu location.
+ */
+function encantees_footer_menu( $location ) {
+	if ( has_nav_menu( $location ) ) {
+		wp_nav_menu(
+			array(
+				'theme_location' => $location,
+				'container'      => false,
+				'menu_class'     => 'enc-footer__list',
+				'depth'          => 1,
+			)
+		);
+		return;
+	}
+	echo '<ul class="enc-footer__list">';
+	foreach ( encantees_footer_fallback_links( $location ) as $link ) {
+		printf( '<li><a href="%1$s">%2$s</a></li>', esc_url( $link[1] ), esc_html( $link[0] ) );
+	}
+	echo '</ul>';
+}
+
+/**
+ * WhatsApp chat link from the number in the Customizer, or ''.
+ *
+ * @param string $text Optional pre-filled message.
+ * @return string
+ */
+function encantees_whatsapp_url( $text = '' ) {
+	$digits = preg_replace( '/\D+/', '', (string) encantees_mod( 'whatsapp' ) );
+	if ( ! $digits ) {
+		return '';
+	}
+	$url = 'https://wa.me/' . $digits;
+	return $text ? add_query_arg( 'text', rawurlencode( $text ), $url ) : $url;
+}

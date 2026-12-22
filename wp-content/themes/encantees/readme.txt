@@ -1,0 +1,109 @@
+=== Encantees ===
+Version: 1.1.1
+Requires: WordPress 6.3+, PHP 7.4+, WooCommerce 8.0+
+
+Custom WooCommerce theme for Encantees (Version 5 "Studio" design).
+
+Home page, top to bottom: hero · gold strip · deal of the day (live countdown) · shop by mood ·
+bestsellers · shop by budget (price tabs) · how it changes on your skin · build your duo ·
+scent quiz · why Encantees · brands · newsletter · footer.
+Royal Navy #0B1F3B + Classic Gold #D4AF37, Manrope headings + Inter body, 1650px max width.
+
+
+== 1. Install ==
+
+1. Appearance → Themes → Add New → Upload Theme → choose encantees.zip → Install Now → Activate.
+2. If you already have a theme folder called "encantees", WordPress asks to
+   "Replace current with uploaded". Choose that. (Copy out any edits you made to the old files first.)
+3. WooCommerce → Settings → Products → tick "Enable AJAX add to cart buttons on archives" → Save.
+   This lets the home page add to cart without reloading.
+
+
+== 2. Products (Products → Edit) ==
+
+Each product has a new "Scent profile" tab in the Product data box:
+
+  Short name ........ shown on the home page instead of the long title, e.g. "CEO Man Intense"
+  Subtitle .......... e.g. "Eau de Parfum · 100 ml"
+  Brand ............. only if you do not use Products → Brands
+  One-line pitch .... shown as the scent quiz result
+  Top / Heart / Base note + description ... used by "How it changes on your skin"
+
+Example for Azzaro Wanted Eau de Parfum:
+  Short name: Wanted Eau de Parfum
+  Top note: Juniper   — It opens crisp and bright. Juniper berries give a fresh, gin-like lift with a hint of spice.
+  Heart note: Sage    — The heart turns warmer and more herbal as sage comes through.
+  Base note: Vetiver  — It settles into an earthy, woody vetiver finish that stays close to the skin.
+
+So the moods, quiz and menu find the right products:
+  Product tags ........ fresh, woody, floral, spicy, oud        (Shop by mood + quiz)
+  Product categories .. men, women, unisex, gifts               (menu + quiz)
+  Products → Brands ... Azzaro, Bellavita, ...                  (hero brands row + brands list)
+Use exactly these slugs (lower case).
+
+
+== 3. Menus (Appearance → Menus) ==
+
+Create a menu, tick "Main menu (header)" and add Men, Women, Unisex, Brands, Gifts, Sale.
+A menu item called "Sale" turns gold automatically.
+Until you assign a menu, the header shows those six links for you.
+Footer columns: assign menus to "Footer: Shop", "Footer: Help", "Footer: Company" (optional —
+without them the footer lists the pages that exist, like My account and Privacy policy).
+
+
+== 4. Home page settings (Appearance → Customize → Encantees home page) ==
+
+  Hero ............... sale label, headline, rotating gold words, button, bottle image
+  Gold strip ......... one message per line — replace [AMOUNT], [N], [X] with your real numbers
+  Products and brands  how many bestsellers, which product tells the "scent story"
+  Newsletter ......... Mailchimp/Brevo form URL, or leave empty and sign-ups are emailed to you
+  Contact and social . email, phone, hours, Instagram, Facebook, YouTube, WhatsApp number
+  Deal of the day .... which product (must be on sale; automatic = biggest discount), end date,
+                       headline and text. No end date = the product's scheduled sale end, or midnight daily
+  Duo and Why ........ the two duo perfumes (automatic = bestsellers), duo offer text,
+                       the four "Why Encantees" reasons (one per line: Title | Text), seal words
+  Footer ............. tagline, giant word, payment methods line
+  Show or hide ....... switch any home page section on or off
+
+The hero label "UP TO [XX]% OFF · UNTIL [DATE]" is a placeholder: change it before going live.
+
+
+== 5. Files ==
+
+  style.css ................ theme header
+  functions.php ............ loads the files in /inc
+  inc/setup.php ............ theme supports, menus
+  inc/enqueue.php .......... CSS, JS, font preload
+  inc/template-tags.php .... helpers (products, brands, buttons, defaults)
+  inc/customizer.php ....... Customizer settings
+  inc/woocommerce.php ...... cart count, −% sale badge, brand + notes on product pages
+  inc/product-fields.php ... "Scent profile" product tab
+  inc/newsletter.php ....... newsletter form handler (nonce, honeypot, rate limit)
+  front-page.php ........... home page
+  template-parts/home/ ..... hero, marquee, deal, moods, bestsellers, budget, story, duo, quiz,
+                             why, brands, newsletter
+  template-parts/product-card.php
+  header.php, footer.php, page.php, single.php, index.php, 404.php, woocommerce.php
+  assets/css/main.css ...... all theme styles (colours are CSS variables at the top)
+  assets/css/woocommerce.css shop, product, cart, checkout styles
+  assets/js/main.js ........ menu, search, rotating words, moods, rail, stages, quiz, countdown,
+                             budget tabs, duo (adds both to cart), toast
+  assets/fonts/ ............ Manrope + Inter (SIL Open Font License)
+  assets/img/hero-bottle.webp
+
+
+== Offers: set them up in WooCommerce too ==
+
+The theme shows your offers; WooCommerce applies them.
+  Deal of the day .... put the product on sale (Products → Edit → Sale price). To end the deal on a
+                       date, click "Schedule" next to the sale price; the countdown uses that date.
+  Build your duo ..... the "extra [X]% off" needs a real rule: a coupon (Marketing → Coupons) or a
+                       discount plugin for "buy 2". Then replace [X] in the Customizer text.
+  Shop by budget ..... tabs are Under ₹1,000, ₹1,000–₹1,999 and ₹2,000+. A tab with no products is hidden.
+
+
+== Notes ==
+
+* Newsletter emails need your site to send mail. If test sign-ups never arrive, install an SMTP plugin.
+* Change colours in one place: the :root variables at the top of assets/css/main.css.
+* Max width: --enc-max (1650px) in the same place.

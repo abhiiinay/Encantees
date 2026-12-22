@@ -1,0 +1,258 @@
+<?php
+/**
+ * Customizer: everything on the home page that you may want to change without code.
+ * Appearance → Customize → Encantees home page.
+ *
+ * @package Encantees
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * Sanitize a checkbox.
+ *
+ * @param mixed $value Value.
+ * @return bool
+ */
+function encantees_sanitize_checkbox( $value ) {
+	return (bool) $value;
+}
+
+/**
+ * Sanitize a form field name (letters, numbers, _ - [ ]).
+ *
+ * @param string $value Value.
+ * @return string
+ */
+function encantees_sanitize_field_name( $value ) {
+	$value = preg_replace( '/[^A-Za-z0-9_\-\[\]]/', '', (string) $value );
+	return '' !== $value ? $value : 'EMAIL';
+}
+
+/**
+ * Sanitize a date and time like 2026-12-31 23:59 (or empty).
+ *
+ * @param string $value Value.
+ * @return string
+ */
+function encantees_sanitize_datetime( $value ) {
+	$value = trim( (string) $value );
+	return preg_match( '/^\d{4}-\d{2}-\d{2}( \d{1,2}:\d{2})?$/', $value ) ? $value : '';
+}
+
+/**
+ * Sanitize a product choice: a published product ID or 0.
+ *
+ * @param mixed $value Value.
+ * @return int
+ */
+function encantees_sanitize_product( $value ) {
+	$id = absint( $value );
+	return ( $id && 'product' === get_post_type( $id ) ) ? $id : 0;
+}
+
+/**
+ * Product dropdown choices for the Customizer.
+ *
+ * @return array
+ */
+function encantees_product_choices() {
+	$choices = array( 0 => __( '— Pick automatically —', 'encantees' ) );
+	$ids     = get_posts(
+		array(
+			'post_type'      => 'product',
+			'post_status'    => 'publish',
+			'posts_per_page' => 300,
+			'orderby'        => 'title',
+			'order'          => 'ASC',
+			'fields'         => 'ids',
+		)
+	);
+	foreach ( $ids as $id ) {
+		$choices[ $id ] = get_the_title( $id );
+	}
+	return $choices;
+}
+
+/**
+ * Register settings and controls.
+ *
+ * @param WP_Customize_Manager $wp_customize Customizer.
+ */
+function encantees_customize_register( $wp_customize ) {
+	$defaults = encantees_defaults();
+
+	$wp_customize->add_panel(
+		'encantees_home',
+		array(
+			'title'    => __( 'Encantees home page', 'encantees' ),
+			'priority' => 30,
+		)
+	);
+
+	$sections = array(
+		'encantees_hero'       => __( 'Hero', 'encantees' ),
+		'encantees_strip'      => __( 'Gold strip', 'encantees' ),
+		'encantees_products'   => __( 'Products and brands', 'encantees' ),
+		'encantees_newsletter' => __( 'Newsletter and WhatsApp', 'encantees' ),
+		'encantees_contact'    => __( 'Contact and social', 'encantees' ),
+		'encantees_footer'     => __( 'Footer', 'encantees' ),
+		'encantees_deal'       => __( 'Deal of the day', 'encantees' ),
+		'encantees_duo_why'    => __( 'Duo and Why Encantees', 'encantees' ),
+		'encantees_sections'   => __( 'Show or hide sections', 'encantees' ),
+	);
+	foreach ( $sections as $id => $title ) {
+		$wp_customize->add_section(
+			$id,
+			array(
+				'title' => $title,
+				'panel' => 'encantees_home',
+			)
+		);
+	}
+
+	$is_woo = class_exists( 'WooCommerce' );
+
+	// key => array( section, type, label, sanitize, description ).
+	$fields = array(
+		'hero_eyebrow'      => array( 'encantees_hero', 'text', __( 'Small label (gold)', 'encantees' ), 'sanitize_text_field' ),
+		'hero_eyebrow_note' => array( 'encantees_hero', 'text', __( 'Small label (grey)', 'encantees' ), 'sanitize_text_field' ),
+		'hero_title'        => array( 'encantees_hero', 'text', __( 'Headline', 'encantees' ), 'sanitize_text_field' ),
+		'hero_words'        => array( 'encantees_hero', 'text', __( 'Rotating gold words', 'encantees' ), 'sanitize_text_field', __( 'Separate with commas.', 'encantees' ) ),
+		'hero_text'         => array( 'encantees_hero', 'textarea', __( 'Text under the headline', 'encantees' ), 'sanitize_textarea_field' ),
+		'hero_cta_label'    => array( 'encantees_hero', 'text', __( 'Gold button text', 'encantees' ), 'sanitize_text_field' ),
+		'hero_cta_url'      => array( 'encantees_hero', 'url', __( 'Gold button link (also the menu "Sale" link)', 'encantees' ), 'esc_url_raw', __( 'Leave empty to link to the shop.', 'encantees' ) ),
+		'hero_quiz_label'   => array( 'encantees_hero', 'text', __( 'Quiz link text', 'encantees' ), 'sanitize_text_field' ),
+		'hero_vertical'     => array( 'encantees_hero', 'text', __( 'Vertical text beside the bottle', 'encantees' ), 'sanitize_text_field' ),
+		'marquee'           => array( 'encantees_strip', 'textarea', __( 'Strip messages', 'encantees' ), 'sanitize_textarea_field', __( 'One message per line. Replace the [BRACKETS] with your real numbers.', 'encantees' ) ),
+		'bestsellers_count' => array( 'encantees_products', 'number', __( 'How many bestsellers to show', 'encantees' ), 'absint' ),
+		'brands_fallback'   => array( 'encantees_products', 'text', __( 'Brand names', 'encantees' ), 'sanitize_text_field', __( 'Used only when WooCommerce Brands has no brands yet. Separate with commas.', 'encantees' ) ),
+		'brands_max'        => array( 'encantees_products', 'number', __( 'How many brands to list', 'encantees' ), 'absint' ),
+		'brands_url'        => array( 'encantees_products', 'url', __( '"All brands" link', 'encantees' ), 'esc_url_raw' ),
+		'newsletter_title'  => array( 'encantees_newsletter', 'textarea', __( 'Heading', 'encantees' ), 'sanitize_textarea_field' ),
+		'newsletter_text'   => array( 'encantees_newsletter', 'textarea', __( 'Text', 'encantees' ), 'sanitize_textarea_field' ),
+		'newsletter_action' => array( 'encantees_newsletter', 'url', __( 'Mailing list form URL (optional)', 'encantees' ), 'esc_url_raw', __( 'From Mailchimp, Brevo and similar. Leave empty and new sign-ups are emailed to you instead.', 'encantees' ) ),
+		'newsletter_field'  => array( 'encantees_newsletter', 'text', __( 'Email field name for that form', 'encantees' ), 'encantees_sanitize_field_name', __( 'Mailchimp uses EMAIL.', 'encantees' ) ),
+		'newsletter_to'     => array( 'encantees_newsletter', 'email', __( 'Send sign-ups to', 'encantees' ), 'sanitize_email', __( 'Empty = the site admin email.', 'encantees' ) ),
+		'whatsapp'          => array( 'encantees_newsletter', 'text', __( 'WhatsApp number', 'encantees' ), 'sanitize_text_field', __( 'With country code, e.g. 91XXXXXXXXXX. Empty hides the WhatsApp links.', 'encantees' ) ),
+		'contact_email'     => array( 'encantees_contact', 'email', __( 'Email', 'encantees' ), 'sanitize_email' ),
+		'contact_phone'     => array( 'encantees_contact', 'text', __( 'Phone', 'encantees' ), 'sanitize_text_field' ),
+		'contact_hours'     => array( 'encantees_contact', 'text', __( 'Opening hours', 'encantees' ), 'sanitize_text_field', __( 'e.g. Mon–Sat, 10am–7pm', 'encantees' ) ),
+		'instagram'         => array( 'encantees_contact', 'url', __( 'Instagram URL', 'encantees' ), 'esc_url_raw' ),
+		'facebook'          => array( 'encantees_contact', 'url', __( 'Facebook URL', 'encantees' ), 'esc_url_raw' ),
+		'youtube'           => array( 'encantees_contact', 'url', __( 'YouTube URL', 'encantees' ), 'esc_url_raw' ),
+		'deal_ends'         => array( 'encantees_deal', 'text', __( 'Deal ends (optional)', 'encantees' ), 'encantees_sanitize_datetime', __( 'Format: 2026-12-31 23:59. Empty = the product’s sale end date, or midnight every day.', 'encantees' ) ),
+		'deal_title'        => array( 'encantees_deal', 'text', __( 'Headline (optional)', 'encantees' ), 'sanitize_text_field', __( 'Empty = the product name. The discount is added after it.', 'encantees' ) ),
+		'deal_text'         => array( 'encantees_deal', 'textarea', __( 'Text (optional)', 'encantees' ), 'sanitize_textarea_field', __( 'Empty = the product’s one-line pitch.', 'encantees' ) ),
+		'duo_text'          => array( 'encantees_duo_why', 'textarea', __( 'Duo: text', 'encantees' ), 'sanitize_textarea_field', __( 'Set up the real discount in WooCommerce (a coupon or a discount rule), then put its number here.', 'encantees' ) ),
+		'duo_badge'         => array( 'encantees_duo_why', 'text', __( 'Duo: offer line', 'encantees' ), 'sanitize_text_field' ),
+		'why_title'         => array( 'encantees_duo_why', 'text', __( 'Why Encantees: heading', 'encantees' ), 'sanitize_text_field' ),
+		'why_text'          => array( 'encantees_duo_why', 'textarea', __( 'Why Encantees: text', 'encantees' ), 'sanitize_textarea_field' ),
+		'why_items'         => array( 'encantees_duo_why', 'textarea', __( 'Why Encantees: reasons', 'encantees' ), 'sanitize_textarea_field', __( 'One per line: Title | Text. Up to four look best.', 'encantees' ) ),
+		'why_seal'          => array( 'encantees_duo_why', 'text', __( 'Why Encantees: words around the seal', 'encantees' ), 'sanitize_text_field' ),
+		'footer_tagline'    => array( 'encantees_footer', 'text', __( 'Tagline', 'encantees' ), 'sanitize_text_field' ),
+		'footer_wordmark'   => array( 'encantees_footer', 'text', __( 'Giant word', 'encantees' ), 'sanitize_text_field', __( 'Empty = your site title.', 'encantees' ) ),
+		'footer_payments'   => array( 'encantees_footer', 'text', __( 'Payment methods line', 'encantees' ), 'sanitize_text_field' ),
+	);
+
+	foreach ( $fields as $key => $field ) {
+		$wp_customize->add_setting(
+			'enc_' . $key,
+			array(
+				'default'           => $defaults[ $key ],
+				'sanitize_callback' => $field[3],
+			)
+		);
+		$control = array(
+			'section' => $field[0],
+			'type'    => $field[1],
+			'label'   => $field[2],
+		);
+		if ( isset( $field[4] ) ) {
+			$control['description'] = $field[4];
+		}
+		$wp_customize->add_control( 'enc_' . $key, $control );
+	}
+
+	// Hero bottle image.
+	$wp_customize->add_setting(
+		'enc_hero_image',
+		array(
+			'default'           => 0,
+			'sanitize_callback' => 'absint',
+		)
+	);
+	$wp_customize->add_control(
+		new WP_Customize_Media_Control(
+			$wp_customize,
+			'enc_hero_image',
+			array(
+				'section'     => 'encantees_hero',
+				'label'       => __( 'Bottle image', 'encantees' ),
+				'description' => __( 'A PNG with a transparent background works best, about 740 × 1290 px. Empty = the Bellavita bottle that comes with the theme.', 'encantees' ),
+				'mime_type'   => 'image',
+			)
+		)
+	);
+
+	if ( $is_woo ) {
+		$products = encantees_product_choices();
+		$pickers  = array(
+			'story_product' => array( 'encantees_products', __( 'Product in "How it changes on your skin"', 'encantees' ), __( 'Fill in its notes under Products → Edit → Scent profile.', 'encantees' ) ),
+			'deal_product'  => array( 'encantees_deal', __( 'Deal product', 'encantees' ), __( 'Must be on sale. Automatic = the biggest discount in the store.', 'encantees' ) ),
+			'duo_product_1' => array( 'encantees_duo_why', __( 'Duo: first perfume', 'encantees' ), __( 'Automatic = your bestsellers.', 'encantees' ) ),
+			'duo_product_2' => array( 'encantees_duo_why', __( 'Duo: second perfume', 'encantees' ), '' ),
+		);
+		foreach ( $pickers as $key => $picker ) {
+			$wp_customize->add_setting(
+				'enc_' . $key,
+				array(
+					'default'           => 0,
+					'sanitize_callback' => 'encantees_sanitize_product',
+				)
+			);
+			$wp_customize->add_control(
+				'enc_' . $key,
+				array(
+					'section'     => $picker[0],
+					'type'        => 'select',
+					'label'       => $picker[1],
+					'description' => $picker[2],
+					'choices'     => $products,
+				)
+			);
+		}
+	}
+
+	$toggles = array(
+		'show_marquee'     => __( 'Gold strip', 'encantees' ),
+		'show_deal'        => __( 'Deal of the day', 'encantees' ),
+		'show_moods'       => __( 'Shop by mood', 'encantees' ),
+		'show_bestsellers' => __( 'Bestsellers', 'encantees' ),
+		'show_budget'      => __( 'Shop by budget', 'encantees' ),
+		'show_story'       => __( 'How it changes on your skin', 'encantees' ),
+		'show_duo'         => __( 'Build your duo', 'encantees' ),
+		'show_quiz'        => __( 'Scent quiz', 'encantees' ),
+		'show_why'         => __( 'Why Encantees', 'encantees' ),
+		'show_brands'      => __( 'Brands', 'encantees' ),
+		'show_newsletter'  => __( 'Newsletter', 'encantees' ),
+	);
+	foreach ( $toggles as $key => $label ) {
+		$wp_customize->add_setting(
+			'enc_' . $key,
+			array(
+				'default'           => true,
+				'sanitize_callback' => 'encantees_sanitize_checkbox',
+			)
+		);
+		$wp_customize->add_control(
+			'enc_' . $key,
+			array(
+				'section' => 'encantees_sections',
+				'type'    => 'checkbox',
+				'label'   => $label,
+			)
+		);
+	}
+}
+add_action( 'customize_register', 'encantees_customize_register' );

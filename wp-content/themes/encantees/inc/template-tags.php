@@ -15,15 +15,20 @@ defined( 'ABSPATH' ) || exit;
 function encantees_defaults() {
 	return array(
 		// Hero.
-		'hero_eyebrow'       => __( 'YEAR-END SALE', 'encantees' ),
-		'hero_eyebrow_note'  => __( 'UP TO [XX]% OFF · UNTIL [DATE]', 'encantees' ),
-		'hero_title'         => __( 'Smell like', 'encantees' ),
-		'hero_words'         => __( 'confidence., midnight., success., yourself.', 'encantees' ),
-		'hero_text'          => __( 'Original designer and niche perfumes from the brands you love, delivered to your door. 100% authentic, always.', 'encantees' ),
+		'hero_issue_left'    => __( 'The year-end edit', 'encantees' ),
+		'hero_issue_mid'     => __( 'Original perfumes, delivered', 'encantees' ),
+		'hero_issue_right'   => '',
+		'hero_wordmark'      => '',
+		'hero_title'         => __( 'Original perfumes from the brands you love', 'encantees' ),
+		'hero_eyebrow'       => __( 'The sale', 'encantees' ),
+		'hero_sale_title'    => __( "Up to [XX]%\noff designer\nperfumes.", 'encantees' ),
+		'hero_text'          => __( 'Until [DATE]. Every bottle original and sealed.', 'encantees' ),
 		'hero_cta_label'     => __( 'Shop the sale', 'encantees' ),
 		'hero_cta_url'       => '',
-		'hero_quiz_label'    => __( 'Find my scent in 30 seconds', 'encantees' ),
-		'hero_vertical'      => __( 'EAU DE PARFUM — 100 ML', 'encantees' ),
+		'hero_quiz_label'    => __( 'Find your scent in 30 seconds', 'encantees' ),
+		'hero_duo'           => __( 'Buy any 2, get [X]% off', 'encantees' ),
+		'hero_badge_kicker'  => __( 'New in', 'encantees' ),
+		'hero_badge_name'    => __( 'CEO Man Intense', 'encantees' ),
 		'hero_image'         => 0,
 		// Strip.
 		'marquee'            => __( "100% original perfumes\nCash on delivery\nFree shipping over ₹[AMOUNT]\nEasy [N]-day returns\nBuy any 2, get [X]% off", 'encantees' ),
@@ -171,16 +176,6 @@ function encantees_page_url( $slugs ) {
 		}
 	}
 	return '';
-}
-
-/**
- * Hero headline words, from the comma-separated setting.
- *
- * @return string[]
- */
-function encantees_hero_words() {
-	$words = array_filter( array_map( 'trim', explode( ',', (string) encantees_mod( 'hero_words' ) ) ) );
-	return $words ? array_values( $words ) : array( __( 'yourself.', 'encantees' ) );
 }
 
 /**

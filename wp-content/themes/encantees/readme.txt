@@ -38,7 +38,7 @@ Example for Azzaro Wanted Eau de Parfum:
 So the moods, quiz and menu find the right products:
   Product tags ........ fresh, woody, floral, spicy, oud        (Shop by mood + quiz)
   Product categories .. men, women, unisex, gifts               (menu + quiz)
-  Products → Brands ... Azzaro, Bellavita, ...                  (hero brands row + brands list)
+  Products → Brands ... Azzaro, Bellavita, ...                  (hero "On the shelf" + brands list)
 Use exactly these slugs (lower case).
 
 
@@ -53,7 +53,10 @@ without them the footer lists the pages that exist, like My account and Privacy 
 
 == 4. Home page settings (Appearance → Customize → Encantees home page) ==
 
-  Hero ............... sale label, headline, rotating gold words, button, bottle image
+  Hero ............... magazine cover: top line, big word (empty = site title), sale headline and
+                       text, button, quiz link, duo offer, round badge, bottle image.
+                       "Inside" is filled in by itself from the "How it changes on your skin" product,
+                       and "On the shelf" from your brands.
   Gold strip ......... one message per line — replace [AMOUNT], [N], [X] with your real numbers
   Products and brands  how many bestsellers, which product tells the "scent story"
   Newsletter ......... Mailchimp/Brevo form URL, or leave empty and sign-ups are emailed to you
@@ -65,7 +68,7 @@ without them the footer lists the pages that exist, like My account and Privacy 
   Footer ............. tagline, giant word, payment methods line
   Show or hide ....... switch any home page section on or off
 
-The hero label "UP TO [XX]% OFF · UNTIL [DATE]" is a placeholder: change it before going live.
+The hero's "[XX]%", "[DATE]" and "[X]%" are placeholders: change them before going live.
 
 
 == 5. Files ==
@@ -79,14 +82,12 @@ The hero label "UP TO [XX]% OFF · UNTIL [DATE]" is a placeholder: change it bef
   inc/woocommerce.php ...... cart count, −% sale badge, brand + notes on product pages
   inc/product-fields.php ... "Scent profile" product tab
   inc/newsletter.php ....... newsletter form handler (nonce, honeypot, rate limit)
-  front-page.php ........... home page
-  template-parts/home/ ..... hero, marquee, deal, moods, bestsellers, budget, story, duo, quiz,
-                             why, brands, newsletter
+  front-page.php ........... the whole home page: all 12 sections, in order, in this one file
   template-parts/product-card.php
   header.php, footer.php, page.php, single.php, index.php, 404.php, woocommerce.php
   assets/css/main.css ...... all theme styles (colours are CSS variables at the top)
   assets/css/woocommerce.css shop, product, cart, checkout styles
-  assets/js/main.js ........ menu, search, rotating words, moods, rail, stages, quiz, countdown,
+  assets/js/main.js ........ menu, search, moods, rail, stages, quiz, countdown,
                              budget tabs, duo (adds both to cart), toast
   assets/fonts/ ............ Manrope + Inter (SIL Open Font License)
   assets/img/hero-bottle.webp

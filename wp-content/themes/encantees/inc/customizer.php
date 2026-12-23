@@ -93,12 +93,13 @@ function encantees_customize_register( $wp_customize ) {
 	$sections = array(
 		'encantees_hero'       => __( 'Hero', 'encantees' ),
 		'encantees_strip'      => __( 'Gold strip', 'encantees' ),
-		'encantees_products'   => __( 'Products and brands', 'encantees' ),
+		'encantees_products'   => __( 'Products', 'encantees' ),
 		'encantees_newsletter' => __( 'Newsletter and WhatsApp', 'encantees' ),
 		'encantees_contact'    => __( 'Contact and social', 'encantees' ),
 		'encantees_footer'     => __( 'Footer', 'encantees' ),
 		'encantees_deal'       => __( 'Deal of the day', 'encantees' ),
 		'encantees_duo_why'    => __( 'Duo and Why Encantees', 'encantees' ),
+		'encantees_making'     => __( 'How it’s made', 'encantees' ),
 		'encantees_sections'   => __( 'Show or hide sections', 'encantees' ),
 	);
 	foreach ( $sections as $id => $title ) {
@@ -131,9 +132,11 @@ function encantees_customize_register( $wp_customize ) {
 		'hero_badge_name'   => array( 'encantees_hero', 'text', __( 'Round badge: perfume name', 'encantees' ), 'sanitize_text_field', __( 'Match it to the bottle image. Empty hides the badge.', 'encantees' ) ),
 		'marquee'           => array( 'encantees_strip', 'textarea', __( 'Strip messages', 'encantees' ), 'sanitize_textarea_field', __( 'One message per line. Replace the [BRACKETS] with your real numbers.', 'encantees' ) ),
 		'bestsellers_count' => array( 'encantees_products', 'number', __( 'How many bestsellers to show', 'encantees' ), 'absint' ),
-		'brands_fallback'   => array( 'encantees_products', 'text', __( 'Brand names', 'encantees' ), 'sanitize_text_field', __( 'Used only when WooCommerce Brands has no brands yet. Separate with commas.', 'encantees' ) ),
-		'brands_max'        => array( 'encantees_products', 'number', __( 'How many brands to list', 'encantees' ), 'absint' ),
-		'brands_url'        => array( 'encantees_products', 'url', __( '"All brands" link', 'encantees' ), 'esc_url_raw' ),
+		'making_title'      => array( 'encantees_making', 'textarea', __( 'Heading', 'encantees' ), 'sanitize_textarea_field', __( 'Each line here is a line on the page.', 'encantees' ) ),
+		'making_text'       => array( 'encantees_making', 'textarea', __( 'Text beside the heading', 'encantees' ), 'sanitize_textarea_field' ),
+		'making_steps'      => array( 'encantees_making', 'textarea', __( 'Steps', 'encantees' ), 'sanitize_textarea_field', __( 'One step per line: Title | Short line | Text | Fact. The bottle fills up step by step, and the last step shows "On its way". Replace the [BRACKETS] with your real facts.', 'encantees' ) ),
+		'making_cta_label'  => array( 'encantees_making', 'text', __( 'Button text', 'encantees' ), 'sanitize_text_field' ),
+		'making_cta_url'    => array( 'encantees_making', 'url', __( 'Button link', 'encantees' ), 'esc_url_raw', __( 'Leave empty to link to the shop.', 'encantees' ) ),
 		'newsletter_title'  => array( 'encantees_newsletter', 'textarea', __( 'Heading', 'encantees' ), 'sanitize_textarea_field' ),
 		'newsletter_text'   => array( 'encantees_newsletter', 'textarea', __( 'Text', 'encantees' ), 'sanitize_textarea_field' ),
 		'newsletter_action' => array( 'encantees_newsletter', 'url', __( 'Mailing list form URL (optional)', 'encantees' ), 'esc_url_raw', __( 'From Mailchimp, Brevo and similar. Leave empty and new sign-ups are emailed to you instead.', 'encantees' ) ),
@@ -194,7 +197,7 @@ function encantees_customize_register( $wp_customize ) {
 			array(
 				'section'     => 'encantees_hero',
 				'label'       => __( 'Bottle image', 'encantees' ),
-				'description' => __( 'A PNG with a transparent background works best, about 740 × 1290 px. Empty = the Bellavita bottle that comes with the theme.', 'encantees' ),
+				'description' => __( 'Your Encantees bottle. A PNG or WebP with a transparent background works best, about 740 × 1290 px. Empty = the sample bottle that comes with the theme.', 'encantees' ),
 				'mime_type'   => 'image',
 			)
 		)
@@ -239,7 +242,7 @@ function encantees_customize_register( $wp_customize ) {
 		'show_duo'         => __( 'Build your duo', 'encantees' ),
 		'show_quiz'        => __( 'Scent quiz', 'encantees' ),
 		'show_why'         => __( 'Why Encantees', 'encantees' ),
-		'show_brands'      => __( 'Brands', 'encantees' ),
+		'show_making'      => __( 'How it’s made', 'encantees' ),
 		'show_newsletter'  => __( 'Newsletter', 'encantees' ),
 	);
 	foreach ( $toggles as $key => $label ) {

@@ -6,7 +6,7 @@
  *  2. Gold strip                  8. Build your duo
  *  3. Deal of the day             9. Scent quiz
  *  4. Shop by mood               10. Why Encantees
- *  5. Bestsellers                11. Brands
+ *  5. Bestsellers                11. How it’s made
  *  6. Shop by budget             12. Newsletter
  *
  * Sections 2–12 can be switched off in
@@ -30,14 +30,15 @@ if ( $encantees_story ) {
 		}
 	}
 }
-$encantees_pair = encantees_mod( 'show_duo' ) ? encantees_get_duo_products() : array();
+$encantees_pair   = encantees_mod( 'show_duo' ) ? encantees_get_duo_products() : array();
+$encantees_making = encantees_mod( 'show_making' ) ? encantees_making_steps() : array();
 ?>
 <div class="enc-home">
 
 	<?php
 	/*
 	 * 1. Hero: a magazine cover. The big word is your site title, the left column is the sale,
-	 * the right column points to the quiz, the duo offer and your brands.
+	 * the right column points to the quiz, the duo offer and how it's made.
 	 */
 	$encantees_image_id   = absint( encantees_mod( 'hero_image' ) );
 	$encantees_cta_url    = encantees_mod( 'hero_cta_url' ) ? encantees_mod( 'hero_cta_url' ) : encantees_shop_url();
@@ -47,9 +48,6 @@ $encantees_pair = encantees_mod( 'show_duo' ) ? encantees_get_duo_products() : a
 		'mid'   => encantees_mod( 'hero_issue_mid' ),
 		'right' => encantees_mod( 'hero_issue_right' ) ? encantees_mod( 'hero_issue_right' ) : wp_date( 'F Y' ),
 	);
-	$encantees_all_brands = encantees_get_brands();
-	$encantees_shelf      = array_slice( $encantees_all_brands, 0, 3 );
-	$encantees_shelf_more = count( $encantees_all_brands ) - count( $encantees_shelf );
 	$encantees_has_quiz   = encantees_mod( 'show_quiz' ) && encantees_mod( 'hero_quiz_label' );
 	$encantees_has_duo    = count( $encantees_pair ) >= 2;
 	$encantees_duo_line   = encantees_mod( 'hero_duo' );
@@ -173,23 +171,11 @@ $encantees_pair = encantees_mod( 'show_duo' ) ? encantees_get_duo_products() : a
 							</div>
 						<?php endif; ?>
 
-						<?php if ( $encantees_shelf ) : ?>
+						<?php if ( $encantees_making ) : ?>
 							<div class="enc-cover__item">
-								<p class="enc-cover__kicker"><?php esc_html_e( 'On the shelf', 'encantees' ); ?></p>
-								<p class="enc-cover__shelf">
-									<?php foreach ( $encantees_shelf as $encantees_i => $encantees_brand ) : ?>
-										<?php echo $encantees_i ? '<span aria-hidden="true">·</span>' : ''; ?>
-										<a href="<?php echo esc_url( $encantees_brand['url'] ); ?>"><?php echo esc_html( $encantees_brand['name'] ); ?></a>
-									<?php endforeach; ?>
-								</p>
-								<?php if ( $encantees_shelf_more > 0 ) : ?>
-									<p class="enc-cover__text">
-										<?php
-										/* translators: %d: number of other brands. */
-										echo esc_html( sprintf( _n( '+ %d more brand', '+ %d more brands', $encantees_shelf_more, 'encantees' ), $encantees_shelf_more ) );
-										?>
-									</p>
-								<?php endif; ?>
+								<p class="enc-cover__kicker"><?php esc_html_e( 'How it’s made', 'encantees' ); ?></p>
+								<p class="enc-cover__title"><a href="#how-its-made"><?php echo esc_html( str_replace( array( "\r\n", "\n" ), ' ', encantees_mod( 'making_title' ) ) ); ?></a></p>
+								<p class="enc-cover__text"><?php echo esc_html( implode( ' · ', wp_list_pluck( $encantees_making, 'title' ) ) ); ?></p>
 							</div>
 						<?php endif; ?>
 					</div>
@@ -410,17 +396,50 @@ $encantees_pair = encantees_mod( 'show_duo' ) ? encantees_get_duo_products() : a
 
 			<div class="enc-rail" id="enc-rail" data-enc-rail tabindex="0" aria-label="<?php esc_attr_e( 'Bestsellers', 'encantees' ); ?>">
 				<?php
-				foreach ( $encantees_products as $encantees_i => $encantees_product ) {
-					get_template_part(
-						'template-parts/product-card',
-						null,
-						array(
-							'product' => $encantees_product,
-							'index'   => $encantees_i + 1,
-						)
-					);
-				}
-				?>
+				// One card per bestseller.
+				foreach ( $encantees_products as $encantees_i => $encantees_product ) :
+					$encantees_name  = encantees_product_name( $encantees_product );
+					$encantees_brand = encantees_product_brand( $encantees_product );
+					$encantees_chips = encantees_note_chips( $encantees_product );
+					if ( ! $encantees_chips && encantees_product_subtitle( $encantees_product ) ) {
+						$encantees_chips = array_map( 'trim', explode( '·', encantees_product_subtitle( $encantees_product ) ) );
+					}
+					?>
+				<article class="enc-card">
+					<div class="enc-card__media">
+						<a class="enc-card__link" href="<?php echo esc_url( $encantees_product->get_permalink() ); ?>" tabindex="-1" aria-hidden="true">
+							<?php echo $encantees_product->get_image( 'woocommerce_single', array( 'class' => 'enc-card__img' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- WooCommerce image markup. ?>
+						</a>
+						<?php echo encantees_sale_badge( $encantees_product, 'enc-card__badge' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside. ?>
+						<?php
+						encantees_add_to_cart_button(
+							$encantees_product,
+							array(
+								'class' => 'enc-btn enc-btn--navy enc-card__add',
+								'icon'  => 'plus',
+							)
+						);
+						?>
+					</div>
+					<div class="enc-card__row">
+						<div>
+							<?php if ( $encantees_brand ) : ?>
+								<p class="enc-kicker"><?php echo esc_html( $encantees_brand ); ?></p>
+							<?php endif; ?>
+							<h3 class="enc-card__title"><a href="<?php echo esc_url( $encantees_product->get_permalink() ); ?>"><?php echo esc_html( $encantees_name ); ?></a></h3>
+						</div>
+						<span class="enc-card__index" aria-hidden="true"><?php echo esc_html( sprintf( '%02d', $encantees_i + 1 ) ); ?></span>
+					</div>
+					<p class="enc-price"><?php echo wp_kses_post( $encantees_product->get_price_html() ); ?></p>
+					<?php if ( $encantees_chips ) : ?>
+						<ul class="enc-chips enc-chips--soft">
+							<?php foreach ( array_slice( $encantees_chips, 0, 3 ) as $encantees_chip ) : ?>
+								<li><?php echo esc_html( $encantees_chip ); ?></li>
+							<?php endforeach; ?>
+						</ul>
+					<?php endif; ?>
+				</article>
+				<?php endforeach; ?>
 				<a class="enc-card enc-card--all" href="<?php echo esc_url( encantees_shop_url() ); ?>">
 					<span class="enc-card--all__kicker"><?php esc_html_e( 'View the full range', 'encantees' ); ?></span>
 					<span>
@@ -739,9 +758,9 @@ $encantees_pair = encantees_mod( 'show_duo' ) ? encantees_get_duo_products() : a
 				'opts' => array(
 					/* translators: %s: price. */
 					array( '0-999', sprintf( __( 'Under %s', 'encantees' ), $encantees_money( 1000 ) ), __( 'Everyday favourites', 'encantees' ) ),
-					array( '1000-1999', $encantees_money( 1000 ) . ' – ' . $encantees_money( 1999 ), __( 'Designer bestsellers', 'encantees' ) ),
+					array( '1000-1999', $encantees_money( 1000 ) . ' – ' . $encantees_money( 1999 ), __( 'Our bestsellers', 'encantees' ) ),
 					/* translators: %s: price. */
-					array( '2000-', sprintf( __( '%s and above', 'encantees' ), $encantees_money( 2000 ) ), __( 'Luxury and niche', 'encantees' ) ),
+					array( '2000-', sprintf( __( '%s and above', 'encantees' ), $encantees_money( 2000 ) ), __( 'For the days that matter', 'encantees' ) ),
 					array( 'any', __( 'No limit', 'encantees' ), __( 'Show me the best', 'encantees' ) ),
 				),
 			),
@@ -841,7 +860,7 @@ $encantees_pair = encantees_mod( 'show_duo' ) ? encantees_get_duo_products() : a
 
 	<?php
 	/*
-	 * 10. Why Encantees: four reasons and a spinning "100% original" seal.
+	 * 10. Why Encantees: four reasons and a spinning "made by us" seal.
 	 * Edit the reasons in Customize → Encantees home page → Duo and Why Encantees.
 	 */
 	$encantees_items = encantees_mod( 'show_why' ) ? encantees_why_items() : array();
@@ -865,7 +884,7 @@ $encantees_pair = encantees_mod( 'show_duo' ) ? encantees_get_duo_products() : a
 							<defs><path id="enc-seal-path" d="M100,100 m-80,0 a80,80 0 1,1 160,0 a80,80 0 1,1 -160,0"/></defs>
 							<text textLength="500" lengthAdjust="spacing"><textPath href="#enc-seal-path"><?php echo esc_html( encantees_mod( 'why_seal' ) ); ?></textPath></text>
 						</svg>
-						<span class="enc-seal__core"><span class="enc-seal__big"><?php esc_html_e( '100%', 'encantees' ); ?></span><span class="enc-seal__small"><?php esc_html_e( 'Original', 'encantees' ); ?></span></span>
+						<span class="enc-seal__core"><span class="enc-seal__big"><?php esc_html_e( 'Made', 'encantees' ); ?></span><span class="enc-seal__small"><?php esc_html_e( 'by us', 'encantees' ); ?></span></span>
 					</div>
 					<?php if ( $encantees_quiz || $encantees_wa ) : ?>
 						<p class="enc-why__helptext">
@@ -902,61 +921,97 @@ $encantees_pair = encantees_mod( 'show_duo' ) ? encantees_get_duo_products() : a
 	<?php endif; ?>
 
 	<?php
-	// 11. Brands as a giant list.
-	$encantees_brands = encantees_mod( 'show_brands' ) ? encantees_get_brands() : array();
-	if ( $encantees_brands ) :
-		$encantees_max   = max( 1, absint( encantees_mod( 'brands_max' ) ) );
-		$encantees_shown = array_slice( $encantees_brands, 0, $encantees_max );
-		$encantees_more  = count( $encantees_brands ) - count( $encantees_shown );
-		$encantees_all   = encantees_mod( 'brands_url' ) ? encantees_mod( 'brands_url' ) : encantees_shop_url();
-		$encantees_arrow = encantees_icon( 'arrow-right', 20 );
+	/*
+	 * 11. How it's made: one bottle followed through each step. The bottle fills up step by step,
+	 * the cap goes on when it is full, and the last step shows "On its way".
+	 * Edit it in Customize → Encantees home page → How it's made.
+	 */
+	if ( $encantees_making ) :
+		$encantees_count = count( $encantees_making );
+		$encantees_level = encantees_making_level( 0, $encantees_count );
+		$encantees_cta   = encantees_mod( 'making_cta_url' ) ? encantees_mod( 'making_cta_url' ) : encantees_shop_url();
+		$encantees_stage = 'enc-making__stage' . ( $encantees_level >= 1 ? ' is-capped' : '' );
 		?>
-	<section class="enc-section">
+	<section class="enc-section enc-section--navy" id="how-its-made" aria-labelledby="enc-making-title">
 		<div class="enc-wrap">
-			<div class="enc-head enc-head--tight">
-				<div>
-					<p class="enc-eyebrow"><?php esc_html_e( 'Brands', 'encantees' ); ?></p>
-					<h2 class="enc-h2 enc-h2--sm"><?php esc_html_e( 'The names you know.', 'encantees' ); ?></h2>
+			<div class="enc-making" data-enc-making>
+				<div class="enc-making__head">
+					<div>
+						<p class="enc-eyebrow enc-eyebrow--gold"><?php esc_html_e( 'How it’s made', 'encantees' ); ?></p>
+						<h2 class="enc-h2" id="enc-making-title"><?php echo nl2br( esc_html( encantees_mod( 'making_title' ) ) ); ?></h2>
+					</div>
+					<?php if ( encantees_mod( 'making_text' ) ) : ?>
+						<p class="enc-making__intro"><?php echo esc_html( encantees_mod( 'making_text' ) ); ?></p>
+					<?php endif; ?>
 				</div>
-				<p class="enc-head__text"><?php esc_html_e( 'Designer and niche perfumes from the brands you already know and love.', 'encantees' ); ?></p>
-			</div>
 
-			<ul class="enc-brands">
-				<?php foreach ( $encantees_shown as $encantees_brand ) : ?>
-					<li>
-						<a class="enc-brands__row" href="<?php echo esc_url( $encantees_brand['url'] ); ?>">
-							<span class="enc-brands__name"><?php echo esc_html( $encantees_brand['name'] ); ?></span>
-							<span class="enc-brands__cta">
-								<span class="enc-hide-sm">
-									<?php
-									/* translators: %s: brand name. */
-									echo esc_html( sprintf( __( 'Shop %s', 'encantees' ), $encantees_brand['name'] ) );
-									?>
+				<div class="enc-making__grid">
+					<div class="enc-making__visual" aria-hidden="true">
+						<div class="<?php echo esc_attr( $encantees_stage ); ?>" data-making-stage style="--enc-level: <?php echo esc_attr( round( $encantees_level * 100, 2 ) ); ?>%">
+							<p class="enc-making__where"><?php esc_html_e( 'Step', 'encantees' ); ?> <span data-making-num>01</span> · <span data-making-name><?php echo esc_html( $encantees_making[0]['title'] ); ?></span></p>
+							<span class="enc-making__ghost" data-making-ghost>01</span>
+							<span class="enc-making__bottle">
+								<span class="enc-making__cap"></span>
+								<span class="enc-making__neck"></span>
+								<span class="enc-making__seal"></span>
+								<span class="enc-making__body">
+									<span class="enc-making__liquid"></span>
+									<span class="enc-making__plate"><?php echo esc_html( get_bloginfo( 'name' ) ); ?></span>
 								</span>
-								<?php echo $encantees_arrow; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG. ?>
 							</span>
-						</a>
-					</li>
-				<?php endforeach; ?>
-				<li>
-					<a class="enc-brands__row enc-brands__row--muted" href="<?php echo esc_url( $encantees_all ); ?>">
-						<span class="enc-brands__name">
-							<?php
-							if ( $encantees_more > 0 ) {
-								/* translators: %d: number of other brands. */
-								echo esc_html( sprintf( _n( '+ %d more brand', '+ %d more brands', $encantees_more, 'encantees' ), $encantees_more ) );
-							} else {
-								esc_html_e( 'All perfumes', 'encantees' );
-							}
-							?>
-						</span>
-						<span class="enc-brands__cta">
-							<span class="enc-hide-sm"><?php echo $encantees_more > 0 ? esc_html__( 'All brands', 'encantees' ) : esc_html__( 'Shop all', 'encantees' ); ?></span>
-							<?php echo $encantees_arrow; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG. ?>
-						</span>
-					</a>
-				</li>
-			</ul>
+							<span class="enc-making__tag"><?php esc_html_e( 'On its way', 'encantees' ); ?></span>
+						</div>
+						<div class="enc-making__progress">
+							<?php for ( $encantees_i = 0; $encantees_i < $encantees_count; $encantees_i++ ) : ?>
+								<span class="<?php echo 0 === $encantees_i ? 'is-on' : ''; ?>" data-making-bar></span>
+							<?php endfor; ?>
+						</div>
+					</div>
+
+					<div class="enc-making__list">
+						<ol class="enc-making__steps">
+							<?php foreach ( $encantees_making as $encantees_i => $encantees_step ) : ?>
+								<?php
+								$encantees_open = 0 === $encantees_i;
+								$encantees_pid  = 'enc-making-step-' . ( $encantees_i + 1 );
+								?>
+								<li class="enc-making__step<?php echo $encantees_open ? ' is-open' : ''; ?>" data-making-step>
+									<button type="button" class="enc-making__toggle" aria-expanded="<?php echo $encantees_open ? 'true' : 'false'; ?>" aria-controls="<?php echo esc_attr( $encantees_pid ); ?>">
+										<span class="enc-making__num"><?php echo esc_html( sprintf( '%02d', $encantees_i + 1 ) ); ?></span>
+										<span>
+											<span class="enc-making__name"><?php echo esc_html( $encantees_step['title'] ); ?></span>
+											<?php if ( $encantees_step['short'] ) : ?>
+												<span class="enc-making__short"><?php echo esc_html( $encantees_step['short'] ); ?></span>
+											<?php endif; ?>
+										</span>
+										<span class="enc-making__sign" aria-hidden="true"></span>
+									</button>
+									<div class="enc-making__panel" id="<?php echo esc_attr( $encantees_pid ); ?>"<?php echo $encantees_open ? '' : ' hidden'; ?>>
+										<?php if ( $encantees_step['text'] ) : ?>
+											<p class="enc-making__text"><?php echo esc_html( $encantees_step['text'] ); ?></p>
+										<?php endif; ?>
+										<?php if ( $encantees_step['fact'] ) : ?>
+											<p class="enc-making__fact"><?php echo esc_html( $encantees_step['fact'] ); ?></p>
+										<?php endif; ?>
+									</div>
+								</li>
+							<?php endforeach; ?>
+						</ol>
+
+						<div class="enc-making__actions">
+							<?php if ( encantees_mod( 'making_cta_label' ) ) : ?>
+								<a class="enc-btn enc-btn--gold enc-btn--lg" href="<?php echo esc_url( $encantees_cta ); ?>">
+									<span><?php echo esc_html( encantees_mod( 'making_cta_label' ) ); ?></span>
+									<?php echo encantees_icon( 'arrow-right', 18 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG. ?>
+								</a>
+							<?php endif; ?>
+							<?php if ( $encantees_count > 1 ) : ?>
+								<button type="button" class="enc-link enc-link--light enc-making__next" data-making-next data-next="<?php esc_attr_e( 'Next step', 'encantees' ); ?>" data-again="<?php esc_attr_e( 'Start again', 'encantees' ); ?>"><span><?php esc_html_e( 'Next step', 'encantees' ); ?></span></button>
+							<?php endif; ?>
+						</div>
+					</div>
+				</div>
+			</div>
 		</div>
 	</section>
 	<?php endif; ?>

@@ -1,7 +1,7 @@
 /**
  * Encantees front-end behaviour. No dependencies.
  * Header menu and search, rotating headline, mood panels, bestseller rail,
- * scent stages, scent quiz and the "added to cart" toast.
+ * scent stages, scent quiz, how it's made and the "added to cart" toast.
  */
 (function () {
 	'use strict';
@@ -464,6 +464,58 @@
 		update();
 	}
 
+	/* How it's made: one step open at a time, the bottle follows ------------ */
+	function initMaking() {
+		var box = $('[data-enc-making]');
+		if (!box) { return; }
+		var steps = $$('[data-making-step]', box);
+		var stage = $('[data-making-stage]', box);
+		var bars = $$('[data-making-bar]', box);
+		var next = $('[data-making-next]', box);
+		var num = $('[data-making-num]', box);
+		var name = $('[data-making-name]', box);
+		var ghost = $('[data-making-ghost]', box);
+		var count = steps.length;
+		var current = 0;
+		if (!count || !stage) { return; }
+
+		function level(i) {
+			return (count <= 1 || i >= count - 1) ? 1 : Math.min(1, (i + 1) / (count - 1));
+		}
+
+		function show(i) {
+			current = i;
+			steps.forEach(function (step, j) {
+				var open = j === i;
+				var button = $('.enc-making__toggle', step);
+				var panel = $('.enc-making__panel', step);
+				step.classList.toggle('is-open', open);
+				if (button) { button.setAttribute('aria-expanded', open ? 'true' : 'false'); }
+				if (panel) { panel.hidden = !open; }
+			});
+			var full = level(i);
+			var label = (i < 9 ? '0' : '') + (i + 1);
+			stage.style.setProperty('--enc-level', (full * 100).toFixed(2) + '%');
+			stage.classList.toggle('is-capped', full >= 1);
+			stage.classList.toggle('is-shipped', count > 1 && i === count - 1);
+			if (num) { num.textContent = label; }
+			if (ghost) { ghost.textContent = label; }
+			if (name) { name.textContent = $('.enc-making__name', steps[i]).textContent; }
+			bars.forEach(function (bar, j) { bar.classList.toggle('is-on', j <= i); });
+			if (next) {
+				$('span', next).textContent = i === count - 1 ? next.getAttribute('data-again') : next.getAttribute('data-next');
+			}
+		}
+
+		steps.forEach(function (step, j) {
+			var button = $('.enc-making__toggle', step);
+			if (button) { button.addEventListener('click', function () { show(j); }); }
+		});
+		if (next) {
+			next.addEventListener('click', function () { show((current + 1) % count); });
+		}
+	}
+
 	/* "Added to cart" toast (WooCommerce fires a jQuery event) -------------------- */
 	function initToast() {
 		var toast = $('[data-enc-toast]');
@@ -486,6 +538,7 @@
 		initTimer();
 		initTabs();
 		initDuo();
+		initMaking();
 		initToast();
 	}
 

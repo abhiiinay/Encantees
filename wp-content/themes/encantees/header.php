@@ -69,7 +69,7 @@ $encantees_woo = class_exists( 'WooCommerce' );
 		<div class="enc-search" id="enc-search" hidden>
 			<form role="search" method="get" action="<?php echo esc_url( home_url( '/' ) ); ?>">
 				<label class="screen-reader-text" for="enc-search-input"><?php esc_html_e( 'Search perfumes', 'encantees' ); ?></label>
-				<input type="search" id="enc-search-input" name="s" value="<?php echo esc_attr( get_search_query() ); ?>" placeholder="<?php esc_attr_e( 'Search perfumes or brands', 'encantees' ); ?>">
+				<input type="search" id="enc-search-input" name="s" value="<?php echo esc_attr( get_search_query() ); ?>" placeholder="<?php esc_attr_e( 'Search perfumes or notes', 'encantees' ); ?>">
 				<?php if ( $encantees_woo ) : ?>
 					<input type="hidden" name="post_type" value="product">
 				<?php endif; ?>

@@ -16,7 +16,7 @@ function encantees_product_field_list() {
 	return array(
 		'_enc_short_name' => array( __( 'Short name', 'encantees' ), 'text', __( 'e.g. CEO Man Intense (used on the home page)', 'encantees' ) ),
 		'_enc_subtitle'   => array( __( 'Subtitle', 'encantees' ), 'text', __( 'e.g. Eau de Parfum · 100 ml', 'encantees' ) ),
-		'_enc_brand'      => array( __( 'Brand', 'encantees' ), 'text', __( 'Only needed if you do not use WooCommerce Brands', 'encantees' ) ),
+		'_enc_brand'      => array( __( 'Small label above the name', 'encantees' ), 'text', __( 'Optional, e.g. a collection name. Empty shows nothing.', 'encantees' ) ),
 		'_enc_pitch'      => array( __( 'One-line pitch', 'encantees' ), 'text', __( 'Shown as the scent quiz result', 'encantees' ) ),
 		'_enc_top_note'   => array( __( 'Top note', 'encantees' ), 'text', __( 'e.g. Juniper', 'encantees' ) ),
 		'_enc_top_desc'   => array( __( 'Top note: description', 'encantees' ), 'textarea', __( 'How it smells in the first 15 minutes', 'encantees' ) ),

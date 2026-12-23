@@ -16,29 +16,31 @@ function encantees_defaults() {
 	return array(
 		// Hero.
 		'hero_issue_left'    => __( 'The year-end edit', 'encantees' ),
-		'hero_issue_mid'     => __( 'Original perfumes, delivered', 'encantees' ),
+		'hero_issue_mid'     => __( 'Our own perfumes, delivered', 'encantees' ),
 		'hero_issue_right'   => '',
 		'hero_wordmark'      => '',
-		'hero_title'         => __( 'Original perfumes from the brands you love', 'encantees' ),
+		'hero_title'         => __( 'Our own perfumes, delivered to your door', 'encantees' ),
 		'hero_eyebrow'       => __( 'The sale', 'encantees' ),
-		'hero_sale_title'    => __( "Up to [XX]%\noff designer\nperfumes.", 'encantees' ),
-		'hero_text'          => __( 'Until [DATE]. Every bottle original and sealed.', 'encantees' ),
+		'hero_sale_title'    => __( "Up to [XX]%\noff the whole\ncollection.", 'encantees' ),
+		'hero_text'          => __( 'Until [DATE]. Every bottle sealed and shipped by us.', 'encantees' ),
 		'hero_cta_label'     => __( 'Shop the sale', 'encantees' ),
 		'hero_cta_url'       => '',
 		'hero_quiz_label'    => __( 'Find your scent in 30 seconds', 'encantees' ),
 		'hero_duo'           => __( 'Buy any 2, get [X]% off', 'encantees' ),
 		'hero_badge_kicker'  => __( 'New in', 'encantees' ),
-		'hero_badge_name'    => __( 'CEO Man Intense', 'encantees' ),
+		'hero_badge_name'    => __( '[PERFUME NAME]', 'encantees' ),
 		'hero_image'         => 0,
 		// Strip.
-		'marquee'            => __( "100% original perfumes\nCash on delivery\nFree shipping over ₹[AMOUNT]\nEasy [N]-day returns\nBuy any 2, get [X]% off", 'encantees' ),
+		'marquee'            => __( "Made by Encantees\nCash on delivery\nFree shipping over ₹[AMOUNT]\nEasy [N]-day returns\nBuy any 2, get [X]% off", 'encantees' ),
 		// Products.
 		'bestsellers_count'  => 8,
 		'story_product'      => 0,
-		// Brands.
-		'brands_fallback'    => 'Azzaro, Bellavita',
-		'brands_max'         => 5,
-		'brands_url'         => '',
+		// How it's made.
+		'making_title'       => __( "From first blend\nto sealed bottle.", 'encantees' ),
+		'making_text'        => __( 'Every Encantees perfume goes through the same four steps before it reaches you. Tap a step to follow one bottle through it.', 'encantees' ),
+		'making_steps'       => __( "Blend | Oils measured to the formula | Perfume oils are weighed and blended to the formula for each Encantees scent. | [XX]% perfume oil\nRest | The blend settles | The blend rests so the notes settle into one another before it is bottled. | Rested for [N] weeks\nBottle and seal | Filled, capped and sealed | Each bottle is filled, capped and sealed, then checked before it goes into its box. | Made in [CITY], India\nTo your door | Boxed and shipped | Boxed, packed with care and sent to your door. | Ships in [N] days", 'encantees' ),
+		'making_cta_label'   => __( 'Meet the collection', 'encantees' ),
+		'making_cta_url'     => '',
 		// Newsletter.
 		'newsletter_title'   => __( "First dibs on\ndrops and deals.", 'encantees' ),
 		'newsletter_text'    => __( 'New arrivals, restocks and members-only offers. One email a week, at most.', 'encantees' ),
@@ -54,7 +56,7 @@ function encantees_defaults() {
 		'facebook'           => '',
 		'youtube'            => '',
 		// Footer.
-		'footer_tagline'     => __( 'Original perfumes from the brands you love.', 'encantees' ),
+		'footer_tagline'     => __( 'Perfumes made by Encantees, delivered to your door.', 'encantees' ),
 		'footer_wordmark'    => '',
 		'footer_payments'    => __( 'UPI · Visa · Mastercard · RuPay · Net banking · COD', 'encantees' ),
 		// Deal of the day.
@@ -70,8 +72,8 @@ function encantees_defaults() {
 		// Why Encantees.
 		'why_title'          => __( 'Perfume shopping, done properly.', 'encantees' ),
 		'why_text'           => __( 'Buying perfume online should feel as safe as buying it in a store. Here’s what you get with every order.', 'encantees' ),
-		'why_items'          => __( "Only originals | Every bottle is 100% original and sealed. No testers, no copies.\nPay your way | Cash on delivery, UPI, cards or net banking. Whatever suits you.\nPacked with care | Bottles are packed to arrive safely. Free shipping on orders over ₹[AMOUNT].\nEasy returns | Changed your mind? Return unopened bottles within [N] days.", 'encantees' ),
-		'why_seal'           => __( '100% ORIGINAL · SEALED · AUTHENTIC ·', 'encantees' ),
+		'why_items'          => __( "Made by us | Every bottle is blended, rested and sealed by Encantees, then shipped to you.\nPay your way | Cash on delivery, UPI, cards or net banking. Whatever suits you.\nPacked with care | Bottles are packed to arrive safely. Free shipping on orders over ₹[AMOUNT].\nEasy returns | Changed your mind? Return unopened bottles within [N] days.", 'encantees' ),
+		'why_seal'           => __( 'MADE BY ENCANTEES · BLENDED · SEALED ·', 'encantees' ),
 		// Sections on or off.
 		'show_deal'          => true,
 		'show_budget'        => true,
@@ -82,7 +84,7 @@ function encantees_defaults() {
 		'show_bestsellers'   => true,
 		'show_story'         => true,
 		'show_quiz'          => true,
-		'show_brands'        => true,
+		'show_making'        => true,
 		'show_newsletter'    => true,
 	);
 }
@@ -478,66 +480,6 @@ function encantees_get_bestsellers( $limit = 8 ) {
 }
 
 /**
- * Brands to list: WooCommerce Brands terms if present, else the names typed in the Customizer.
- *
- * @return array[] Each item has name and url.
- */
-function encantees_get_brands() {
-	static $brands = null;
-	if ( null !== $brands ) {
-		return $brands;
-	}
-	$brands = array();
-
-	foreach ( array( 'product_brand', 'pwb-brand', 'pa_brand' ) as $taxonomy ) {
-		if ( ! taxonomy_exists( $taxonomy ) ) {
-			continue;
-		}
-		$terms = get_terms(
-			array(
-				'taxonomy'   => $taxonomy,
-				'hide_empty' => true,
-				'orderby'    => 'count',
-				'order'      => 'DESC',
-			)
-		);
-		if ( is_wp_error( $terms ) || ! $terms ) {
-			continue;
-		}
-		foreach ( $terms as $term ) {
-			if ( 'pa_brand' === $taxonomy ) {
-				$url = add_query_arg( 'filter_brand', $term->slug, encantees_shop_url() );
-			} else {
-				$link = get_term_link( $term );
-				$url  = is_wp_error( $link ) ? encantees_shop_url() : $link;
-			}
-			$brands[] = array(
-				'name' => $term->name,
-				'url'  => $url,
-			);
-		}
-		break;
-	}
-
-	if ( ! $brands ) {
-		foreach ( array_filter( array_map( 'trim', explode( ',', (string) encantees_mod( 'brands_fallback' ) ) ) ) as $name ) {
-			$brands[] = array(
-				'name' => $name,
-				'url'  => add_query_arg(
-					array(
-						's'         => $name,
-						'post_type' => 'product',
-					),
-					home_url( '/' )
-				),
-			);
-		}
-	}
-
-	return $brands;
-}
-
-/**
  * The five moods. Products are matched by product tag (fresh, woody, floral, spicy, oud).
  *
  * @return array
@@ -720,7 +662,7 @@ function encantees_budget_ranges() {
 			/* translators: %s: price. */
 			'kicker' => sprintf( __( '%s to', 'encantees' ), encantees_money( 1000 ) ),
 			'big'    => encantees_money( 1999 ),
-			'text'   => __( 'Designer bestsellers at sale prices.', 'encantees' ),
+			'text'   => __( 'Our bestsellers at sale prices.', 'encantees' ),
 			'cta'    => __( 'See all in this range', 'encantees' ),
 		),
 		array(
@@ -730,7 +672,7 @@ function encantees_budget_ranges() {
 			'tab'    => sprintf( __( '%s+', 'encantees' ), encantees_money( 2000 ) ),
 			'kicker' => __( 'From', 'encantees' ),
 			'big'    => encantees_money( 2000 ),
-			'text'   => __( 'Luxury and niche perfumes for the days that matter.', 'encantees' ),
+			'text'   => __( 'Our richest blends, for the days that matter.', 'encantees' ),
 			/* translators: %s: price. */
 			'cta'    => sprintf( __( 'See all from %s', 'encantees' ), encantees_money( 2000 ) ),
 		),
@@ -838,6 +780,42 @@ function encantees_why_items() {
 	return $items;
 }
 
+/**
+ * Steps of "How it's made", from the setting: one per line, Title | Short line | Text | Fact.
+ *
+ * @return array[] Each item has title, short, text and fact.
+ */
+function encantees_making_steps() {
+	$steps = array();
+	foreach ( encantees_lines( 'making_steps' ) as $line ) {
+		$parts = array_pad( array_map( 'trim', explode( '|', $line, 4 ) ), 4, '' );
+		if ( '' === $parts[0] ) {
+			continue;
+		}
+		$steps[] = array(
+			'title' => $parts[0],
+			'short' => $parts[1],
+			'text'  => $parts[2],
+			'fact'  => $parts[3],
+		);
+	}
+	return $steps;
+}
+
+/**
+ * How full the bottle is at a step of "How it's made": it fills up to the last-but-one step.
+ *
+ * @param int $index Step index, from 0.
+ * @param int $count Number of steps.
+ * @return float 0 to 1.
+ */
+function encantees_making_level( $index, $count ) {
+	if ( $count <= 1 || $index >= $count - 1 ) {
+		return 1.0;
+	}
+	return min( 1.0, ( $index + 1 ) / ( $count - 1 ) );
+}
+
 /* -------------------------------------------------------------------------
  * Menus
  * ---------------------------------------------------------------------- */
@@ -851,7 +829,7 @@ function encantees_primary_menu_fallback() {
 		array( __( 'Men', 'encantees' ), encantees_term_link( 'men', 'product_cat' ), '' ),
 		array( __( 'Women', 'encantees' ), encantees_term_link( 'women', 'product_cat' ), '' ),
 		array( __( 'Unisex', 'encantees' ), encantees_term_link( 'unisex', 'product_cat' ), '' ),
-		array( __( 'Brands', 'encantees' ), encantees_mod( 'brands_url' ), '' ),
+		array( __( 'How it’s made', 'encantees' ), home_url( '/#how-its-made' ), '' ),
 		array( __( 'Gifts', 'encantees' ), encantees_term_link( 'gifts', 'product_cat' ), '' ),
 		array( __( 'Sale', 'encantees' ), encantees_mod( 'hero_cta_url' ), 'is-sale' ),
 	);

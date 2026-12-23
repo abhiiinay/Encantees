@@ -35,6 +35,31 @@ function encantees_defaults() {
 		// Products.
 		'bestsellers_count'  => 8,
 		'story_product'      => 0,
+		// About page.
+		'about_issue_mid'        => __( 'A perfume house from [CITY]', 'encantees' ),
+		'about_issue_right'      => __( 'Est. [YEAR]', 'encantees' ),
+		'about_title'            => __( 'Perfume we make', 'encantees' ),
+		'about_title_gold'       => __( 'ourselves.', 'encantees' ),
+		'about_intro'            => __( 'Encantees blends, rests and bottles its own perfumes, then sends them straight to your door. This is who we are and how we work.', 'encantees' ),
+		'about_facts'            => __( "[YEAR] | Founded\n[CITY] | Where we blend\n{perfumes} | Perfumes in the collection\n{steps} | Steps from blend to door", 'encantees' ),
+		'about_image'            => 0,
+		'about_story_title'      => __( 'How it started.', 'encantees' ),
+		'about_quote'            => __( '[One line from the founder on why Encantees exists.]', 'encantees' ),
+		'about_quote_name'       => __( '[FOUNDER NAME], Founder', 'encantees' ),
+		'about_promises_title'   => '',
+		'about_cta_title'        => __( "Find the one\nthat’s yours.", 'encantees' ),
+
+		// Contact page.
+		'contactpage_reply'      => __( 'We reply within [N] hours', 'encantees' ),
+		'contactpage_title'      => __( 'Ask us', 'encantees' ),
+		'contactpage_title_gold' => __( 'anything.', 'encantees' ),
+		'contactpage_intro'      => __( 'About a scent, an order or a gift. WhatsApp is the fastest way to reach us, or write to us below.', 'encantees' ),
+		'contactpage_topics'     => __( "An order | Tell us what happened with your order.\nA scent | Which perfume are you curious about, and what do you usually like?\nA gift | Who is it for, and when do you need it?\nBulk or corporate | How many bottles, and for what occasion?\nSomething else | How can we help?", 'encantees' ),
+		'contactpage_note'       => __( 'We reply by email within [N] hours.', 'encantees' ),
+		'contactpage_faqs'       => __( "Where is my order? | Open My account → Orders to see its status and tracking link. Orders leave us within [N] working days.\nCan I return a perfume? | [Your returns rule, for example: unopened bottles within [N] days of delivery.]\nDo you offer cash on delivery? | Yes, on orders up to [AMOUNT]. You can also pay by UPI, card or net banking.\nWhich perfume should I choose? | Take the 30-second scent quiz on the home page, or tell us what you like on WhatsApp.", 'encantees' ),
+		'contactpage_address'    => '',
+		'contactpage_to'         => '',
+
 		// How it's made.
 		'making_title'       => __( "From first blend\nto sealed bottle.", 'encantees' ),
 		'making_text'        => __( 'Every Encantees perfume goes through the same four steps before it reaches you. Tap a step to follow one bottle through it.', 'encantees' ),
@@ -814,6 +839,147 @@ function encantees_making_level( $index, $count ) {
 		return 1.0;
 	}
 	return min( 1.0, ( $index + 1 ) / ( $count - 1 ) );
+}
+
+/**
+ * Split a textarea setting into rows of "A | B" (or more parts).
+ *
+ * @param string $key   Setting key.
+ * @param int    $parts How many parts a row has.
+ * @return array[] Rows of trimmed strings, each padded to $parts.
+ */
+function encantees_pipe_rows( $key, $parts = 2 ) {
+	$rows = array();
+	foreach ( encantees_lines( $key ) as $line ) {
+		$row = array_pad( array_map( 'trim', explode( '|', $line, $parts ) ), $parts, '' );
+		if ( '' !== $row[0] ) {
+			$rows[] = $row;
+		}
+	}
+	return $rows;
+}
+
+/**
+ * Key facts on the About page. {perfumes} and {steps} are counted for you.
+ *
+ * @return array[] Each item has value and label.
+ */
+function encantees_about_facts() {
+	$perfumes = '';
+	if ( post_type_exists( 'product' ) ) {
+		$counts   = wp_count_posts( 'product' );
+		$perfumes = isset( $counts->publish ) ? (string) (int) $counts->publish : '';
+	}
+	$tokens = array(
+		'{perfumes}' => $perfumes,
+		'{steps}'    => (string) count( encantees_making_steps() ),
+	);
+	$facts  = array();
+	foreach ( encantees_pipe_rows( 'about_facts' ) as $row ) {
+		$value = strtr( $row[0], $tokens );
+		if ( '' === $value || '0' === $value ) {
+			continue;
+		}
+		$facts[] = array(
+			'value' => $value,
+			'label' => $row[1],
+		);
+	}
+	return $facts;
+}
+
+/**
+ * Topics on the contact form: Label | Hint shown in the message box.
+ *
+ * @return array[] Each item has label and hint.
+ */
+function encantees_contact_topics() {
+	$topics = array();
+	foreach ( encantees_pipe_rows( 'contactpage_topics' ) as $row ) {
+		$topics[] = array(
+			'label' => $row[0],
+			'hint'  => $row[1],
+		);
+	}
+	return $topics;
+}
+
+/**
+ * Quick answers on the Contact page: Question | Answer.
+ *
+ * @return array[] Each item has q and a.
+ */
+function encantees_contact_faqs() {
+	$faqs = array();
+	foreach ( encantees_pipe_rows( 'contactpage_faqs' ) as $row ) {
+		if ( '' !== $row[1] ) {
+			$faqs[] = array(
+				'q' => $row[0],
+				'a' => $row[1],
+			);
+		}
+	}
+	return $faqs;
+}
+
+/**
+ * Ways to reach you on the Contact page, from Customize → Contact and social.
+ *
+ * @return array[] Each item has style, label, title, value, url and external.
+ */
+function encantees_contact_ways() {
+	$ways   = array();
+	$digits = preg_replace( '/\D+/', '', (string) encantees_mod( 'whatsapp' ) );
+	if ( $digits ) {
+		$shown  = ( 12 === strlen( $digits ) && 0 === strpos( $digits, '91' ) )
+			? '+91 ' . substr( $digits, 2, 5 ) . ' ' . substr( $digits, 7 )
+			: '+' . $digits;
+		$ways[] = array(
+			'style'    => 'gold',
+			'label'    => __( 'WhatsApp · Fastest', 'encantees' ),
+			'title'    => __( 'Chat with us', 'encantees' ),
+			'value'    => $shown,
+			'url'      => encantees_whatsapp_url(),
+			'external' => true,
+		);
+	}
+	$email = encantees_mod( 'contact_email' );
+	if ( is_email( $email ) ) {
+		$ways[] = array(
+			'style'    => 'white',
+			'label'    => __( 'Email', 'encantees' ),
+			'title'    => __( 'Write to us', 'encantees' ),
+			'value'    => antispambot( $email ),
+			'url'      => 'mailto:' . antispambot( $email ),
+			'external' => false,
+		);
+	}
+	$phone = encantees_mod( 'contact_phone' );
+	if ( $phone ) {
+		$hours  = encantees_mod( 'contact_hours' );
+		$ways[] = array(
+			'style'    => 'white',
+			'label'    => __( 'Phone', 'encantees' ),
+			'title'    => __( 'Call us', 'encantees' ),
+			'value'    => $hours ? $phone . ' · ' . $hours : $phone,
+			'url'      => 'tel:' . preg_replace( '/[^0-9+]/', '', $phone ),
+			'external' => false,
+		);
+	}
+	$instagram = encantees_mod( 'instagram' );
+	if ( $instagram ) {
+		$path   = trim( (string) wp_parse_url( $instagram, PHP_URL_PATH ), '/' );
+		$handle = $path ? '@' . strtok( $path, '/' ) : __( 'Instagram', 'encantees' );
+		$ways[] = array(
+			'style'    => 'navy',
+			'label'    => __( 'Instagram', 'encantees' ),
+			'title'    => __( 'Message us', 'encantees' ),
+			'value'    => $handle,
+			'url'      => $instagram,
+			'external' => true,
+		);
+	}
+	return $ways;
 }
 
 /* -------------------------------------------------------------------------

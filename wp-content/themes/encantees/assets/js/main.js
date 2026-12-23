@@ -1,7 +1,7 @@
 /**
  * Encantees front-end behaviour. No dependencies.
  * Header menu and search, rotating headline, mood panels, bestseller rail,
- * scent stages, scent quiz, how it's made and the "added to cart" toast.
+ * scent stages, scent quiz, how it's made, the contact form and the "added to cart" toast.
  */
 (function () {
 	'use strict';
@@ -516,6 +516,24 @@
 		}
 	}
 
+	/* Contact form: the topic sets the message hint; the first topic asks for an order number */
+	function initContact() {
+		var form = $('[data-enc-contact]');
+		if (!form) { return; }
+		var radios = $$('input[name="enc_ct_topic"]', form);
+		var order = $('[data-contact-order]', form);
+		var message = $('#enc-ct-message', form);
+		if (!radios.length) { return; }
+
+		function update() {
+			var picked = radios.filter(function (r) { return r.checked; })[0] || radios[0];
+			if (order) { order.hidden = !picked.hasAttribute('data-order'); }
+			if (message && picked.getAttribute('data-hint') !== null) { message.placeholder = picked.getAttribute('data-hint'); }
+		}
+		radios.forEach(function (r) { r.addEventListener('change', update); });
+		update();
+	}
+
 	/* "Added to cart" toast (WooCommerce fires a jQuery event) -------------------- */
 	function initToast() {
 		var toast = $('[data-enc-toast]');
@@ -539,6 +557,7 @@
 		initTabs();
 		initDuo();
 		initMaking();
+		initContact();
 		initToast();
 	}
 

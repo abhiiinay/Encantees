@@ -1,5 +1,5 @@
 === Encantees ===
-Version: 1.2.0
+Version: 1.3.0
 Requires: WordPress 6.3+, PHP 7.4+, WooCommerce 8.0+
 
 Custom WooCommerce theme for Encantees, a perfume house selling its own perfumes (Version 5 "Studio" design).
@@ -75,7 +75,34 @@ without them the footer lists the pages that exist, like My account and Privacy 
 The hero's "[XX]%", "[DATE]" and "[X]%" are placeholders: change them before going live.
 
 
-== 5. Files ==
+== 5. About us and Contact us pages ==
+
+1. Pages → Add New. Title "About us". In the right sidebar, Page → Template, choose "About Encantees".
+   (A page with the slug "about" uses it automatically.) Publish.
+2. Pages → Add New. Title "Contact us". Template: "Contact". (The slug "contact" uses it automatically.)
+   Publish.
+3. Add both to your menus (Appearance → Menus), e.g. the "Footer: Company" menu.
+
+About us:
+  The title, facts, quote and gold band are in Customize → Encantees home page → About page.
+  The facts take {perfumes} (counts your published products) and {steps} (counts the How it's made steps).
+  The four promises are your "Why Encantees" reasons, so you only write them once.
+  Your story is the page's own text: write it in the page editor. An outline to start from:
+    Encantees began in [YEAR] in [CITY]. [Who started it, and what they could not find when they went
+    looking for perfume.]
+    [What you set out to make: the kind of scents, who they are for, and what makes them yours.]
+    Today every Encantees perfume is still blended, rested and sealed by us before it is sent to you.
+  Add a founder or studio photo under About page → Photo beside the story.
+
+Contact us:
+  The cards (WhatsApp, email, phone, Instagram) come from Customize → Contact and social. Empty ones are hidden.
+  The heading, form topics, quick answers and an optional address are in Customize → Contact page.
+  Messages are emailed to "Send messages to", else the Contact and social email, else the admin email.
+  Press Reply in your email app to answer the customer. Anything you write in the page editor shows
+  under the form (e.g. company or GST details).
+
+
+== 6. Files ==
 
   style.css ................ theme header
   functions.php ............ loads the files in /inc
@@ -86,13 +113,16 @@ The hero's "[XX]%", "[DATE]" and "[X]%" are placeholders: change them before goi
   inc/woocommerce.php ...... cart count, −% sale badge, small label + notes on product pages
   inc/product-fields.php ... "Scent profile" product tab
   inc/newsletter.php ....... newsletter form handler (nonce, honeypot, rate limit)
+  inc/contact.php .......... contact form handler: emails messages to you (nonce, honeypot, rate limit)
   front-page.php ........... the whole home page: all 12 sections and the product cards, in order,
                              in this one file (the theme has no template-parts folder)
+  page-about.php ........... About us page template
+  page-contact.php ......... Contact us page template
   header.php, footer.php, page.php, single.php, index.php, 404.php, woocommerce.php
   assets/css/main.css ...... all theme styles (colours are CSS variables at the top)
   assets/css/woocommerce.css shop, product, cart, checkout styles
   assets/js/main.js ........ menu, search, moods, rail, stages, quiz, countdown,
-                             budget tabs, duo (adds both to cart), toast
+                             budget tabs, duo (adds both to cart), how it's made, contact form, toast
   assets/fonts/ ............ Manrope + Inter (SIL Open Font License)
   assets/img/hero-bottle.webp
 
@@ -109,6 +139,6 @@ The theme shows your offers; WooCommerce applies them.
 
 == Notes ==
 
-* Newsletter emails need your site to send mail. If test sign-ups never arrive, install an SMTP plugin.
+* Newsletter and contact emails need your site to send mail. If test messages never arrive, install an SMTP plugin.
 * Change colours in one place: the :root variables at the top of assets/css/main.css.
 * Max width: --enc-max (1650px) in the same place.

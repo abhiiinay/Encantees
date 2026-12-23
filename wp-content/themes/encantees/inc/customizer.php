@@ -100,6 +100,8 @@ function encantees_customize_register( $wp_customize ) {
 		'encantees_deal'       => __( 'Deal of the day', 'encantees' ),
 		'encantees_duo_why'    => __( 'Duo and Why Encantees', 'encantees' ),
 		'encantees_making'     => __( 'How it’s made', 'encantees' ),
+		'encantees_about'      => __( 'About page', 'encantees' ),
+		'encantees_contactpg'  => __( 'Contact page', 'encantees' ),
 		'encantees_sections'   => __( 'Show or hide sections', 'encantees' ),
 	);
 	foreach ( $sections as $id => $title ) {
@@ -158,6 +160,26 @@ function encantees_customize_register( $wp_customize ) {
 		'why_text'          => array( 'encantees_duo_why', 'textarea', __( 'Why Encantees: text', 'encantees' ), 'sanitize_textarea_field' ),
 		'why_items'         => array( 'encantees_duo_why', 'textarea', __( 'Why Encantees: reasons', 'encantees' ), 'sanitize_textarea_field', __( 'One per line: Title | Text. Up to four look best.', 'encantees' ) ),
 		'why_seal'          => array( 'encantees_duo_why', 'text', __( 'Why Encantees: words around the seal', 'encantees' ), 'sanitize_text_field' ),
+		'about_issue_mid'        => array( 'encantees_about', 'text', __( 'Top line: middle', 'encantees' ), 'sanitize_text_field' ),
+		'about_issue_right'      => array( 'encantees_about', 'text', __( 'Top line: right', 'encantees' ), 'sanitize_text_field' ),
+		'about_title'            => array( 'encantees_about', 'text', __( 'Heading (navy part)', 'encantees' ), 'sanitize_text_field' ),
+		'about_title_gold'       => array( 'encantees_about', 'text', __( 'Heading (gold part)', 'encantees' ), 'sanitize_text_field' ),
+		'about_intro'            => array( 'encantees_about', 'textarea', __( 'Text beside the heading', 'encantees' ), 'sanitize_textarea_field' ),
+		'about_facts'            => array( 'encantees_about', 'textarea', __( 'Key facts', 'encantees' ), 'sanitize_textarea_field', __( 'One per line: Value | Label. {perfumes} counts your published products and {steps} counts the How it’s made steps.', 'encantees' ) ),
+		'about_story_title'      => array( 'encantees_about', 'text', __( 'Story heading', 'encantees' ), 'sanitize_text_field', __( 'The story itself is the About page’s own text: write it in Pages → Edit.', 'encantees' ) ),
+		'about_quote'            => array( 'encantees_about', 'textarea', __( 'Founder quote', 'encantees' ), 'sanitize_textarea_field', __( 'Empty hides it.', 'encantees' ) ),
+		'about_quote_name'       => array( 'encantees_about', 'text', __( 'Quote: name and role', 'encantees' ), 'sanitize_text_field' ),
+		'about_promises_title'   => array( 'encantees_about', 'text', __( 'Promises heading', 'encantees' ), 'sanitize_text_field', __( 'The promises are the "Why Encantees" reasons. Empty = e.g. "Four promises we keep."', 'encantees' ) ),
+		'about_cta_title'        => array( 'encantees_about', 'textarea', __( 'Gold band heading', 'encantees' ), 'sanitize_textarea_field', __( 'Empty hides the gold band.', 'encantees' ) ),
+		'contactpage_reply'      => array( 'encantees_contactpg', 'text', __( 'Top line: middle', 'encantees' ), 'sanitize_text_field', __( 'The right side shows your opening hours from Contact and social.', 'encantees' ) ),
+		'contactpage_title'      => array( 'encantees_contactpg', 'text', __( 'Heading (navy part)', 'encantees' ), 'sanitize_text_field' ),
+		'contactpage_title_gold' => array( 'encantees_contactpg', 'text', __( 'Heading (gold part)', 'encantees' ), 'sanitize_text_field' ),
+		'contactpage_intro'      => array( 'encantees_contactpg', 'textarea', __( 'Text beside the heading', 'encantees' ), 'sanitize_textarea_field', __( 'The cards under it (WhatsApp, email, phone, Instagram) come from Contact and social.', 'encantees' ) ),
+		'contactpage_topics'     => array( 'encantees_contactpg', 'textarea', __( 'Form topics', 'encantees' ), 'sanitize_textarea_field', __( 'One per line: Topic | Hint shown in the message box. The first topic also shows an Order number box.', 'encantees' ) ),
+		'contactpage_note'       => array( 'encantees_contactpg', 'text', __( 'Line beside the Send button', 'encantees' ), 'sanitize_text_field' ),
+		'contactpage_to'         => array( 'encantees_contactpg', 'email', __( 'Send messages to', 'encantees' ), 'sanitize_email', __( 'Empty = the email in Contact and social, or else the site admin email.', 'encantees' ) ),
+		'contactpage_faqs'       => array( 'encantees_contactpg', 'textarea', __( 'Quick answers', 'encantees' ), 'sanitize_textarea_field', __( 'One per line: Question | Answer. Replace the [BRACKETS] with your real rules.', 'encantees' ) ),
+		'contactpage_address'    => array( 'encantees_contactpg', 'textarea', __( 'Address (optional)', 'encantees' ), 'sanitize_textarea_field', __( 'Shown as "Visit us" if you have a place people can come to. Empty hides it.', 'encantees' ) ),
 		'footer_tagline'    => array( 'encantees_footer', 'text', __( 'Tagline', 'encantees' ), 'sanitize_text_field' ),
 		'footer_wordmark'   => array( 'encantees_footer', 'text', __( 'Giant word', 'encantees' ), 'sanitize_text_field', __( 'Empty = your site title.', 'encantees' ) ),
 		'footer_payments'   => array( 'encantees_footer', 'text', __( 'Payment methods line', 'encantees' ), 'sanitize_text_field' ),
@@ -181,6 +203,27 @@ function encantees_customize_register( $wp_customize ) {
 		}
 		$wp_customize->add_control( 'enc_' . $key, $control );
 	}
+
+	// About page photo.
+	$wp_customize->add_setting(
+		'enc_about_image',
+		array(
+			'default'           => 0,
+			'sanitize_callback' => 'absint',
+		)
+	);
+	$wp_customize->add_control(
+		new WP_Customize_Media_Control(
+			$wp_customize,
+			'enc_about_image',
+			array(
+				'section'     => 'encantees_about',
+				'label'       => __( 'Photo beside the story', 'encantees' ),
+				'description' => __( 'A founder or studio photo, upright (about 4 × 5). Empty: the story uses the full width.', 'encantees' ),
+				'mime_type'   => 'image',
+			)
+		)
+	);
 
 	// Hero bottle image.
 	$wp_customize->add_setting(

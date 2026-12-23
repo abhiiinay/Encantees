@@ -15,7 +15,7 @@ defined( 'ABSPATH' ) || exit;
  */
 function encantees_product_field_list() {
 	return array(
-		'_enc_short_name' => array( __( 'Short name', 'encantees' ), 'text', __( 'e.g. CEO Man Intense (used on the home page)', 'encantees' ) ),
+		'_enc_short_name' => array( __( 'Short name', 'encantees' ), 'text', __( 'e.g. Kenzar (used on the home page and shop cards)', 'encantees' ) ),
 		'_enc_subtitle'   => array( __( 'Subtitle', 'encantees' ), 'text', __( 'e.g. Eau de Parfum · 100 ml', 'encantees' ) ),
 		'_enc_brand'      => array( __( 'Small label above the name', 'encantees' ), 'text', __( 'Optional, e.g. a collection name. Empty shows nothing.', 'encantees' ) ),
 		'_enc_pitch'      => array( __( 'One-line pitch', 'encantees' ), 'text', __( 'Shown as the scent quiz result', 'encantees' ) ),
@@ -80,7 +80,7 @@ function encantees_product_data_panel() {
 			woocommerce_wp_text_input( $args );
 		}
 	}
-	echo '<p class="form-field"><em>' . esc_html__( 'Moods: add the product tags fresh, woody, floral, spicy or oud. For the quiz, put products in the categories men, women or unisex.', 'encantees' ) . '</em></p>';
+	echo '<p class="form-field"><em>' . esc_html__( 'Notes: fill them in here, or add attributes named Top Notes, Heart Notes and Base Notes (Attributes tab). These fields win when both are filled. Moods: add the product tags fresh, woody, floral, spicy or oud. For the quiz, put products in the categories men, women or unisex.', 'encantees' ) . '</em></p>';
 	echo '</div></div>';
 }
 add_action( 'woocommerce_product_data_panels', 'encantees_product_data_panel' );

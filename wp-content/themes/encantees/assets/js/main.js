@@ -739,7 +739,7 @@
 					total.className = 'enc-btn-total';
 					addBtn.appendChild(total);
 				}
-				total.textContent = unit > 0 ? ' · ' + fmt(unit * count) : '';
+				total.textContent = unit > 0 ? '\u00a0· ' + fmt(unit * count) : '';
 			}
 			if (barPrice) {
 				if (unit > 0) { barPrice.textContent = fmt(unit * count); } else { barPrice.innerHTML = barStart; }

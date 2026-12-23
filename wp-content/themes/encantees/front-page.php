@@ -22,14 +22,7 @@ get_header();
 
 // Shared by the hero and the sections its links point to.
 $encantees_story       = encantees_mod( 'show_story' ) ? encantees_get_story_product() : null;
-$encantees_story_notes = array();
-if ( $encantees_story ) {
-	foreach ( encantees_product_notes( $encantees_story ) as $encantees_layer ) {
-		if ( '' !== $encantees_layer['note'] ) {
-			$encantees_story_notes[] = $encantees_layer['note'];
-		}
-	}
-}
+$encantees_story_notes = $encantees_story ? encantees_note_chips( $encantees_story ) : array();
 $encantees_pair   = encantees_mod( 'show_duo' ) ? encantees_get_duo_products() : array();
 $encantees_making = encantees_mod( 'show_making' ) ? encantees_making_steps() : array();
 ?>
@@ -128,9 +121,9 @@ $encantees_making = encantees_mod( 'show_making' ) ? encantees_making_steps() : 
 						);
 					} else {
 						printf(
-							'<img class="enc-cover__bottle" src="%1$s" width="736" height="1288" alt="%2$s" fetchpriority="high">',
+							'<img class="enc-cover__bottle" src="%1$s" width="545" height="1060" alt="%2$s" fetchpriority="high">',
 							esc_url( ENCANTEES_URI . '/assets/img/hero-bottle.webp' ),
-							esc_attr__( 'Bellavita CEO Man Intense Eau de Parfum 100 ml bottle', 'encantees' )
+							esc_attr__( 'Kenzar Eau de Parfum, 50 ml bottle', 'encantees' )
 						);
 					}
 					?>

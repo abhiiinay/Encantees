@@ -28,7 +28,7 @@ function encantees_defaults() {
 		'hero_quiz_label'    => __( 'Find your scent in 30 seconds', 'encantees' ),
 		'hero_duo'           => __( 'Buy any 2, get [X]% off', 'encantees' ),
 		'hero_badge_kicker'  => __( 'New in', 'encantees' ),
-		'hero_badge_name'    => __( '[PERFUME NAME]', 'encantees' ),
+		'hero_badge_name'    => __( 'Kenzar', 'encantees' ),
 		'hero_image'         => 0,
 		// Strip.
 		'marquee'            => __( "Made by Encantees\nCash on delivery\nFree shipping over ₹[AMOUNT]\nEasy [N]-day returns\nBuy any 2, get [X]% off", 'encantees' ),
@@ -300,14 +300,25 @@ function encantees_product_subtitle( $product ) {
 /**
  * Top, heart and base notes with their descriptions.
  *
+ * Each note comes from the Scent profile tab, or else from a product attribute named
+ * "Top notes", "Heart notes" (or "Middle notes") or "Base notes" (Product data → Attributes).
+ *
  * @param WC_Product $product Product.
  * @return array
  */
 function encantees_product_notes( $product ) {
-	$notes = array();
+	$from_attributes = null;
+	$notes           = array();
 	foreach ( array( 'top', 'heart', 'base' ) as $stage ) {
+		$note = trim( (string) $product->get_meta( '_enc_' . $stage . '_note' ) );
+		if ( '' === $note ) {
+			if ( null === $from_attributes ) {
+				$from_attributes = encantees_attribute_notes( $product );
+			}
+			$note = isset( $from_attributes[ $stage ] ) ? $from_attributes[ $stage ] : '';
+		}
 		$notes[ $stage ] = array(
-			'note' => (string) $product->get_meta( '_enc_' . $stage . '_note' ),
+			'note' => $note,
 			'desc' => (string) $product->get_meta( '_enc_' . $stage . '_desc' ),
 		);
 	}
@@ -315,7 +326,98 @@ function encantees_product_notes( $product ) {
 }
 
 /**
- * Note names that are filled in, for the small chips on product cards.
+ * Which layer an attribute name means: "Top notes" → top, "Heart notes" or "Middle notes" → heart,
+ * "Base notes" → base. Anything else → ''.
+ *
+ * @param string $label Attribute name.
+ * @return string
+ */
+function encantees_note_stage( $label ) {
+	$label = strtolower( $label );
+	if ( false === strpos( $label, 'note' ) ) {
+		return '';
+	}
+	if ( preg_match( '/\b(top|head|opening)\b/', $label ) ) {
+		return 'top';
+	}
+	if ( preg_match( '/\b(heart|middle|mid)\b/', $label ) ) {
+		return 'heart';
+	}
+	if ( preg_match( '/\b(base|dry ?down)\b/', $label ) ) {
+		return 'base';
+	}
+	return '';
+}
+
+/**
+ * Notes taken from the product's attributes, e.g. "Top Notes: Plum | Raspberry | Bergamot".
+ *
+ * @param WC_Product $product Product (a size uses its main product's attributes).
+ * @return array Stage => "Plum, Raspberry, Bergamot".
+ */
+function encantees_attribute_notes( $product ) {
+	$source = $product->get_parent_id() ? wc_get_product( $product->get_parent_id() ) : $product;
+	$found  = array();
+	if ( ! $source ) {
+		return $found;
+	}
+	foreach ( $source->get_attributes() as $attribute ) {
+		if ( ! $attribute instanceof WC_Product_Attribute || $attribute->get_variation() ) {
+			continue;
+		}
+		$stage = encantees_note_stage( wc_attribute_label( $attribute->get_name(), $source ) );
+		if ( '' === $stage || isset( $found[ $stage ] ) ) {
+			continue;
+		}
+		$values = encantees_attribute_values( $source, $attribute );
+		if ( $values ) {
+			$found[ $stage ] = implode( ', ', $values );
+		}
+	}
+	return $found;
+}
+
+/**
+ * An attribute's values as plain text.
+ *
+ * @param WC_Product           $product   Product.
+ * @param WC_Product_Attribute $attribute Attribute.
+ * @return string[]
+ */
+function encantees_attribute_values( $product, $attribute ) {
+	$values = $attribute->is_taxonomy()
+		? wc_get_product_terms( $product->get_id(), $attribute->get_name(), array( 'fields' => 'names' ) )
+		: $attribute->get_options();
+	return array_values( array_filter( array_map( 'trim', array_map( 'wp_strip_all_tags', (array) $values ) ), 'strlen' ) );
+}
+
+/**
+ * The product's other attributes (not the notes, not the sizes), for "Details" on the product page.
+ * Only attributes ticked "Visible on the product page" show.
+ *
+ * @param WC_Product $product Product.
+ * @return array List of array( label, "value, value" ).
+ */
+function encantees_product_details( $product ) {
+	$rows = array();
+	foreach ( $product->get_attributes() as $attribute ) {
+		if ( ! $attribute instanceof WC_Product_Attribute || $attribute->get_variation() || ! $attribute->get_visible() ) {
+			continue;
+		}
+		$label = wc_attribute_label( $attribute->get_name(), $product );
+		if ( '' !== encantees_note_stage( $label ) ) {
+			continue;
+		}
+		$values = encantees_attribute_values( $product, $attribute );
+		if ( $values ) {
+			$rows[] = array( $label, implode( ', ', $values ) );
+		}
+	}
+	return $rows;
+}
+
+/**
+ * One short note per layer (the first of each), for the chips on product cards: "Plum · Orris · Leather".
  *
  * @param WC_Product $product Product.
  * @return string[]
@@ -324,10 +426,11 @@ function encantees_note_chips( $product ) {
 	$chips = array();
 	foreach ( encantees_product_notes( $product ) as $stage ) {
 		if ( '' !== $stage['note'] ) {
-			$chips[] = $stage['note'];
+			$parts   = preg_split( '/\s*[,|]\s*/', $stage['note'] );
+			$chips[] = trim( $parts[0] );
 		}
 	}
-	return $chips;
+	return array_values( array_filter( $chips, 'strlen' ) );
 }
 
 /**

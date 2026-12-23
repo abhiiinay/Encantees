@@ -1,5 +1,5 @@
 === Encantees ===
-Version: 1.5.0
+Version: 1.5.1
 Requires: WordPress 6.3+, PHP 7.4+, WooCommerce 8.0+
 
 Custom WooCommerce theme for Encantees, a perfume house selling its own perfumes (Version 5 "Studio" design).
@@ -29,6 +29,9 @@ Each product has a new "Scent profile" tab in the Product data box:
   One-line pitch .... the scent quiz result, and the line under the price on the product page
   Top / Heart / Base note + description ... the notes on cards and the "How it changes on your skin"
                       timeline on the product page (no notes, no timeline)
+                      Or use attributes instead: Product data → Attributes → Add new, named
+                      "Top Notes", "Heart Notes" and "Base Notes" (values: Plum | Raspberry | Bergamot).
+                      When both are filled, the Scent profile fields win. Cards show the first note of each.
   Best worn ......... tick Day, Evening and/or Night. Unticked times are crossed out. None ticked hides it.
   Season ............ e.g. "Autumn · Winter". Empty hides it.
   Ingredients ....... the list printed on the box, shown under "Ingredients". Empty hides it.
@@ -39,6 +42,8 @@ The product page also uses:
   Sizes .............. make the product "Variable product", add an attribute "Size" (20 ml, 50 ml, 100 ml),
                        tick "Used for variations", then set a price for each size under Variations.
                        The sizes show as buttons with their prices, and a size's own picture shows first.
+  Other attributes ... any other attribute ticked "Visible on the product page" (e.g. Concentration)
+                       is listed under "Details"
   Upsells ............ Linked Products → Upsells picks "You may also like" (else WooCommerce picks related ones)
   Reviews ............ WooCommerce → Settings → Products → Enable product reviews
   Featured (★) ....... star a product in Products → All products and it shows big at the start of the shop
@@ -152,7 +157,7 @@ Contact us:
                              budget tabs, duo (adds both to cart), how it's made, contact form, toast,
                              shop "Show more", product pictures, size buttons, quantity, buy bar, reviews
   assets/fonts/ ............ Manrope + Inter (SIL Open Font License)
-  assets/img/hero-bottle.webp
+  assets/img/hero-bottle.webp  the Kenzar bottle the hero shows when Hero → Bottle image is empty
 
 
 == Offers: set them up in WooCommerce too ==

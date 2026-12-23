@@ -79,6 +79,7 @@ if ( is_product() ) :
 		$encantees_wear   = trim( (string) encantees_mod( 'product_wear' ) );
 		$encantees_ingr   = trim( (string) $product->get_meta( '_enc_ingredients' ) );
 		$encantees_ship   = trim( (string) encantees_mod( 'product_shipping' ) );
+		$encantees_attrs  = encantees_product_details( $product );
 		$encantees_opened = false;
 
 		// Notes timeline.
@@ -285,6 +286,19 @@ if ( is_product() ) :
 								<details class="enc-acc"<?php echo $encantees_opened ? '' : ' open'; ?>>
 									<summary><?php esc_html_e( 'About this perfume', 'encantees' ); ?><span class="enc-acc__sign" aria-hidden="true"></span></summary>
 									<div class="enc-acc__body"><?php the_content(); ?></div>
+								</details>
+								<?php $encantees_opened = true; ?>
+							<?php endif; ?>
+							<?php if ( $encantees_attrs ) : ?>
+								<details class="enc-acc"<?php echo $encantees_opened ? '' : ' open'; ?>>
+									<summary><?php esc_html_e( 'Details', 'encantees' ); ?><span class="enc-acc__sign" aria-hidden="true"></span></summary>
+									<div class="enc-acc__body">
+										<dl class="enc-pd__attrs">
+											<?php foreach ( $encantees_attrs as $encantees_attr ) : ?>
+												<div><dt><?php echo esc_html( $encantees_attr[0] ); ?></dt><dd><?php echo esc_html( $encantees_attr[1] ); ?></dd></div>
+											<?php endforeach; ?>
+										</dl>
+									</div>
 								</details>
 								<?php $encantees_opened = true; ?>
 							<?php endif; ?>

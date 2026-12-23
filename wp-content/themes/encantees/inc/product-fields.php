@@ -1,6 +1,7 @@
 <?php
 /**
- * "Scent profile" tab on the product edit screen (Products → Edit → Product data).
+ * "Scent profile" tab on the product edit screen (Products → Edit → Product data):
+ * name and subtitle, notes, best worn, season and ingredients.
  *
  * @package Encantees
  */
@@ -24,6 +25,9 @@ function encantees_product_field_list() {
 		'_enc_heart_desc' => array( __( 'Heart note: description', 'encantees' ), 'textarea', __( 'How it smells over the next few hours', 'encantees' ) ),
 		'_enc_base_note'  => array( __( 'Base note', 'encantees' ), 'text', __( 'e.g. Vetiver', 'encantees' ) ),
 		'_enc_base_desc'  => array( __( 'Base note: description', 'encantees' ), 'textarea', __( 'What stays on the skin', 'encantees' ) ),
+		'_enc_best_worn'  => array( __( 'Best worn', 'encantees' ), 'times', '' ),
+		'_enc_season'     => array( __( 'Season', 'encantees' ), 'text', __( 'e.g. Autumn · Winter. Empty hides it.', 'encantees' ) ),
+		'_enc_ingredients' => array( __( 'Ingredients', 'encantees' ), 'textarea', __( 'The ingredient list printed on the box. Empty hides it.', 'encantees' ) ),
 	);
 }
 
@@ -57,7 +61,20 @@ function encantees_product_data_panel() {
 			'placeholder' => $field[2],
 			'value'       => get_post_meta( $post->ID, $key, true ),
 		);
-		if ( 'textarea' === $field[1] ) {
+		if ( 'times' === $field[1] ) {
+			$picked = array_map( 'trim', explode( ',', (string) $args['value'] ) );
+			echo '<fieldset class="form-field"><legend style="float:left;width:150px;margin:0 0 0 -150px;padding:0;">' . esc_html( $field[0] ) . '</legend>';
+			foreach ( encantees_best_worn_options() as $time => $label ) {
+				printf(
+					'<label style="display:inline-block;width:auto;float:none;margin:0 18px 0 0;"><input type="checkbox" name="%1$s[]" value="%2$s"%3$s> %4$s</label>',
+					esc_attr( $key ),
+					esc_attr( $time ),
+					checked( in_array( $time, $picked, true ), true, false ),
+					esc_html( $label )
+				);
+			}
+			echo '<span class="description" style="display:block;clear:both;">' . esc_html__( 'Shown on the product page. Times you leave unticked are crossed out. Tick none to hide the row.', 'encantees' ) . '</span></fieldset>';
+		} elseif ( 'textarea' === $field[1] ) {
 			woocommerce_wp_textarea_input( $args );
 		} else {
 			woocommerce_wp_text_input( $args );
@@ -75,6 +92,16 @@ add_action( 'woocommerce_product_data_panels', 'encantees_product_data_panel' );
  */
 function encantees_save_product_fields( $product ) {
 	foreach ( encantees_product_field_list() as $key => $field ) {
+		if ( 'times' === $field[1] ) {
+			$raw   = isset( $_POST[ $key ] ) ? array_map( 'sanitize_key', (array) wp_unslash( $_POST[ $key ] ) ) : array(); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- verified by WooCommerce.
+			$times = array_values( array_intersect( array_keys( encantees_best_worn_options() ), $raw ) );
+			if ( $times ) {
+				$product->update_meta_data( $key, implode( ',', $times ) );
+			} else {
+				$product->delete_meta_data( $key );
+			}
+			continue;
+		}
 		if ( ! isset( $_POST[ $key ] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- verified by WooCommerce.
 			continue;
 		}

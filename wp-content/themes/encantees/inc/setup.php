@@ -45,9 +45,7 @@ function encantees_setup() {
 			),
 		)
 	);
-	add_theme_support( 'wc-product-gallery-zoom' );
-	add_theme_support( 'wc-product-gallery-lightbox' );
-	add_theme_support( 'wc-product-gallery-slider' );
+	// The product page has its own gallery, so WooCommerce's zoom, lightbox and slider scripts are not loaded.
 
 	register_nav_menus(
 		array(

@@ -35,6 +35,27 @@ function encantees_defaults() {
 		// Products.
 		'bestsellers_count'  => 8,
 		'story_product'      => 0,
+		// Shop page.
+		'shop_title'             => __( 'The', 'encantees' ),
+		'shop_title_gold'        => __( 'collection.', 'encantees' ),
+		'shop_intro'             => __( 'Every perfume we blend, rest and bottle ourselves. Choose who it’s for, then pick a mood.', 'encantees' ),
+		'shop_issue'             => __( 'Every perfume here is made by Encantees', 'encantees' ),
+		'shop_feature_label'     => __( 'Our signature', 'encantees' ),
+		'shop_show_feature'      => true,
+		'shop_show_promises'     => true,
+		// Product page.
+		'product_price_note'     => __( 'Inclusive of all taxes', 'encantees' ),
+		'product_info'           => __( "Ships in [N] working days | Free shipping on orders over ₹[AMOUNT].\nPay your way | Cash on delivery, UPI, cards or net banking.\nEasy returns | Return unopened bottles within [N] days.", 'encantees' ),
+		'product_whatsapp_label' => __( 'Ask us about this perfume on WhatsApp', 'encantees' ),
+		'product_wear'           => __( 'Spray once or twice on your wrists and neck from about 15 cm away, and let it dry without rubbing. For a softer trail, spray once into the air and walk through it.', 'encantees' ),
+		'product_shipping'       => __( 'Orders leave us within [N] working days. Free shipping on orders over ₹[AMOUNT]. Return unopened bottles within [N] days.', 'encantees' ),
+		'product_notes_title'    => __( 'How it changes on your skin.', 'encantees' ),
+		'product_notes_text'     => __( 'Perfume opens bright and settles slowly. Here’s what you’ll notice first, and what stays with you.', 'encantees' ),
+		'product_show_made'      => true,
+		'product_made_title'     => __( 'Blended, rested and sealed by us.', 'encantees' ),
+		'product_made_text'      => __( 'Every bottle of {product} is made in our studio in [CITY], then packed and sent straight to you.', 'encantees' ),
+		'product_related_title'  => __( 'You may also like.', 'encantees' ),
+
 		// About page.
 		'about_issue_mid'        => __( 'A perfume house from [CITY]', 'encantees' ),
 		'about_issue_right'      => __( 'Est. [YEAR]', 'encantees' ),
@@ -147,6 +168,12 @@ function encantees_icon( $name, $size = 20 ) {
 		'card'        => '<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h3"/>',
 		'truck'       => '<path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z"/><circle cx="7" cy="17.5" r="1.5"/><circle cx="17" cy="17.5" r="1.5"/>',
 		'return'      => '<path d="M4 4v6h6"/><path d="M5.5 15a7 7 0 1 0 1.6-7.3L4 10"/>',
+		'drop'        => '<path d="M12 3c3 4 6 7.5 6 11a6 6 0 0 1-12 0c0-3.5 3-7 6-11z"/>',
+		'box'         => '<path d="M3 8l9-5 9 5v8l-9 5-9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>',
+		'chat'        => '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>',
+		'chevron'     => '<path d="M6 9l6 6 6-6"/>',
+		'minus'       => '<path d="M5 12h14"/>',
+		'star'        => '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
 	);
 	if ( ! isset( $paths[ $name ] ) ) {
 		return '';
@@ -549,6 +576,169 @@ function encantees_moods() {
 	 * @param array $moods Moods keyed by product tag slug.
 	 */
 	return apply_filters( 'encantees_moods', $moods );
+}
+
+/**
+ * The product's mood: the first of its tags that is one of the moods.
+ *
+ * @param WC_Product $product Product.
+ * @return array Empty, or slug and label.
+ */
+function encantees_product_mood( $product ) {
+	$id    = $product->get_parent_id() ? $product->get_parent_id() : $product->get_id();
+	$moods = encantees_moods();
+	$tags  = get_the_terms( $id, 'product_tag' );
+	if ( ! $tags || is_wp_error( $tags ) ) {
+		return array();
+	}
+	foreach ( $tags as $tag ) {
+		if ( isset( $moods[ $tag->slug ] ) ) {
+			return array(
+				'slug'  => $tag->slug,
+				'label' => $moods[ $tag->slug ]['label'],
+			);
+		}
+	}
+	return array();
+}
+
+/**
+ * The product's main category: men, women or unisex first, else its first real category.
+ *
+ * @param WC_Product $product Product.
+ * @return WP_Term|null
+ */
+function encantees_product_main_cat( $product ) {
+	$id    = $product->get_parent_id() ? $product->get_parent_id() : $product->get_id();
+	$terms = get_the_terms( $id, 'product_cat' );
+	if ( ! $terms || is_wp_error( $terms ) ) {
+		return null;
+	}
+	foreach ( array( 'men', 'women', 'unisex' ) as $slug ) {
+		foreach ( $terms as $term ) {
+			if ( $slug === $term->slug ) {
+				return $term;
+			}
+		}
+	}
+	$default = (int) get_option( 'default_product_cat' );
+	foreach ( $terms as $term ) {
+		if ( (int) $term->term_id !== $default ) {
+			return $term;
+		}
+	}
+	return null;
+}
+
+/**
+ * Who the perfume is for, as a short label: "For men", "For women", "Unisex" or the category name.
+ *
+ * @param WC_Product $product Product.
+ * @return string
+ */
+function encantees_product_audience( $product ) {
+	$term = encantees_product_main_cat( $product );
+	if ( ! $term ) {
+		return '';
+	}
+	$labels = array(
+		'men'    => __( 'For men', 'encantees' ),
+		'women'  => __( 'For women', 'encantees' ),
+		'unisex' => __( 'Unisex', 'encantees' ),
+	);
+	return isset( $labels[ $term->slug ] ) ? $labels[ $term->slug ] : $term->name;
+}
+
+/**
+ * Times of day a perfume can be worn.
+ *
+ * @return array
+ */
+function encantees_best_worn_options() {
+	return array(
+		'day'     => __( 'Day', 'encantees' ),
+		'evening' => __( 'Evening', 'encantees' ),
+		'night'   => __( 'Night', 'encantees' ),
+	);
+}
+
+/**
+ * The "Best worn" times ticked for a product.
+ *
+ * @param WC_Product $product Product.
+ * @return string[] Keys from encantees_best_worn_options().
+ */
+function encantees_product_best_worn( $product ) {
+	$raw = (string) $product->get_meta( '_enc_best_worn' );
+	if ( '' === $raw ) {
+		return array();
+	}
+	return array_values( array_intersect( array_keys( encantees_best_worn_options() ), array_map( 'trim', explode( ',', $raw ) ) ) );
+}
+
+/**
+ * Bottle size in ml, read from the subtitle (e.g. "Eau de Parfum · 100 ml"). 0 when there is none.
+ *
+ * @param WC_Product $product Product.
+ * @return float
+ */
+function encantees_product_ml( $product ) {
+	if ( preg_match( '/(\d+(?:[.,]\d+)?)\s*ml\b/i', encantees_product_subtitle( $product ), $match ) ) {
+		return (float) str_replace( ',', '.', $match[1] );
+	}
+	return 0;
+}
+
+/**
+ * How many shop products are in a category and mood (either may be empty). Cached until a product changes.
+ *
+ * @param string $cat  Category slug or ''.
+ * @param string $mood Mood (tag) slug or ''.
+ * @return int
+ */
+function encantees_shop_count( $cat, $mood ) {
+	$key    = 'enc_cnt_' . (int) get_option( 'encantees_counts_ver', 1 ) . '_' . md5( $cat . '|' . $mood );
+	$cached = get_transient( $key );
+	if ( false !== $cached ) {
+		return (int) $cached;
+	}
+	$tax = array( 'relation' => 'AND', encantees_visibility_tax_query() );
+	if ( $cat ) {
+		$tax[] = array(
+			'taxonomy' => 'product_cat',
+			'field'    => 'slug',
+			'terms'    => $cat,
+		);
+	}
+	if ( $mood ) {
+		$tax[] = array(
+			'taxonomy' => 'product_tag',
+			'field'    => 'slug',
+			'terms'    => $mood,
+		);
+	}
+	$query = new WP_Query(
+		array(
+			'post_type'              => 'product',
+			'post_status'            => 'publish',
+			'posts_per_page'         => 1,
+			'fields'                 => 'ids',
+			'tax_query'              => $tax, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query -- cached.
+			'ignore_sticky_posts'    => true,
+			'update_post_meta_cache' => false,
+			'update_post_term_cache' => false,
+		)
+	);
+	$count = (int) $query->found_posts;
+	set_transient( $key, $count, 12 * HOUR_IN_SECONDS );
+	return $count;
+}
+
+/**
+ * Forget the cached shop counts (called when a product changes).
+ */
+function encantees_forget_shop_counts() {
+	update_option( 'encantees_counts_ver', (int) get_option( 'encantees_counts_ver', 1 ) + 1, false );
 }
 
 /**

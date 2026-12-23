@@ -1,5 +1,5 @@
 === Encantees ===
-Version: 1.3.0
+Version: 1.5.0
 Requires: WordPress 6.3+, PHP 7.4+, WooCommerce 8.0+
 
 Custom WooCommerce theme for Encantees, a perfume house selling its own perfumes (Version 5 "Studio" design).
@@ -23,11 +23,25 @@ Royal Navy #0B1F3B + Classic Gold #D4AF37, Manrope headings + Inter body, 1650px
 
 Each product has a new "Scent profile" tab in the Product data box:
 
-  Short name ........ shown on the home page instead of the long title, e.g. "Noir No. 1"
-  Subtitle .......... e.g. "Eau de Parfum · 100 ml"
+  Short name ........ shown on the home page and shop cards instead of the long title, e.g. "Noir No. 1"
+  Subtitle .......... e.g. "Eau de Parfum · 100 ml". The "100 ml" also gives the price per 10 ml.
   Small label ....... optional, shown above the name, e.g. a collection name
-  One-line pitch .... shown as the scent quiz result
-  Top / Heart / Base note + description ... used by "How it changes on your skin"
+  One-line pitch .... the scent quiz result, and the line under the price on the product page
+  Top / Heart / Base note + description ... the notes on cards and the "How it changes on your skin"
+                      timeline on the product page (no notes, no timeline)
+  Best worn ......... tick Day, Evening and/or Night. Unticked times are crossed out. None ticked hides it.
+  Season ............ e.g. "Autumn · Winter". Empty hides it.
+  Ingredients ....... the list printed on the box, shown under "Ingredients". Empty hides it.
+
+The product page also uses:
+  Description ........ the big text box at the top of the product editor ("About this perfume")
+  Product gallery .... the extra pictures (thumbnails, arrows, swipe on phones)
+  Sizes .............. make the product "Variable product", add an attribute "Size" (20 ml, 50 ml, 100 ml),
+                       tick "Used for variations", then set a price for each size under Variations.
+                       The sizes show as buttons with their prices, and a size's own picture shows first.
+  Upsells ............ Linked Products → Upsells picks "You may also like" (else WooCommerce picks related ones)
+  Reviews ............ WooCommerce → Settings → Products → Enable product reviews
+  Featured (★) ....... star a product in Products → All products and it shows big at the start of the shop
 
 Example (use your own perfume's notes):
   Short name: [PERFUME NAME]
@@ -65,6 +79,17 @@ without them the footer lists the pages that exist, like My account and Privacy 
                        headline and text. No end date = the product's scheduled sale end, or midnight daily
   Duo and Why ........ the two duo perfumes (automatic = bestsellers), duo offer text,
                        the four "Why Encantees" reasons (one per line: Title | Text), seal words
+  Shop page .......... the shop's heading, text and top line, the featured perfume (on or off, and its
+                       gold label) and "With every order" (it uses the four Why Encantees reasons).
+                       Category and mood pages use their own name and description
+                       (Products → Categories / Tags). The "Who it's for" buttons follow the order you
+                       drag the categories into in Products → Categories. The mood list uses the tags
+                       fresh, woody, floral, spicy and oud. How many perfumes show before "Show more":
+                       Customize → WooCommerce → Product catalog → Products per row × Rows per page.
+  Product page ....... the line under the price ("Inclusive of all taxes"), the three delivery, payment
+                       and returns lines (Title | Text), the WhatsApp link text, "How to wear it",
+                       "Shipping and returns", the notes heading and text, the "Made by Encantees" panel
+                       (on or off, heading, text with {product}) and the "You may also like" heading.
   How it's made ...... heading, text, button and the steps, one per line:
                        Title | Short line | Text | Fact
                        The bottle fills step by step, the cap goes on when it is full and the last step
@@ -110,19 +135,22 @@ Contact us:
   inc/enqueue.php .......... CSS, JS, font preload
   inc/template-tags.php .... helpers (products, steps, buttons, defaults)
   inc/customizer.php ....... Customizer settings
-  inc/woocommerce.php ...... cart count, −% sale badge, small label + notes on product pages
-  inc/product-fields.php ... "Scent profile" product tab
+  inc/woocommerce.php ...... cart count, −% sale badge, shop cards, featured perfume, counts,
+                             Buy now, "From ₹…" prices for sizes, You may also like
+  inc/product-fields.php ... "Scent profile" product tab (notes, best worn, season, ingredients)
   inc/newsletter.php ....... newsletter form handler (nonce, honeypot, rate limit)
   inc/contact.php .......... contact form handler: emails messages to you (nonce, honeypot, rate limit)
   front-page.php ........... the whole home page: all 12 sections and the product cards, in order,
                              in this one file (the theme has no template-parts folder)
+  woocommerce.php .......... product pages, and the shop, category and mood pages (Encantees layout)
   page-about.php ........... About us page template
   page-contact.php ......... Contact us page template
   header.php, footer.php, page.php, single.php, index.php, 404.php, woocommerce.php
   assets/css/main.css ...... all theme styles (colours are CSS variables at the top)
   assets/css/woocommerce.css shop, product, cart, checkout styles
   assets/js/main.js ........ menu, search, moods, rail, stages, quiz, countdown,
-                             budget tabs, duo (adds both to cart), how it's made, contact form, toast
+                             budget tabs, duo (adds both to cart), how it's made, contact form, toast,
+                             shop "Show more", product pictures, size buttons, quantity, buy bar, reviews
   assets/fonts/ ............ Manrope + Inter (SIL Open Font License)
   assets/img/hero-bottle.webp
 

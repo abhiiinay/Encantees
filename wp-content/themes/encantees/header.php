@@ -25,7 +25,7 @@ $encantees_woo = class_exists( 'WooCommerce' );
 				<?php if ( has_custom_logo() ) : ?>
 					<?php the_custom_logo(); ?>
 				<?php else : ?>
-					<a class="enc-logo enc-logo--img" href="<?php echo esc_url( home_url( '/' ) ); ?>" rel="home"><img src="<?php echo esc_url( ENCANTEES_URI . '/assets/img/logo-white.webp' ); ?>" width="480" height="97" alt="<?php echo esc_attr( encantees_logo_alt() ); ?>" fetchpriority="high"></a>
+					<a class="enc-logo enc-logo--img" href="<?php echo esc_url( home_url( '/' ) ); ?>" rel="home"><img src="<?php echo esc_url( ENCANTEES_URI . '/assets/img/logo-light.webp' ); ?>" width="480" height="97" alt="<?php echo esc_attr( encantees_logo_alt() ); ?>" fetchpriority="high"></a>
 				<?php endif; ?>
 			</div>
 
@@ -49,10 +49,10 @@ $encantees_woo = class_exists( 'WooCommerce' );
 					<?php echo encantees_icon( 'search', 19 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG. ?>
 				</button>
 				<?php if ( $encantees_woo ) : ?>
-					<a class="enc-iconbtn enc-hide-sm" href="<?php echo esc_url( wc_get_page_permalink( 'myaccount' ) ); ?>">
+					<!-- <a class="enc-iconbtn enc-hide-sm" href="<?php echo esc_url( wc_get_page_permalink( 'myaccount' ) ); ?>">
 						<span class="screen-reader-text"><?php esc_html_e( 'My account', 'encantees' ); ?></span>
 						<?php echo encantees_icon( 'user', 19 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG. ?>
-					</a>
+					</a> -->
 					<a class="enc-cart" href="<?php echo esc_url( wc_get_cart_url() ); ?>">
 						<span class="enc-cart__label"><?php esc_html_e( 'Cart', 'encantees' ); ?></span>
 						<?php echo encantees_cart_count(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside. ?>

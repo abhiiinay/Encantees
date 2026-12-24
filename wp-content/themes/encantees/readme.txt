@@ -1,5 +1,5 @@
 === Encantees ===
-Version: 1.7.7
+Version: 1.8.0
 Requires: WordPress 6.3+, PHP 7.4+, WooCommerce 8.0+
 
 Custom WooCommerce theme for Encantees, a perfume house selling its own perfumes (Version 5 "Studio" design).
@@ -194,6 +194,29 @@ Order emails (Orders page, right-hand box):
   Change either later on the Orders page or in WooCommerce → Settings.
 
 
+== 5c. Moving the site (WAMP → prototype subdomain → real domain) ==
+
+The theme has no fixed web addresses: every link, picture, font and email logo is built from
+the site's current address, so the theme itself needs nothing when the site moves.
+WordPress, though, saves the site address in its database (Settings → General, pictures in
+product descriptions, menus). Move with a tool that replaces the old address everywhere,
+including saved settings:
+  * All-in-One WP Migration or Duplicator (export, then import on the new site), or
+  * copy the files and database, then run Better Search Replace (or wp search-replace)
+    from the old address to the new one.
+Don't find-and-replace in the .sql file in a text editor: it breaks saved settings.
+After moving: Settings → Permalinks → Save; send a test email from the Orders page.
+
+Prototype for the client (company subdomain):
+  * Settings → Reading → tick "Discourage search engines from indexing this site".
+  * Upload robots.txt (sent separately) to the subdomain's root folder.
+  * WooCommerce → Settings → Site visibility → Coming soon, and tick "Share your site with
+    a private link". Send the client that link: they see the full site, everyone else
+    (and Google) sees a "coming soon" page.
+Going live on the real domain: delete that robots.txt, untick "Discourage search engines",
+and set Site visibility to Live.
+
+
 == 6. Files ==
 
   style.css ................ theme header
@@ -226,8 +249,11 @@ Order emails (Orders page, right-hand box):
                              cart quantity buttons and the phone checkout bar
   assets/fonts/ ............ Manrope + Inter (SIL Open Font License)
   assets/img/hero-bottle.webp  the Kenzar bottle the hero shows when Hero → Bottle image is empty
-  assets/img/logo-white.webp the white Encantess logo in the header (Customize → Site Identity →
-                             Logo replaces it if you upload one there)
+  assets/img/logo-light.webp the cream (#F5F1E8) Encantess logo in the header (Customize → Site
+                             Identity → Logo replaces it if you upload one there)
+  assets/img/favicon.ico, favicon-192.png, favicon-512.png, apple-touch-icon.png
+                             the gold "E" browser tab and phone home-screen icon (Customize → Site
+                             Identity → Site Icon replaces it)
   assets/img/logo.webp ..... the gold logo, for anywhere you want it on a dark background
   assets/img/logo-email.png  the logo at the top of WooCommerce emails (WooCommerce → Settings →
                              Emails → Header image replaces it)

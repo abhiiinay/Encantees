@@ -95,3 +95,34 @@ function encantees_sale_menu_class( $classes, $item ) {
 	return $classes;
 }
 add_filter( 'nav_menu_css_class', 'encantees_sale_menu_class', 10, 2 );
+
+/**
+ * Browser tab icon: the gold "E" from the logo, unless a Site Icon is set in
+ * Customize → Site Identity (that one wins).
+ */
+function encantees_favicon() {
+	if ( has_site_icon() ) {
+		return;
+	}
+	$base = ENCANTEES_URI . '/assets/img/';
+	printf( '<link rel="icon" href="%s" sizes="48x48">' . "\n", esc_url( $base . 'favicon.ico' ) );
+	printf( '<link rel="icon" href="%s" type="image/png" sizes="192x192">' . "\n", esc_url( $base . 'favicon-192.png' ) );
+	printf( '<link rel="icon" href="%s" type="image/png" sizes="512x512">' . "\n", esc_url( $base . 'favicon-512.png' ) );
+	printf( '<link rel="apple-touch-icon" href="%s">' . "\n", esc_url( $base . 'apple-touch-icon.png' ) );
+}
+add_action( 'wp_head', 'encantees_favicon', 3 );
+add_action( 'admin_head', 'encantees_favicon' );
+add_action( 'login_head', 'encantees_favicon' );
+
+/**
+ * Browsers also ask for /favicon.ico on their own. Without a Site Icon, WordPress would send
+ * its own "W" logo; send the "E" instead.
+ */
+function encantees_favicon_ico() {
+	if ( has_site_icon() ) {
+		return;
+	}
+	wp_safe_redirect( ENCANTEES_URI . '/assets/img/favicon.ico', 302, 'Encantees' );
+	exit;
+}
+add_action( 'do_faviconico', 'encantees_favicon_ico', 5 );

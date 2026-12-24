@@ -2,7 +2,7 @@
  * Encantees front-end behaviour. No dependencies.
  * Header menu and search, rotating headline, mood panels, bestseller rail,
  * scent stages, scent quiz, how it's made, the contact form, the "added to cart" toast,
- * the shop and product pages, and the cart page.
+ * the shop and product pages, the cart page and the checkout's PIN code helper.
  */
 (function () {
 	'use strict';
@@ -1001,6 +1001,112 @@
 		}
 	}
 
+	/* Checkout: type a PIN code to see its area, and City and State fill themselves in. */
+	function initPin() {
+		var page = $('.enc-flowpage--checkout');
+		if (!page || !page.hasAttribute('data-enc-pin') || !window.fetch || !window.encantees || !window.encantees.wcAjax) { return; }
+		var words = {};
+		try { words = JSON.parse(page.getAttribute('data-enc-pin')) || {}; } catch (err) { words = {}; }
+		var jq = window.jQuery;
+		var pinIcon = '<svg class="enc-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>';
+
+		function esc(text) {
+			var box = document.createElement('div');
+			box.textContent = text == null ? '' : String(text);
+			return box.innerHTML;
+		}
+
+		['billing', 'shipping'].forEach(function (group) {
+			var input = document.getElementById(group + '_postcode');
+			var row = input ? input.closest('.form-row') : null;
+			if (!row) { return; }
+			var out = document.createElement('span');
+			out.className = 'enc-pin';
+			out.setAttribute('aria-live', 'polite');
+			out.hidden = true;
+			row.appendChild(out);
+			var timer = null;
+			var last = '';
+			var asked = 0;
+
+			function show(kind, html) {
+				out.className = 'enc-pin' + (kind ? ' is-' + kind : '');
+				out.innerHTML = html;
+				out.hidden = !html;
+			}
+
+			function country() {
+				var field = document.getElementById(group + '_country');
+				return field ? field.value : '';
+			}
+
+			function fill(data) {
+				var city = document.getElementById(group + '_city');
+				if (city && data.city && (!city.value.trim() || city.getAttribute('data-enc-auto') === city.value)) {
+					city.value = data.city;
+					city.setAttribute('data-enc-auto', data.city);
+					city.dispatchEvent(new Event('change', { bubbles: true }));
+				}
+				var state = document.getElementById(group + '_state');
+				if (state && data.state_code && state.tagName === 'SELECT' && state.value !== data.state_code && state.querySelector('option[value="' + data.state_code + '"]')) {
+					if (jq) {
+						jq(state).val(data.state_code).trigger('change');
+					} else {
+						state.value = data.state_code;
+						state.dispatchEvent(new Event('change', { bubbles: true }));
+					}
+				}
+			}
+
+			function lookUp() {
+				var pin = input.value.replace(/\D+/g, '');
+				if (country() !== 'IN' || !/^[1-9]\d{5}$/.test(pin)) {
+					last = '';
+					show('', '');
+					return;
+				}
+				if (pin === last) { return; }
+				last = pin;
+				var mine = ++asked;
+				show('wait', esc(words.finding || ''));
+				fetch(window.encantees.wcAjax.replace('%%endpoint%%', 'encantees_pincode') + '&pin=' + pin, { credentials: 'same-origin' })
+					.then(function (res) { return res.json(); })
+					.then(function (res) {
+						if (mine !== asked) { return; }
+						if (res && res.success && res.data) {
+							var data = res.data;
+							var areas = data.areas || [];
+							var list = areas.slice(0, 4).map(esc).join(', ');
+							if (areas.length > 4) { list += ' ' + esc((words.more || '+%s').replace('%s', areas.length - 4)); }
+							show('ok', pinIcon + '<span><strong>' + esc([data.city, data.state].filter(Boolean).join(', ')) + '</strong>'
+								+ (list ? '<small>' + esc(words.areas || '%s').replace('%s', list) + '</small>' : '') + '</span>');
+							fill(data);
+						} else if (res && res.data && res.data.reason === 'unknown') {
+							show('bad', esc(words.unknown || ''));
+						} else {
+							show('', '');
+						}
+					})
+					.catch(function () {
+						if (mine === asked) { show('', ''); }
+					});
+			}
+
+			input.addEventListener('input', function () {
+				clearTimeout(timer);
+				timer = setTimeout(lookUp, 350);
+			});
+			input.addEventListener('change', lookUp);
+			var countryField = document.getElementById(group + '_country');
+			if (countryField) {
+				var countryChanged = function () { last = ''; lookUp(); };
+				/* WooCommerce's country picker reports changes through jQuery. */
+				if (jq) { jq(countryField).on('change', countryChanged); } else { countryField.addEventListener('change', countryChanged); }
+			}
+			lookUp();
+		});
+	}
+
 	function init() {
 		initHeader();
 		initWords();
@@ -1017,6 +1123,7 @@
 		initShopMore();
 		initProduct();
 		initCart();
+		initPin();
 	}
 
 	if (document.readyState === 'loading') {

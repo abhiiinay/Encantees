@@ -557,13 +557,35 @@ function encantees_checkout_fields( $fields ) {
 add_filter( 'woocommerce_checkout_fields', 'encantees_checkout_fields', 20 );
 
 /**
- * Second address line: a hint that fits Indian addresses. Set on the default address
- * fields, which WooCommerce's country script also reads.
+ * Address fields in the same order and widths everywhere (checkout, My account):
+ * street, flat or landmark, then PIN code and city side by side, then state.
+ * Set on the default address fields, which WooCommerce's country script also reads,
+ * so the order holds when the page loads.
  *
  * @param array $fields Address fields.
  * @return array
  */
 function encantees_address_fields( $fields ) {
+	$layout = array(
+		'first_name' => array( 10, 'form-row-first' ),
+		'last_name'  => array( 20, 'form-row-last' ),
+		'company'    => array( 30, 'form-row-wide' ),
+		'country'    => array( 40, 'form-row-wide' ),
+		'address_1'  => array( 50, 'form-row-wide' ),
+		'address_2'  => array( 60, 'form-row-wide' ),
+		'postcode'   => array( 70, 'form-row-first' ),
+		'city'       => array( 80, 'form-row-last' ),
+		'state'      => array( 90, 'form-row-wide' ),
+	);
+	foreach ( $layout as $key => $set ) {
+		if ( ! isset( $fields[ $key ] ) ) {
+			continue;
+		}
+		$classes = array_diff( isset( $fields[ $key ]['class'] ) ? (array) $fields[ $key ]['class'] : array(), array( 'form-row-first', 'form-row-last', 'form-row-wide' ) );
+		array_unshift( $classes, $set[1] );
+		$fields[ $key ]['class']    = array_values( $classes );
+		$fields[ $key ]['priority'] = $set[0];
+	}
 	if ( isset( $fields['address_2'] ) ) {
 		$fields['address_2']['placeholder'] = ( isset( $fields['address_2']['required'] ) && $fields['address_2']['required'] )
 			? __( 'Flat, floor or landmark', 'encantees' )
@@ -572,6 +594,178 @@ function encantees_address_fields( $fields ) {
 	return $fields;
 }
 add_filter( 'woocommerce_default_address_fields', 'encantees_address_fields', 20 );
+
+/**
+ * WooCommerce 11 moves the phone field to the end of the form when the page loads.
+ * Leaving it out of the country script keeps it next to the email, where the theme puts it.
+ *
+ * @param array $selectors Field selectors the country script changes.
+ * @return array
+ */
+function encantees_locale_selectors( $selectors ) {
+	unset( $selectors['phone'] );
+	return $selectors;
+}
+add_filter( 'woocommerce_country_locale_field_selectors', 'encantees_locale_selectors', 20 );
+
+/* -------------------------------------------------------------------------
+ * PIN code: show the area and fill in city and state
+ * ---------------------------------------------------------------------- */
+
+/**
+ * WooCommerce's code for an Indian state name from India Post, e.g. Kerala → KL.
+ *
+ * @param string $name State name.
+ * @return string Code, or '' if none matches.
+ */
+function encantees_india_state_code( $name ) {
+	$norm = function ( $text ) {
+		$text = strtolower( remove_accents( html_entity_decode( (string) $text, ENT_QUOTES, 'UTF-8' ) ) );
+		$text = preg_replace( '/^the\s+/', '', str_replace( '&', ' and ', $text ) );
+		return preg_replace( '/[^a-z]/', '', $text );
+	};
+	$want    = $norm( $name );
+	$aliases = array(
+		'chattisgarh' => 'CT',
+		'orissa'      => 'OD',
+		'uttaranchal' => 'UK',
+		'puducherry'  => 'PY',
+	);
+	if ( '' === $want ) {
+		return '';
+	}
+	if ( isset( $aliases[ $want ] ) ) {
+		return $aliases[ $want ];
+	}
+	$states = WC()->countries->get_states( 'IN' );
+	$best   = '';
+	$length = 0;
+	foreach ( (array) $states as $code => $label ) {
+		$have = $norm( $label );
+		if ( $have === $want ) {
+			return (string) $code;
+		}
+		if ( ( false !== strpos( $have, $want ) || false !== strpos( $want, $have ) ) && strlen( $have ) > $length ) {
+			$best   = (string) $code;
+			$length = strlen( $have );
+		}
+	}
+	return $best;
+}
+
+/**
+ * Area, district and state for an Indian PIN code, from India Post's directory
+ * (api.postalpincode.in). Answers are kept for 30 days.
+ *
+ * @param string $pin Six-digit PIN code.
+ * @return array|null Keys city, state, state_code and areas; an empty array for an unknown
+ *                    PIN code; null when the directory can't be reached.
+ */
+function encantees_pincode_lookup( $pin ) {
+	$key    = 'enc_pin_' . $pin;
+	$cached = get_transient( $key );
+	if ( is_array( $cached ) ) {
+		return $cached;
+	}
+
+	$response = wp_remote_get( 'https://api.postalpincode.in/pincode/' . rawurlencode( $pin ), array( 'timeout' => 6 ) );
+	if ( is_wp_error( $response ) || 200 !== (int) wp_remote_retrieve_response_code( $response ) ) {
+		return null;
+	}
+	$body = json_decode( wp_remote_retrieve_body( $response ), true );
+	if ( ! is_array( $body ) || empty( $body[0] ) || ! is_array( $body[0] ) ) {
+		return null;
+	}
+	$row = $body[0];
+	if ( empty( $row['Status'] ) || 'Success' !== $row['Status'] || empty( $row['PostOffice'] ) || ! is_array( $row['PostOffice'] ) ) {
+		$unknown = ( isset( $row['Status'] ) && 'Error' === $row['Status'] ) ? array() : null;
+		if ( is_array( $unknown ) ) {
+			set_transient( $key, $unknown, DAY_IN_SECONDS );
+		}
+		return $unknown;
+	}
+
+	$areas     = array();
+	$districts = array();
+	$states    = array();
+	foreach ( $row['PostOffice'] as $office ) {
+		if ( ! is_array( $office ) ) {
+			continue;
+		}
+		if ( ! empty( $office['Name'] ) ) {
+			$areas[] = sanitize_text_field( $office['Name'] );
+		}
+		if ( ! empty( $office['District'] ) ) {
+			$districts[] = sanitize_text_field( $office['District'] );
+		}
+		if ( ! empty( $office['State'] ) ) {
+			$states[] = sanitize_text_field( $office['State'] );
+		}
+	}
+	if ( ! $districts || ! $states ) {
+		return null;
+	}
+	// The most common district and state among the post offices.
+	$districts = array_count_values( $districts );
+	$states    = array_count_values( $states );
+	arsort( $districts );
+	arsort( $states );
+	$state = (string) key( $states );
+
+	$result = array(
+		'city'       => (string) key( $districts ),
+		'state'      => $state,
+		'state_code' => encantees_india_state_code( $state ),
+		'areas'      => array_slice( array_values( array_unique( $areas ) ), 0, 30 ),
+	);
+	set_transient( $key, $result, 30 * DAY_IN_SECONDS );
+	return $result;
+}
+
+/**
+ * Background lookup for the checkout's PIN code field (?wc-ajax=encantees_pincode&pin=673602).
+ * Read-only and public, with a simple limit per visitor.
+ */
+function encantees_pincode_ajax() {
+	$pin = isset( $_GET['pin'] ) ? preg_replace( '/\D+/', '', sanitize_text_field( wp_unslash( $_GET['pin'] ) ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- public, read-only lookup.
+	if ( ! preg_match( '/^[1-9][0-9]{5}$/', (string) $pin ) ) {
+		wp_send_json_error( array( 'reason' => 'format' ) );
+	}
+
+	$ip    = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
+	$limit = 'enc_pin_rl_' . md5( $ip );
+	$count = (int) get_transient( $limit );
+	if ( $count >= 40 ) {
+		wp_send_json_error( array( 'reason' => 'busy' ) );
+	}
+	set_transient( $limit, $count + 1, 10 * MINUTE_IN_SECONDS );
+
+	$found = encantees_pincode_lookup( $pin );
+	if ( null === $found ) {
+		wp_send_json_error( array( 'reason' => 'unavailable' ) );
+	}
+	if ( ! $found ) {
+		wp_send_json_error( array( 'reason' => 'unknown' ) );
+	}
+	wp_send_json_success( $found );
+}
+add_action( 'wc_ajax_encantees_pincode', 'encantees_pincode_ajax' );
+
+/**
+ * Words the PIN code helper on the checkout page shows.
+ *
+ * @return array
+ */
+function encantees_pincode_strings() {
+	return array(
+		'finding' => __( 'Finding your area…', 'encantees' ),
+		'unknown' => __( 'We couldn’t find this PIN code. Please check it.', 'encantees' ),
+		/* translators: %s: post office areas, e.g. Alli, Karasseri. */
+		'areas'   => __( 'Areas: %s', 'encantees' ),
+		/* translators: %s: number of further areas. */
+		'more'    => __( '+%s more', 'encantees' ),
+	);
+}
 
 /**
  * Opens the details column.

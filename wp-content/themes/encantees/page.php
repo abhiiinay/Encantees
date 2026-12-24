@@ -19,7 +19,7 @@ if ( function_exists( 'encantees_is_flow_page' ) && encantees_is_flow_page() ) :
 		3 => 'done',
 	);
 	?>
-	<div class="enc-flowpage enc-flowpage--<?php echo esc_attr( $encantees_kinds[ encantees_flow_step() ] ); ?>" data-enc-flow data-enc-less="<?php esc_attr_e( 'One fewer', 'encantees' ); ?>" data-enc-more="<?php esc_attr_e( 'One more', 'encantees' ); ?>">
+	<div class="enc-flowpage enc-flowpage--<?php echo esc_attr( $encantees_kinds[ encantees_flow_step() ] ); ?>" data-enc-flow data-enc-less="<?php esc_attr_e( 'One fewer', 'encantees' ); ?>" data-enc-more="<?php esc_attr_e( 'One more', 'encantees' ); ?>"<?php echo 2 === encantees_flow_step() ? ' data-enc-pin="' . esc_attr( wp_json_encode( encantees_pincode_strings() ) ) . '"' : ''; ?>>
 		<div class="enc-wrap">
 			<?php
 			encantees_flow_head();

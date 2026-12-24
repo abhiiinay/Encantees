@@ -1508,7 +1508,7 @@ body.enc-has-bar { padding-bottom: 80px; }
 .enc-flowpage .cart_totals .shipping-calculator-button { display: inline-flex; margin-top: 6px; color: var(--enc-gold); font-size: 13px; font-weight: 600; }
 .enc-flowpage .cart_totals .shipping-calculator-button::after { display: none; }
 .enc-flowpage .cart_totals .shipping-calculator-form { margin-top: 12px; text-align: left; }
-.enc-flowpage .cart_totals .shipping-calculator-form .form-row { margin: 0 0 10px; padding: 0; }
+.enc-flowpage .cart_totals .shipping-calculator-form .form-row { float: none; width: 100%; margin: 0 0 10px; padding: 0; }
 .enc-flowpage .cart_totals .shipping-calculator-form .input-text,
 .enc-flowpage .cart_totals .shipping-calculator-form select { width: 100%; min-height: 46px; padding: 0 14px; border: 0; border-radius: 12px; background: var(--enc-white); color: var(--enc-navy); }
 .enc-flowpage .cart_totals .shipping-calculator-form .button { min-height: 44px; background: var(--enc-gold); color: var(--enc-navy); }
@@ -1616,6 +1616,26 @@ body.enc-has-bar { padding-bottom: 80px; }
 .enc-flowpage .woocommerce-shipping-fields .shipping_address { margin-top: 18px; }
 
 .enc-flowpage .woocommerce form .form-row { margin: 0 0 16px; padding: 0; }
+
+/* Two columns that pair "first" and "last" fields, whatever order WooCommerce sends them in. */
+.enc-flowpage .woocommerce-billing-fields__field-wrapper,
+.enc-flowpage .woocommerce-shipping-fields__field-wrapper { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; column-gap: 20px; }
+.enc-flowpage .woocommerce-billing-fields__field-wrapper > .form-row,
+.enc-flowpage .woocommerce-shipping-fields__field-wrapper > .form-row { grid-column: 1 / -1; float: none; width: auto; }
+.enc-flowpage .woocommerce-billing-fields__field-wrapper > .form-row-first,
+.enc-flowpage .woocommerce-shipping-fields__field-wrapper > .form-row-first { grid-column: 1; }
+.enc-flowpage .woocommerce-billing-fields__field-wrapper > .form-row-last,
+.enc-flowpage .woocommerce-shipping-fields__field-wrapper > .form-row-last { grid-column: 2; }
+.enc-flowpage .woocommerce-billing-fields__field-wrapper:not(:has(#billing_phone_field)) > #billing_email_field { grid-column: 1 / -1; }
+
+/* PIN code helper: the area under the field */
+.enc-pin { display: flex; align-items: flex-start; gap: 8px; margin-top: 8px; color: var(--enc-text); font-size: 13px; line-height: 1.45; }
+.enc-pin[hidden] { display: none; }
+.enc-pin .enc-icon { flex: none; margin-top: 1px; color: var(--enc-gold-text); }
+.enc-pin strong { display: block; color: var(--enc-navy); font-size: 14px; font-weight: 700; }
+.enc-pin small { display: block; margin-top: 1px; color: var(--enc-muted); font-size: 12.5px; }
+.enc-pin.is-wait { color: var(--enc-muted); }
+.enc-pin.is-bad { color: #B3261E; font-weight: 600; }
 .enc-flowpage .woocommerce form .form-row label { display: block; margin: 0 0 6px; color: var(--enc-navy); font-size: 14px; font-weight: 600; line-height: 1.4; }
 .enc-flowpage .woocommerce form .form-row label.checkbox,
 .enc-flowpage .woocommerce form .form-row label.woocommerce-form__label-for-checkbox { display: flex; align-items: flex-start; gap: 10px; font-weight: 500; }
@@ -1627,10 +1647,14 @@ body.enc-has-bar { padding-bottom: 80px; }
 .enc-flowpage .woocommerce form .form-row textarea { min-height: 96px; line-height: 1.5; }
 .enc-flowpage .woocommerce form .form-row.woocommerce-invalid input.input-text,
 .enc-flowpage .woocommerce form .form-row.woocommerce-invalid select { border-color: #B3261E; }
-.enc-flowpage .woocommerce form .form-row.woocommerce-validated input.input-text { border-color: #D8D2C4; }
+.enc-flowpage .woocommerce form .form-row.woocommerce-validated input.input-text,
+.enc-flowpage .woocommerce form .form-row.woocommerce-validated select,
+.enc-flowpage .woocommerce form .form-row.woocommerce-validated .select2-container:not(.select2-container--open) .select2-selection { border-color: #D8D2C4; }
+.enc-flowpage .woocommerce form .form-row.woocommerce-invalid .select2-container:not(.select2-container--open) .select2-selection { border-color: #B3261E; }
 .enc-flowpage .woocommerce form .form-row .woocommerce-input-wrapper strong { display: block; min-height: 50px; padding: 13px 0; color: var(--enc-navy); }
 .enc-flowpage .select2-container .select2-selection--single { height: 50px; border: 1px solid #D8D2C4; border-radius: 12px; background: var(--enc-white); }
-.enc-flowpage .select2-container .select2-selection--single .select2-selection__rendered { padding-left: 16px; line-height: 48px; color: var(--enc-navy); }
+.enc-flowpage .woocommerce form .form-row .select2-container .select2-selection--single .select2-selection__rendered,
+.enc-flowpage .select2-container .select2-selection--single .select2-selection__rendered { height: 48px; padding: 0 40px 0 16px; line-height: 48px; color: var(--enc-navy); }
 .enc-flowpage .select2-container .select2-selection--single .select2-selection__arrow { top: 1px; right: 8px; height: 48px; }
 .enc-flowpage .select2-container--focus .select2-selection--single,
 .enc-flowpage .select2-container--open .select2-selection--single { border-color: var(--enc-navy); }
@@ -1849,8 +1873,12 @@ body.woocommerce-cart .select2-results__option--highlighted[aria-selected] { bac
 	.enc-done__next .enc-btn { width: 100%; }
 	.enc-flowpage .woocommerce ul.order_details { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 	.enc-flowpage--checkout form.checkout_coupon { grid-template-columns: minmax(0, 1fr); }
-	.enc-flowpage .woocommerce form #billing_email_field,
-	.enc-flowpage .woocommerce form #billing_phone_field { float: none; width: 100%; }
+	.enc-flowpage .woocommerce-billing-fields__field-wrapper > #billing_email_field,
+	.enc-flowpage .woocommerce-billing-fields__field-wrapper > #billing_phone_field,
+	.enc-flowpage .woocommerce-billing-fields__field-wrapper > #billing_postcode_field,
+	.enc-flowpage .woocommerce-billing-fields__field-wrapper > #billing_city_field,
+	.enc-flowpage .woocommerce-shipping-fields__field-wrapper > #shipping_postcode_field,
+	.enc-flowpage .woocommerce-shipping-fields__field-wrapper > #shipping_city_field { grid-column: 1 / -1; }
 }
 
 @media (prefers-reduced-motion: reduce) {

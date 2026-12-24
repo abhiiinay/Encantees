@@ -154,6 +154,14 @@ function encantees_order_settings_save() {
 	update_option( 'woocommerce_enable_checkout_login_reminder', $guest ? 'no' : 'yes' );
 	update_option( 'woocommerce_enable_signup_and_login_from_checkout', $guest ? 'no' : 'yes' );
 
+	// Phone number at checkout: required, or back to optional (a hidden field stays hidden).
+	$phone_now = (string) get_option( 'woocommerce_checkout_phone_field', '' );
+	if ( ! empty( $_POST['phone_required'] ) ) {
+		update_option( 'woocommerce_checkout_phone_field', 'required' );
+	} elseif ( 'hidden' !== $phone_now ) {
+		update_option( 'woocommerce_checkout_phone_field', 'optional' );
+	}
+
 	wp_safe_redirect( add_query_arg( 'enc_saved', $bad ? 'bad' : '1', encantees_orders_back() ) . '#enc-order-emails' );
 	exit;
 }
@@ -283,6 +291,18 @@ function encantees_new_order_recipient() {
 	$settings = (array) get_option( 'woocommerce_new_order_settings', array() );
 	$to       = isset( $settings['recipient'] ) ? trim( (string) $settings['recipient'] ) : '';
 	return '' !== $to ? $to : (string) get_option( 'admin_email' );
+}
+
+/**
+ * True when the checkout asks for a phone number as a required field.
+ *
+ * @return bool
+ */
+function encantees_phone_required() {
+	if ( class_exists( '\Automattic\WooCommerce\Blocks\Utils\CartCheckoutUtils' ) && method_exists( '\Automattic\WooCommerce\Blocks\Utils\CartCheckoutUtils', 'get_phone_field_visibility' ) ) {
+		return 'required' === \Automattic\WooCommerce\Blocks\Utils\CartCheckoutUtils::get_phone_field_visibility();
+	}
+	return 'required' === get_option( 'woocommerce_checkout_phone_field', 'required' );
 }
 
 /**
@@ -616,6 +636,13 @@ function encantees_orders_page() {
 								<label>
 									<input type="checkbox" name="guest" value="1" <?php checked( 'yes' === get_option( 'woocommerce_enable_guest_checkout' ) ); ?>>
 									<?php esc_html_e( 'Customers can buy without an account or login', 'encantees' ); ?>
+								</label>
+							</p>
+
+							<p class="enc-orders__check">
+								<label>
+									<input type="checkbox" name="phone_required" value="1" <?php checked( encantees_phone_required() ); ?>>
+									<?php esc_html_e( 'Customers must give a phone number (couriers need it)', 'encantees' ); ?>
 								</label>
 							</p>
 

@@ -1,5 +1,5 @@
 === Encantees ===
-Version: 1.7.1
+Version: 1.7.2
 Requires: WordPress 6.3+, PHP 7.4+, WooCommerce 8.0+
 
 Custom WooCommerce theme for Encantees, a perfume house selling its own perfumes (Version 5 "Studio" design).
@@ -156,6 +156,13 @@ Cart and Checkout always use the Encantees layout, whatever the Cart and Checkou
                 order amount (WooCommerce → Settings → Shipping → your zone).
   Checkout .... no account or login: email, phone and address, then payment, on one page.
                 Works with any payment plugin (Razorpay, PhonePe, Cashfree, PayU, COD...).
+                Field order: Email | Phone, First | Last name, Country, Street address,
+                Flat/landmark, PIN code | City, State (also in My account → Addresses).
+                PIN code: once 6 digits are typed, the area shows under the field
+                (e.g. "Kozhikode, Kerala · Areas: ...") and City (if empty) and State fill in.
+                The place names come from India Post's PIN code directory (api.postalpincode.in),
+                looked up by your server and remembered for 30 days. If that service is down,
+                checkout still works: the line simply doesn't show.
   Thank you ... order number, total, payment, what they bought and where it goes.
 
 Orders (admin menu, under Deal of the day):
@@ -166,7 +173,8 @@ Orders (admin menu, under Deal of the day):
 
 Order emails (Orders page, right-hand box):
   Every new order is emailed to the address(es) there once it's paid, or placed with cash on
-  delivery. Customers get a confirmation too. "Send a test email" checks that your site can
+  delivery. Customers get a confirmation too. Tick "Customers must give a phone number" so
+  couriers can always call (WooCommerce 11 makes the phone optional by default). "Send a test email" checks that your site can
   send mail; if the test never arrives, install an SMTP plugin.
   Email check (same box): says whether an SMTP plugin is active and which address emails are
   sent from, and lists the last emails the website sent ("Sent" or "Failed" with the error).

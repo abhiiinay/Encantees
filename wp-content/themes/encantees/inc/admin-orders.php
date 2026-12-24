@@ -162,7 +162,25 @@ function encantees_order_settings_save() {
 		update_option( 'woocommerce_checkout_phone_field', 'optional' );
 	}
 
-	wp_safe_redirect( add_query_arg( 'enc_saved', $bad ? 'bad' : '1', encantees_orders_back() ) . '#enc-order-emails' );
+	// Order numbers: prefix and next number (never below a number an order already has).
+	$low = false;
+	if ( isset( $_POST['order_prefix'] ) && function_exists( 'encantees_order_prefix' ) ) {
+		$prefix = substr( preg_replace( '/[^A-Za-z0-9#\/_-]/', '', sanitize_text_field( wp_unslash( $_POST['order_prefix'] ) ) ), 0, 10 );
+		update_option( 'encantees_order_prefix', $prefix );
+	}
+	if ( isset( $_POST['order_next'] ) && function_exists( 'encantees_order_highest' ) ) {
+		$next  = max( 1, absint( $_POST['order_next'] ) );
+		$floor = encantees_order_highest() + 1;
+		if ( $next < $floor ) {
+			$next = $floor;
+			$low  = true;
+		}
+		update_option( 'encantees_order_next', (string) $next, false );
+		wp_cache_delete( 'encantees_order_next', 'options' );
+	}
+
+	$flag = $bad ? 'bad' : ( $low ? 'low' : '1' );
+	wp_safe_redirect( add_query_arg( 'enc_saved', $flag, encantees_orders_back() ) . '#enc-order-emails' );
 	exit;
 }
 add_action( 'admin_post_encantees_order_settings', 'encantees_order_settings_save' );
@@ -419,6 +437,13 @@ function encantees_orders_page() {
 		<?php endif; ?>
 		<?php if ( '1' === $saved ) : ?>
 			<div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'Settings saved.', 'encantees' ); ?></p></div>
+		<?php elseif ( 'low' === $saved && function_exists( 'encantees_order_highest' ) ) : ?>
+			<div class="notice notice-warning is-dismissible"><p>
+				<?php
+				/* translators: %s: lowest allowed next order number. */
+				echo esc_html( sprintf( __( 'Settings saved. The next order number can’t be lower than %s, because an order already has the number before it.', 'encantees' ), (string) ( encantees_order_highest() + 1 ) ) );
+				?>
+			</p></div>
 		<?php elseif ( 'bad' === $saved ) : ?>
 			<div class="notice notice-warning is-dismissible"><p><?php esc_html_e( 'Settings saved, but one of the email addresses wasn’t valid, so it was left out.', 'encantees' ); ?></p></div>
 		<?php endif; ?>
@@ -639,6 +664,26 @@ function encantees_orders_page() {
 								</label>
 							</p>
 
+							<?php if ( function_exists( 'encantees_order_prefix' ) ) : ?>
+								<?php
+								$order_next = encantees_order_next_raw();
+								$order_next = null === $order_next ? max( encantees_order_start(), encantees_order_highest() + 1 ) : $order_next;
+								?>
+								<div class="enc-orders__field enc-orders__numbers">
+									<span class="enc-orders__label"><?php esc_html_e( 'Order numbers', 'encantees' ); ?></span>
+									<span class="enc-orders__pair">
+										<label><span><?php esc_html_e( 'Prefix', 'encantees' ); ?></span><input type="text" name="order_prefix" value="<?php echo esc_attr( encantees_order_prefix() ); ?>" maxlength="10"></label>
+										<label><span><?php esc_html_e( 'Next number', 'encantees' ); ?></span><input type="number" name="order_next" value="<?php echo esc_attr( $order_next ); ?>" min="1" step="1"></label>
+									</span>
+									<span class="description">
+										<?php
+										/* translators: %s: next order number, e.g. ENC-1005. */
+										echo esc_html( sprintf( __( 'The next order will be %s. Orders you already have keep their numbers.', 'encantees' ), encantees_order_prefix() . $order_next ) );
+										?>
+									</span>
+								</div>
+							<?php endif; ?>
+
 							<p class="enc-orders__check">
 								<label>
 									<input type="checkbox" name="phone_required" value="1" <?php checked( encantees_phone_required() ); ?>>
@@ -792,6 +837,12 @@ function encantees_orders_styles( $hook ) {
 .enc-orders__panel h2{margin:0 0 14px;font-size:15px}
 .enc-orders__field label{display:block;margin-bottom:6px;font-weight:600}
 .enc-orders__field .description{display:block;margin-top:6px}
+.enc-orders__numbers{margin:16px 0 4px;padding-top:14px;border-top:1px solid #f0f0f1}
+.enc-orders__label{display:block;margin-bottom:6px;font-weight:600}
+.enc-orders__pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.enc-orders__pair label{display:block}
+.enc-orders__pair label span{display:block;margin-bottom:3px;color:#646970;font-size:12px}
+.enc-orders__pair input{width:100%}
 .enc-orders__check{margin:12px 0}
 .enc-orders__warn{padding:8px 10px;border-left:3px solid #dba617;background:#fcf9e8}
 .enc-orders__test{margin-top:18px;padding-top:16px;border-top:1px solid #f0f0f1}

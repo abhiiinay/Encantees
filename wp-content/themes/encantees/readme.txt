@@ -1,5 +1,5 @@
 === Encantees ===
-Version: 1.7.2
+Version: 1.7.3
 Requires: WordPress 6.3+, PHP 7.4+, WooCommerce 8.0+
 
 Custom WooCommerce theme for Encantees, a perfume house selling its own perfumes (Version 5 "Studio" design).
@@ -171,6 +171,15 @@ Orders (admin menu, under Deal of the day):
   emails the customer. Refunds, invoices and edits: "Open order" (WooCommerce's order screen).
   The red number on the menu = orders waiting to be packed.
 
+Order numbers (Orders page, right-hand box):
+  Orders are numbered ENC-1001, ENC-1002… everywhere customers and you see them (emails,
+  thank-you page, My account, WooCommerce's order list, the Orders page, WhatsApp). Behind the
+  scenes the order keeps its WordPress ID (the number in the order's web address).
+  Change the prefix or the next number there. The next number can't go below a number an
+  order already has. Going live: delete the test orders, then set "Next number" to 1001.
+  Searching WooCommerce's orders for ENC-1003 or 1003 finds the order, and so does the
+  "track your order" form.
+
 Order emails (Orders page, right-hand box):
   Every new order is emailed to the address(es) there once it's paid, or placed with cash on
   delivery. Customers get a confirmation too. Tick "Customers must give a phone number" so
@@ -195,6 +204,7 @@ Order emails (Orders page, right-hand box):
   inc/customizer.php ....... Customizer settings
   inc/admin-deal.php ....... the Deal of the day admin page and the Appearance shortcuts
   inc/admin-orders.php ..... the Orders admin page and the order email settings
+  inc/order-numbers.php .... ENC-1001 style order numbers
   inc/cart-checkout.php .... cart, checkout and thank-you page layout, checkout fields, guest checkout
   inc/woocommerce.php ...... cart count, −% sale badge, shop cards, featured perfume, counts,
                              Buy now, "From ₹…" prices for sizes, You may also like

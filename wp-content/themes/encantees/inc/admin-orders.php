@@ -301,6 +301,46 @@ function encantees_mail_from() {
 }
 
 /**
+ * Order emails show the Encantess logo at the top, unless a header image is chosen in
+ * WooCommerce → Settings → Emails. The address follows the site, so it keeps working
+ * after the site moves to its real domain.
+ *
+ * @param mixed $value Saved header image address.
+ * @return mixed
+ */
+function encantees_email_logo( $value ) {
+	return '' === trim( (string) $value ) ? ENCANTEES_URI . '/assets/img/logo-email.png' : $value;
+}
+add_filter( 'option_woocommerce_email_header_image', 'encantees_email_logo' );
+add_filter( 'default_option_woocommerce_email_header_image', 'encantees_email_logo' );
+
+/**
+ * True when emails use the theme's logo (no header image chosen in WooCommerce).
+ *
+ * @return bool
+ */
+function encantees_email_uses_theme_logo() {
+	remove_filter( 'option_woocommerce_email_header_image', 'encantees_email_logo' );
+	remove_filter( 'default_option_woocommerce_email_header_image', 'encantees_email_logo' );
+	$own = trim( (string) get_option( 'woocommerce_email_header_image', '' ) );
+	add_filter( 'option_woocommerce_email_header_image', 'encantees_email_logo' );
+	add_filter( 'default_option_woocommerce_email_header_image', 'encantees_email_logo' );
+	return '' === $own;
+}
+
+/**
+ * The logo is wide, so it gets 240px in emails instead of WooCommerce's 120px.
+ *
+ * @param mixed $value Saved width.
+ * @return mixed
+ */
+function encantees_email_logo_width( $value ) {
+	return ( in_array( trim( (string) $value ), array( '', '120' ), true ) && encantees_email_uses_theme_logo() ) ? '240' : $value;
+}
+add_filter( 'option_woocommerce_email_header_image_width', 'encantees_email_logo_width' );
+add_filter( 'default_option_woocommerce_email_header_image_width', 'encantees_email_logo_width' );
+
+/**
  * Where WooCommerce sends new-order emails now.
  *
  * @return string Comma-separated addresses.

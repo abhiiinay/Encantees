@@ -730,18 +730,9 @@
 			more.addEventListener('click', function () { stepQty(1); });
 		}
 
-		/* "Add to cart · ₹2,499": the button shows the total for the chosen size and quantity. */
+		/* The phone buy bar shows the total for the chosen size and quantity. */
 		function paintTotal() {
 			var count = qty ? (parseFloat(qty.value) || 1) : 1;
-			if (addBtn) {
-				var total = $('.enc-btn-total', addBtn);
-				if (!total) {
-					total = document.createElement('span');
-					total.className = 'enc-btn-total';
-					addBtn.appendChild(total);
-				}
-				total.textContent = unit > 0 ? '\u00a0· ' + fmt(unit * count) : '';
-			}
 			if (barPrice) {
 				if (unit > 0) { barPrice.textContent = fmt(unit * count); } else { barPrice.innerHTML = barStart; }
 			}

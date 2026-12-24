@@ -189,6 +189,15 @@ function encantees_icon( $name, $size = 20 ) {
 }
 
 /**
+ * Text of the logo image, for screen readers.
+ *
+ * @return string
+ */
+function encantees_logo_alt() {
+	return (string) apply_filters( 'encantees_logo_alt', __( 'Encantess, luxury fragrances', 'encantees' ) );
+}
+
+/**
  * Shop page URL, or the home page if WooCommerce is off.
  *
  * @return string

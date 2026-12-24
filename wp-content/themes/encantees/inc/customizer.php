@@ -204,7 +204,7 @@ function encantees_customize_register( $wp_customize ) {
 		'contactpage_faqs'       => array( 'encantees_contactpg', 'textarea', __( 'Quick answers', 'encantees' ), 'sanitize_textarea_field', __( 'One per line: Question | Answer. Replace the [BRACKETS] with your real rules.', 'encantees' ) ),
 		'contactpage_address'    => array( 'encantees_contactpg', 'textarea', __( 'Address (optional)', 'encantees' ), 'sanitize_textarea_field', __( 'Shown as "Visit us" if you have a place people can come to. Empty hides it.', 'encantees' ) ),
 		'footer_tagline'    => array( 'encantees_footer', 'text', __( 'Tagline', 'encantees' ), 'sanitize_text_field' ),
-		'footer_wordmark'   => array( 'encantees_footer', 'text', __( 'Giant word', 'encantees' ), 'sanitize_text_field', __( 'Empty = your site title.', 'encantees' ) ),
+		'footer_wordmark'   => array( 'encantees_footer', 'text', __( 'Giant word', 'encantees' ), 'sanitize_text_field', __( 'Empty = the logo. Type a word to show that instead.', 'encantees' ) ),
 		'footer_payments'   => array( 'encantees_footer', 'text', __( 'Payment methods line', 'encantees' ), 'sanitize_text_field' ),
 	);
 

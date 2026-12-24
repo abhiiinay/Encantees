@@ -7,10 +7,8 @@
 
 defined( 'ABSPATH' ) || exit;
 
-$encantees_wordmark = encantees_mod( 'footer_wordmark' );
-if ( '' === $encantees_wordmark ) {
-	$encantees_wordmark = get_bloginfo( 'name' );
-}
+// The big wordmark at the bottom: the logo's shape, unless a word is set in the Customizer.
+$encantees_wordmark = (string) encantees_mod( 'footer_wordmark' );
 $encantees_social = array(
 	'Instagram' => encantees_mod( 'instagram' ),
 	'Facebook'  => encantees_mod( 'facebook' ),
@@ -73,7 +71,11 @@ $encantees_contact = array_filter(
 			</div>
 		</div>
 
-		<p class="enc-footer__wordmark" aria-hidden="true"><?php echo esc_html( $encantees_wordmark ); ?></p>
+		<?php if ( '' !== $encantees_wordmark ) : ?>
+			<p class="enc-footer__wordmark" aria-hidden="true"><?php echo esc_html( $encantees_wordmark ); ?></p>
+		<?php else : ?>
+			<div class="enc-footer__wordmark enc-footer__wordmark--logo" aria-hidden="true"></div>
+		<?php endif; ?>
 
 		<div class="enc-footer__bottom">
 			<span>

@@ -25,7 +25,7 @@ $encantees_woo = class_exists( 'WooCommerce' );
 				<?php if ( has_custom_logo() ) : ?>
 					<?php the_custom_logo(); ?>
 				<?php else : ?>
-					<a class="enc-logo" href="<?php echo esc_url( home_url( '/' ) ); ?>" rel="home"><?php bloginfo( 'name' ); ?></a>
+					<a class="enc-logo enc-logo--img" href="<?php echo esc_url( home_url( '/' ) ); ?>" rel="home"><img src="<?php echo esc_url( ENCANTEES_URI . '/assets/img/logo-white.webp' ); ?>" width="480" height="97" alt="<?php echo esc_attr( encantees_logo_alt() ); ?>" fetchpriority="high"></a>
 				<?php endif; ?>
 			</div>
 

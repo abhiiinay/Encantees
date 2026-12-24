@@ -1,5 +1,5 @@
 === Encantees ===
-Version: 1.7.3
+Version: 1.7.7
 Requires: WordPress 6.3+, PHP 7.4+, WooCommerce 8.0+
 
 Custom WooCommerce theme for Encantees, a perfume house selling its own perfumes (Version 5 "Studio" design).
@@ -226,6 +226,13 @@ Order emails (Orders page, right-hand box):
                              cart quantity buttons and the phone checkout bar
   assets/fonts/ ............ Manrope + Inter (SIL Open Font License)
   assets/img/hero-bottle.webp  the Kenzar bottle the hero shows when Hero → Bottle image is empty
+  assets/img/logo-white.webp the white Encantess logo in the header (Customize → Site Identity →
+                             Logo replaces it if you upload one there)
+  assets/img/logo.webp ..... the gold logo, for anywhere you want it on a dark background
+  assets/img/logo-email.png  the logo at the top of WooCommerce emails (WooCommerce → Settings →
+                             Emails → Header image replaces it)
+  assets/img/logo-shape.png  the logo's shape for the big wordmark at the bottom of the footer
+                             (type a word in Customize → Footer → Giant word to show text instead)
 
 
 == Offers: set them up in WooCommerce too ==

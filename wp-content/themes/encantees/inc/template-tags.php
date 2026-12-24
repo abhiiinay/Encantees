@@ -189,6 +189,125 @@ function encantees_icon( $name, $size = 20 ) {
 }
 
 /**
+ * The scent quiz's three questions (home page section and the shop's quiz band).
+ * Each option: value, label, short hint.
+ *
+ * @return array[]
+ */
+function encantees_quiz_questions() {
+	return array(
+		array(
+			'text' => __( 'Who is it for?', 'encantees' ),
+			'opts' => array(
+				array( 'men', __( 'For him', 'encantees' ), __( 'Woody, spicy and fresh', 'encantees' ) ),
+				array( 'women', __( 'For her', 'encantees' ), __( 'Floral, sweet and soft', 'encantees' ) ),
+				array( 'unisex', __( 'For anyone', 'encantees' ), __( 'Unisex favourites', 'encantees' ) ),
+				array( 'gift', __( 'It’s a gift', 'encantees' ), __( 'Boxed and ready to give', 'encantees' ) ),
+			),
+		),
+		array(
+			'text' => __( 'Pick a vibe.', 'encantees' ),
+			'opts' => array(
+				array( 'fresh', __( 'Fresh and clean', 'encantees' ), __( 'Citrus, sea air, green', 'encantees' ) ),
+				array( 'woody', __( 'Warm and woody', 'encantees' ), __( 'Sandalwood, cedar, vetiver', 'encantees' ) ),
+				array( 'floral', __( 'Soft and floral', 'encantees' ), __( 'Rose, jasmine, tuberose', 'encantees' ) ),
+				array( 'spicy', __( 'Bold and spicy', 'encantees' ), __( 'Saffron, amber, oud', 'encantees' ) ),
+			),
+		),
+		array(
+			'text' => __( 'What’s your budget?', 'encantees' ),
+			'opts' => array(
+				/* translators: %s: price. */
+				array( '0-999', sprintf( __( 'Under %s', 'encantees' ), encantees_money( 1000 ) ), __( 'Everyday favourites', 'encantees' ) ),
+				array( '1000-1999', encantees_money( 1000 ) . ' – ' . encantees_money( 1999 ), __( 'Our bestsellers', 'encantees' ) ),
+				/* translators: %s: price. */
+				array( '2000-', sprintf( __( '%s and above', 'encantees' ), encantees_money( 2000 ) ), __( 'For the days that matter', 'encantees' ) ),
+				array( 'any', __( 'No limit', 'encantees' ), __( 'Show me the best', 'encantees' ) ),
+			),
+		),
+	);
+}
+
+/**
+ * What the quiz needs to know about each perfume to pick a match: who it's for (category),
+ * its moods (tags) and price. Read by main.js.
+ *
+ * @param WC_Product[] $products Perfumes to choose from, best first.
+ * @return array[]
+ */
+function encantees_quiz_data( $products ) {
+	$moods = array_keys( encantees_moods() );
+	$data  = array();
+	foreach ( $products as $product ) {
+		if ( ! $product instanceof WC_Product ) {
+			continue;
+		}
+		$id   = $product->get_id();
+		$cats = wp_get_post_terms( $id, 'product_cat', array( 'fields' => 'slugs' ) );
+		$tags = wp_get_post_terms( $id, 'product_tag', array( 'fields' => 'slugs' ) );
+		$cats = is_wp_error( $cats ) ? array() : $cats;
+		$tags = is_wp_error( $tags ) ? array() : $tags;
+		$img  = wp_get_attachment_image_url( $product->get_image_id(), 'woocommerce_thumbnail' );
+		$buy  = $product->is_type( 'simple' ) && $product->is_purchasable() && $product->is_in_stock();
+
+		$data[] = array(
+			'id'        => $id,
+			'name'      => encantees_product_name( $product ),
+			'brand'     => encantees_product_brand( $product ),
+			'pitch'     => encantees_product_pitch( $product ),
+			'price'     => (float) wc_get_price_to_display( $product ),
+			'priceHtml' => wp_kses_post( $product->get_price_html() ),
+			'url'       => $product->get_permalink(),
+			'img'       => $img ? $img : wc_placeholder_img_src( 'woocommerce_thumbnail' ),
+			'cart'      => $buy ? $product->add_to_cart_url() : '',
+			'ajax'      => $buy && $product->supports( 'ajax_add_to_cart' ),
+			'sku'       => $product->get_sku(),
+			'for'       => array_values( array_intersect( $cats, array( 'men', 'women', 'unisex' ) ) ),
+			'gift'      => in_array( 'gifts', $cats, true ),
+			'moods'     => array_values( array_intersect( $tags, $moods ) ),
+		);
+	}
+	return $data;
+}
+
+/**
+ * Perfumes the shop's quiz band chooses from: the open category or mood, or the whole shop.
+ *
+ * @param WP_Term|null $term Category or tag being viewed.
+ * @return WC_Product[]
+ */
+function encantees_quiz_collection( $term = null ) {
+	if ( ! $term instanceof WP_Term ) {
+		return encantees_get_bestsellers( 60 );
+	}
+	$ids = get_posts(
+		array(
+			'post_type'      => 'product',
+			'post_status'    => 'publish',
+			'posts_per_page' => 60,
+			'fields'         => 'ids',
+			'no_found_rows'  => true,
+			'meta_key'       => 'total_sales', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
+			'orderby'        => array(
+				'meta_value_num' => 'DESC',
+				'date'           => 'DESC',
+			),
+			'tax_query'      => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query
+				'relation' => 'AND',
+				encantees_visibility_tax_query(),
+				array(
+					'taxonomy' => $term->taxonomy,
+					'field'    => 'term_id',
+					'terms'    => array( $term->term_id ),
+				),
+			),
+		)
+	);
+	$products = array_values( array_filter( array_map( 'wc_get_product', $ids ) ) );
+	return $products ? $products : encantees_get_bestsellers( 60 );
+}
+
+/**
  * Text of the logo image, for screen readers.
  *
  * @return string
@@ -1341,13 +1460,9 @@ function encantees_footer_fallback_links( $location ) {
 	}
 
 	if ( 'footer_help' === $location ) {
-		if ( function_exists( 'wc_get_account_endpoint_url' ) ) {
-			$links[] = array( __( 'Track your order', 'encantees' ), wc_get_account_endpoint_url( 'orders' ) );
-			$links[] = array( __( 'My account', 'encantees' ), wc_get_page_permalink( 'myaccount' ) );
-		}
+		$links[] = array( __( 'Shipping & refund policy', 'encantees' ), '' );
+		$links[] = array( __( 'Returns', 'encantees' ), '' );
 		$pages = array(
-			array( __( 'Shipping', 'encantees' ), array( 'shipping', 'shipping-policy' ) ),
-			array( __( 'Returns & refunds', 'encantees' ), array( 'refund_returns', 'returns', 'refund-policy' ) ),
 			array( __( 'FAQs', 'encantees' ), array( 'faq', 'faqs' ) ),
 			array( __( 'Contact us', 'encantees' ), array( 'contact', 'contact-us' ) ),
 		);
@@ -1364,7 +1479,6 @@ function encantees_footer_fallback_links( $location ) {
 		if ( $about ) {
 			$links[] = array( __( 'About us', 'encantees' ), $about );
 		}
-		$links[] = array( __( 'Scent quiz', 'encantees' ), home_url( '/#scent-quiz' ) );
 		$privacy = get_privacy_policy_url();
 		if ( $privacy ) {
 			$links[] = array( __( 'Privacy policy', 'encantees' ), $privacy );
@@ -1396,7 +1510,11 @@ function encantees_footer_menu( $location ) {
 	}
 	echo '<ul class="enc-footer__list">';
 	foreach ( encantees_footer_fallback_links( $location ) as $link ) {
-		printf( '<li><a href="%1$s">%2$s</a></li>', esc_url( $link[1] ), esc_html( $link[0] ) );
+		if ( '' !== $link[1] ) {
+			printf( '<li><a href="%1$s">%2$s</a></li>', esc_url( $link[1] ), esc_html( $link[0] ) );
+		} else {
+			printf( '<li>%s</li>', esc_html( $link[0] ) );
+		}
 	}
 	echo '</ul>';
 }

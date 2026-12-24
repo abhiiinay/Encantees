@@ -717,76 +717,8 @@ $encantees_making = encantees_mod( 'show_making' ) ? encantees_making_steps() : 
 	 */
 	$encantees_candidates = ( encantees_mod( 'show_quiz' ) && class_exists( 'WooCommerce' ) ) ? encantees_get_bestsellers( 60 ) : array();
 	if ( $encantees_candidates ) :
-		/**
-		 * Plain-text price for quiz labels, e.g. ₹1,000.
-		 *
-		 * @param float $amount Amount.
-		 * @return string
-		 */
-		$encantees_money = static function ( $amount ) {
-			return html_entity_decode( wp_strip_all_tags( wc_price( $amount, array( 'decimals' => 0 ) ) ), ENT_QUOTES, 'UTF-8' );
-		};
-
-		$encantees_questions = array(
-			array(
-				'text' => __( 'Who is it for?', 'encantees' ),
-				'opts' => array(
-					array( 'men', __( 'For him', 'encantees' ), __( 'Woody, spicy and fresh', 'encantees' ) ),
-					array( 'women', __( 'For her', 'encantees' ), __( 'Floral, sweet and soft', 'encantees' ) ),
-					array( 'unisex', __( 'For anyone', 'encantees' ), __( 'Unisex favourites', 'encantees' ) ),
-					array( 'gift', __( 'It’s a gift', 'encantees' ), __( 'Boxed and ready to give', 'encantees' ) ),
-				),
-			),
-			array(
-				'text' => __( 'Pick a vibe.', 'encantees' ),
-				'opts' => array(
-					array( 'fresh', __( 'Fresh and clean', 'encantees' ), __( 'Citrus, sea air, green', 'encantees' ) ),
-					array( 'woody', __( 'Warm and woody', 'encantees' ), __( 'Sandalwood, cedar, vetiver', 'encantees' ) ),
-					array( 'floral', __( 'Soft and floral', 'encantees' ), __( 'Rose, jasmine, tuberose', 'encantees' ) ),
-					array( 'spicy', __( 'Bold and spicy', 'encantees' ), __( 'Saffron, amber, oud', 'encantees' ) ),
-				),
-			),
-			array(
-				'text' => __( 'What’s your budget?', 'encantees' ),
-				'opts' => array(
-					/* translators: %s: price. */
-					array( '0-999', sprintf( __( 'Under %s', 'encantees' ), $encantees_money( 1000 ) ), __( 'Everyday favourites', 'encantees' ) ),
-					array( '1000-1999', $encantees_money( 1000 ) . ' – ' . $encantees_money( 1999 ), __( 'Our bestsellers', 'encantees' ) ),
-					/* translators: %s: price. */
-					array( '2000-', sprintf( __( '%s and above', 'encantees' ), $encantees_money( 2000 ) ), __( 'For the days that matter', 'encantees' ) ),
-					array( 'any', __( 'No limit', 'encantees' ), __( 'Show me the best', 'encantees' ) ),
-				),
-			),
-		);
-
-		$encantees_mood_slugs = array_keys( encantees_moods() );
-		$encantees_data       = array();
-		foreach ( $encantees_candidates as $encantees_p ) {
-			$encantees_id   = $encantees_p->get_id();
-			$encantees_cats = wp_get_post_terms( $encantees_id, 'product_cat', array( 'fields' => 'slugs' ) );
-			$encantees_tags = wp_get_post_terms( $encantees_id, 'product_tag', array( 'fields' => 'slugs' ) );
-			$encantees_cats = is_wp_error( $encantees_cats ) ? array() : $encantees_cats;
-			$encantees_tags = is_wp_error( $encantees_tags ) ? array() : $encantees_tags;
-			$encantees_img  = wp_get_attachment_image_url( $encantees_p->get_image_id(), 'woocommerce_thumbnail' );
-			$encantees_buy  = $encantees_p->is_type( 'simple' ) && $encantees_p->is_purchasable() && $encantees_p->is_in_stock();
-
-			$encantees_data[] = array(
-				'id'        => $encantees_id,
-				'name'      => encantees_product_name( $encantees_p ),
-				'brand'     => encantees_product_brand( $encantees_p ),
-				'pitch'     => encantees_product_pitch( $encantees_p ),
-				'price'     => (float) wc_get_price_to_display( $encantees_p ),
-				'priceHtml' => wp_kses_post( $encantees_p->get_price_html() ),
-				'url'       => $encantees_p->get_permalink(),
-				'img'       => $encantees_img ? $encantees_img : wc_placeholder_img_src( 'woocommerce_thumbnail' ),
-				'cart'      => $encantees_buy ? $encantees_p->add_to_cart_url() : '',
-				'ajax'      => $encantees_buy && $encantees_p->supports( 'ajax_add_to_cart' ),
-				'sku'       => $encantees_p->get_sku(),
-				'for'       => array_values( array_intersect( $encantees_cats, array( 'men', 'women', 'unisex' ) ) ),
-				'gift'      => in_array( 'gifts', $encantees_cats, true ),
-				'moods'     => array_values( array_intersect( $encantees_tags, $encantees_mood_slugs ) ),
-			);
-		}
+		$encantees_questions = encantees_quiz_questions();
+		$encantees_data      = encantees_quiz_data( $encantees_candidates );
 		$encantees_total = count( $encantees_questions );
 		?>
 	<section class="enc-section enc-section--ink" id="scent-quiz">

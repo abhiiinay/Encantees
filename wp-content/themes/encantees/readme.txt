@@ -1,5 +1,5 @@
 === Encantees ===
-Version: 1.8.1
+Version: 1.8.2
 Requires: WordPress 6.3+, PHP 7.4+, WooCommerce 8.0+
 
 Custom WooCommerce theme for Encantees, a perfume house selling its own perfumes (Version 5 "Studio" design).
@@ -146,6 +146,17 @@ Contact us:
   under the form (e.g. company or GST details).
 
 
+== 5a. Scent quiz ==
+
+The same three questions (who it's for, the vibe, the budget) work in two places:
+  * the home page section, and
+  * the band between the rows on the shop, category and mood pages. There the quiz picks
+    only from the perfumes in view: on Men, from the men's perfumes.
+Matches use each perfume's category (Men, Women, Unisex, Gifts), mood tag (fresh, woody,
+floral, spicy, oud) and price. Turn both off with Customize → Encantees home page →
+Show or hide sections → Scent quiz.
+
+
 == 5b. Cart, checkout and orders ==
 
 Cart and Checkout always use the Encantees layout, whatever the Cart and Checkout pages hold
@@ -223,7 +234,7 @@ and set Site visibility to Live.
   functions.php ............ loads the files in /inc
   inc/setup.php ............ theme supports, menus
   inc/enqueue.php .......... CSS, JS, font preload
-  inc/template-tags.php .... helpers (products, steps, buttons, defaults)
+  inc/template-tags.php .... helpers (products, steps, buttons, defaults, scent quiz questions)
   inc/customizer.php ....... Customizer settings
   inc/admin-deal.php ....... the Deal of the day admin page and the Appearance shortcuts
   inc/admin-orders.php ..... the Orders admin page and the order email settings

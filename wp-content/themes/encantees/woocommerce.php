@@ -576,13 +576,13 @@ $encantees_showing = __( 'Showing %1$s of %2$s perfumes', 'encantees' );
 /* translators: %s: number of perfumes. */
 $encantees_all_text = __( 'That’s all %s perfumes.', 'encantees' );
 
-$encantees_band_html = static function () {
-	$options = array(
-		array( 'men', __( 'For him', 'encantees' ) ),
-		array( 'women', __( 'For her', 'encantees' ) ),
-		array( 'unisex', __( 'For anyone', 'encantees' ) ),
-		array( 'gift', __( 'A gift', 'encantees' ) ),
-	);
+// The quiz band: the same three questions as the home page quiz, answered right here.
+// It picks from the perfumes in view (this category or mood, or the whole shop).
+$encantees_quiz_products = $encantees_band_at ? encantees_quiz_data( encantees_quiz_collection( $encantees_term ) ) : array();
+
+$encantees_band_html = static function () use ( $encantees_quiz_products ) {
+	$questions = encantees_quiz_questions();
+	$total     = count( $questions );
 	?>
 	<div class="enc-pgrid__band">
 		<div class="enc-quizband">
@@ -591,13 +591,54 @@ $encantees_band_html = static function () {
 				<h2 class="enc-quizband__title"><?php esc_html_e( 'Find your scent in 30 seconds.', 'encantees' ); ?></h2>
 				<p class="enc-quizband__text"><?php esc_html_e( 'Three quick questions. The quiz picks from this collection for you.', 'encantees' ); ?></p>
 			</div>
-			<div class="enc-quizband__card">
-				<p class="enc-quizband__q"><?php esc_html_e( 'Who is it for?', 'encantees' ); ?> <span><?php esc_html_e( '1 of 3', 'encantees' ); ?><span aria-hidden="true" class="enc-quizband__steps"><span></span><span></span><span></span></span></span></p>
-				<div class="enc-quizband__opts">
-					<?php foreach ( $options as $i => $option ) : ?>
-						<a class="enc-quizband__opt<?php echo 3 === $i ? ' is-gold' : ''; ?>" href="<?php echo esc_url( add_query_arg( 'quiz', $option[0], home_url( '/' ) ) . '#scent-quiz' ); ?>"><?php echo esc_html( $option[1] ); ?></a>
-					<?php endforeach; ?>
+			<div class="enc-quizband__card" data-enc-quiz>
+				<?php foreach ( $questions as $q => $question ) : ?>
+					<div class="enc-quizband__step" data-step="<?php echo esc_attr( $q ); ?>"<?php echo $q ? ' hidden' : ''; ?>>
+						<div class="enc-quizband__q">
+							<h3 class="enc-quizband__qtext" tabindex="-1" data-enc-quiz-q><?php echo esc_html( $question['text'] ); ?></h3>
+							<span class="enc-quizband__meta">
+								<?php if ( $q ) : ?>
+									<button class="enc-quizband__back" type="button" data-enc-quiz-back><?php echo encantees_icon( 'arrow-left', 14 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG. ?><span><?php esc_html_e( 'Back', 'encantees' ); ?></span></button>
+								<?php endif; ?>
+								<span class="enc-quizband__count">
+									<?php
+									/* translators: 1: question number, 2: number of questions. */
+									echo esc_html( sprintf( __( '%1$d of %2$d', 'encantees' ), $q + 1, $total ) );
+									?>
+									<span aria-hidden="true" class="enc-quizband__steps">
+										<?php for ( $n = 0; $n < $total; $n++ ) : ?>
+											<span<?php echo $n <= $q ? ' class="is-on"' : ''; ?>></span>
+										<?php endfor; ?>
+									</span>
+								</span>
+							</span>
+						</div>
+						<div class="enc-quizband__opts">
+							<?php foreach ( $question['opts'] as $opt ) : ?>
+								<button class="enc-quizband__opt" type="button" data-value="<?php echo esc_attr( $opt[0] ); ?>" data-label="<?php echo esc_attr( $opt[1] ); ?>" title="<?php echo esc_attr( $opt[2] ); ?>"><?php echo esc_html( $opt[1] ); ?></button>
+							<?php endforeach; ?>
+						</div>
+					</div>
+				<?php endforeach; ?>
+
+				<div class="enc-quizband__result" data-enc-quiz-result hidden>
+					<div class="enc-quizband__match">
+						<a class="enc-quizband__img" data-r="view" href="#" tabindex="-1" aria-hidden="true"><img data-r="img" src="" alt="" width="96" height="96" loading="lazy"></a>
+						<div class="enc-quizband__info">
+							<p class="enc-eyebrow enc-eyebrow--gold" tabindex="-1" data-r="heading"><?php esc_html_e( 'Your match', 'encantees' ); ?></p>
+							<h3 class="enc-quizband__name" data-r="name"></h3>
+							<p class="enc-quizband__price" data-r="price"></p>
+							<p class="enc-quizband__for"><?php esc_html_e( 'Picked for:', 'encantees' ); ?> <span data-r="for"></span></p>
+						</div>
+					</div>
+					<div class="enc-quizband__actions">
+						<span data-r="cart"></span>
+						<a class="enc-btn enc-btn--outline-light" data-r="view" href="#"><?php esc_html_e( 'View perfume', 'encantees' ); ?></a>
+						<button class="enc-quizband__again" type="button" data-enc-quiz-restart><?php esc_html_e( 'Start again', 'encantees' ); ?></button>
+					</div>
 				</div>
+
+				<script type="application/json" data-enc-quiz-data><?php echo wp_json_encode( array( 'products' => $encantees_quiz_products, 'i18n' => array( 'add' => __( 'Add to cart', 'encantees' ) ) ), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT ); ?></script>
 			</div>
 		</div>
 	</div>

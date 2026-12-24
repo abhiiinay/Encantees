@@ -144,7 +144,7 @@ while ( have_posts() ) :
 							</div>
 
 							<div class="enc-contact__send">
-								<button type="submit" class="enc-btn enc-btn--navy enc-btn--lg">
+								<button type="button" class="enc-btn enc-btn--navy enc-btn--lg is-disabled" disabled aria-disabled="true">
 									<span><?php esc_html_e( 'Send message', 'encantees' ); ?></span>
 									<?php echo encantees_icon( 'arrow-right', 18 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG. ?>
 								</button>
@@ -171,7 +171,7 @@ while ( have_posts() ) :
 					<?php endif; ?>
 
 					<?php if ( function_exists( 'wc_get_page_permalink' ) ) : ?>
-						<a class="enc-link enc-contact__track" href="<?php echo esc_url( wc_get_page_permalink( 'myaccount' ) ); ?>"><span><?php esc_html_e( 'Track an order in My account', 'encantees' ); ?></span> <?php echo encantees_icon( 'arrow-right', 16 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG. ?></a>
+						<span class="enc-link enc-contact__track is-disabled" aria-disabled="true"><span><?php esc_html_e( 'Track an order in My account', 'encantees' ); ?></span> <?php echo encantees_icon( 'arrow-right', 16 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG. ?></span>
 					<?php endif; ?>
 
 					<?php if ( encantees_mod( 'contactpage_address' ) ) : ?>

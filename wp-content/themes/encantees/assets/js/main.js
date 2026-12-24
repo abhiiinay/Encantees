@@ -174,23 +174,26 @@
 	}
 
 	/* Scent quiz ------------------------------------------------------------------ */
+	/* Every quiz on the page: the home page section and the shop's quiz band. */
 	function initQuiz() {
-		var card = $('[data-enc-quiz]');
-		if (!card) { return; }
+		$$('[data-enc-quiz]').forEach(setupQuiz);
+	}
+
+	function setupQuiz(card) {
 		var dataEl = $('[data-enc-quiz-data]', card);
 		var data;
 		try { data = JSON.parse(dataEl ? dataEl.textContent : '{}'); } catch (err) { data = {}; }
 		var products = data.products || [];
 		var i18n = data.i18n || {};
 
-		var steps = $$('.enc-quiz__step', card);
+		var steps = $$('[data-step]', card);
 		var result = $('[data-enc-quiz-result]', card);
 		var answers = [];
 
 		function show(index) {
 			steps.forEach(function (s, i) { s.hidden = i !== index; });
 			result.hidden = index < steps.length;
-			var focusTarget = index < steps.length ? $('.enc-quiz__question', steps[index]) : $('[data-r="heading"]', result);
+			var focusTarget = index < steps.length ? $('[data-enc-quiz-q], .enc-quiz__question', steps[index]) : $('[data-r="heading"]', result);
 			if (focusTarget) { focusTarget.focus({ preventScroll: true }); }
 		}
 
@@ -258,8 +261,7 @@
 			var price = $('[data-r="price"]', result);
 			if (price) { price.innerHTML = p.priceHtml; } // built by WooCommerce on the server.
 
-			var view = $('[data-r="view"]', result);
-			if (view) { view.href = p.url; }
+			$$('[data-r="view"]', result).forEach(function (view) { view.href = p.url; });
 
 			// A fresh button each time, so WooCommerce reads the right product ID.
 			var slot = $('[data-r="cart"]', result);
@@ -280,7 +282,7 @@
 		}
 
 		steps.forEach(function (step, index) {
-			$$('.enc-quiz__opt', step).forEach(function (opt) {
+			$$('[data-value]', step).forEach(function (opt) {
 				opt.addEventListener('click', function () {
 					answers = answers.slice(0, index);
 					answers.push({ value: opt.getAttribute('data-value'), label: opt.getAttribute('data-label') });
@@ -299,14 +301,14 @@
 
 		// From the shop's quiz band: ?quiz=men answers the first question.
 		var pre = (window.location.search.match(/[?&]quiz=([a-z0-9-]+)/) || [])[1];
-		var preOpt = pre && steps[0] ? $('.enc-quiz__opt[data-value="' + pre + '"]', steps[0]) : null;
+		var preOpt = pre && steps[0] ? $('[data-value="' + pre + '"]', steps[0]) : null;
 
 		var restart = $('[data-enc-quiz-restart]', result);
 		if (restart) {
 			restart.addEventListener('click', function () {
 				answers = [];
 				show(0);
-				var q = $('.enc-quiz__question', steps[0]);
+				var q = $('[data-enc-quiz-q], .enc-quiz__question', steps[0]);
 				if (q) { q.focus({ preventScroll: true }); }
 			});
 		}
@@ -527,6 +529,7 @@
 	function initContact() {
 		var form = $('[data-enc-contact]');
 		if (!form) { return; }
+		form.addEventListener('submit', function (e) { e.preventDefault(); });
 		var radios = $$('input[name="enc_ct_topic"]', form);
 		var order = $('[data-contact-order]', form);
 		var message = $('#enc-ct-message', form);
@@ -1093,6 +1096,76 @@
 		});
 	}
 
+	/* Smooth open/close animation for <details class="enc-acc"> accordions. */
+	function initAccordions() {
+		if (reduceMotion) { return; }
+		$$('details.enc-acc').forEach(function (details) {
+			var summary = $('summary', details);
+			var body = $('.enc-acc__body', details);
+			if (!summary || !body || !details.animate) { return; }
+
+			var heightAnim = null;
+			var bodyAnim = null;
+			var closing = false;
+			var opening = false;
+
+			function finish(open) {
+				details.open = open;
+				details.classList.remove('is-closing');
+				details.style.height = '';
+				details.style.overflow = '';
+				heightAnim = null;
+				bodyAnim = null;
+				closing = false;
+				opening = false;
+			}
+
+			summary.addEventListener('click', function (e) {
+				e.preventDefault();
+				var border = details.offsetHeight - details.clientHeight;
+				var startH = details.offsetHeight + 'px';
+				var wantClose = details.open && !closing;
+
+				if (heightAnim) { heightAnim.cancel(); }
+				if (bodyAnim) { bodyAnim.cancel(); }
+
+				details.style.overflow = 'hidden';
+
+				if (wantClose) {
+					closing = true;
+					opening = false;
+					details.classList.add('is-closing');
+					var closedH = (summary.offsetHeight + border) + 'px';
+					heightAnim = details.animate(
+						{ height: [startH, closedH] },
+						{ duration: 300, easing: 'cubic-bezier(.4, 0, .2, 1)' }
+					);
+					bodyAnim = body.animate(
+						{ opacity: [1, 0], transform: ['translateY(0)', 'translateY(-4px)'] },
+						{ duration: 220, easing: 'ease' }
+					);
+					heightAnim.onfinish = function () { finish(false); };
+				} else {
+					opening = true;
+					closing = false;
+					details.classList.remove('is-closing');
+					details.style.height = startH;
+					details.open = true;
+					var openH = (summary.offsetHeight + body.offsetHeight + border) + 'px';
+					heightAnim = details.animate(
+						{ height: [startH, openH] },
+						{ duration: 340, easing: 'cubic-bezier(.4, 0, .2, 1)' }
+					);
+					bodyAnim = body.animate(
+						{ opacity: [0, 1], transform: ['translateY(-6px)', 'translateY(0)'] },
+						{ duration: 300, easing: 'ease' }
+					);
+					heightAnim.onfinish = function () { finish(true); };
+				}
+			});
+		});
+	}
+
 	function init() {
 		initHeader();
 		initWords();
@@ -1108,6 +1181,7 @@
 		initToast();
 		initShopMore();
 		initProduct();
+		initAccordions();
 		initCart();
 		initPin();
 	}

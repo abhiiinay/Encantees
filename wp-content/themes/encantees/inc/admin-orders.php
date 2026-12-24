@@ -1,0 +1,606 @@
+<?php
+/**
+ * "Orders" in the admin menu, right below "Deal of the day": each order with the customer,
+ * what they bought, how they paid and where it goes, plus the order email settings.
+ * Full editing, refunds and printing stay in WooCommerce → Orders.
+ *
+ * @package Encantees
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * Who can see the Orders page (shop managers and administrators).
+ *
+ * @return string
+ */
+function encantees_orders_capability() {
+	return 'edit_shop_orders';
+}
+
+/**
+ * Tabs on the Orders page and the order statuses each one shows.
+ *
+ * @return array[] Key => array( label, statuses ).
+ */
+function encantees_order_tabs() {
+	return array(
+		'new'       => array( __( 'To pack', 'encantees' ), array( 'processing' ) ),
+		'waiting'   => array( __( 'Waiting for payment', 'encantees' ), array( 'on-hold', 'pending' ) ),
+		'completed' => array( __( 'Completed', 'encantees' ), array( 'completed' ) ),
+		'cancelled' => array( __( 'Cancelled', 'encantees' ), array( 'cancelled', 'refunded', 'failed' ) ),
+		'all'       => array( __( 'All', 'encantees' ), array( 'processing', 'on-hold', 'pending', 'completed', 'cancelled', 'refunded', 'failed' ) ),
+	);
+}
+
+/**
+ * Number of orders in some statuses.
+ *
+ * @param string[] $statuses Statuses without the wc- prefix.
+ * @return int
+ */
+function encantees_orders_count( $statuses ) {
+	$total = 0;
+	foreach ( $statuses as $status ) {
+		$total += (int) wc_orders_count( $status );
+	}
+	return $total;
+}
+
+/**
+ * WooCommerce's own orders screen (it moved in newer versions).
+ *
+ * @return string
+ */
+function encantees_wc_orders_url() {
+	if ( class_exists( '\Automattic\WooCommerce\Utilities\OrderUtil' ) && \Automattic\WooCommerce\Utilities\OrderUtil::custom_orders_table_usage_is_enabled() ) {
+		return admin_url( 'admin.php?page=wc-orders' );
+	}
+	return admin_url( 'edit.php?post_type=shop_order' );
+}
+
+/**
+ * Address of the Orders page.
+ *
+ * @param array $args Extra query arguments.
+ * @return string
+ */
+function encantees_orders_url( $args = array() ) {
+	return add_query_arg( $args, admin_url( 'admin.php?page=encantees-orders' ) );
+}
+
+/**
+ * Adds "Orders" below "Deal of the day", with a bubble for orders waiting to be packed.
+ */
+function encantees_orders_menu() {
+	$cap   = encantees_orders_capability();
+	$label = __( 'Orders', 'encantees' );
+	$new   = current_user_can( $cap ) ? encantees_orders_count( array( 'processing' ) ) : 0;
+	$title = $label;
+	if ( $new > 0 ) {
+		$title .= ' <span class="awaiting-mod count-' . absint( $new ) . '"><span class="pending-count">' . esc_html( number_format_i18n( $new ) ) . '</span></span>';
+	}
+	add_menu_page( $label, $title, $cap, 'encantees-orders', 'encantees_orders_page', 'dashicons-cart', 25.72 ); // Right after Deal of the day (25.71).
+}
+add_action( 'admin_menu', 'encantees_orders_menu' );
+
+/**
+ * Where to go back to after a button on the Orders page.
+ *
+ * @return string
+ */
+function encantees_orders_back() {
+	$back = isset( $_POST['back'] ) ? esc_url_raw( wp_unslash( $_POST['back'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- each handler checks its nonce first.
+	return wp_validate_redirect( $back, encantees_orders_url() );
+}
+
+/**
+ * "Mark completed": the order is packed and sent. WooCommerce then emails the customer.
+ */
+function encantees_order_done() {
+	$id = isset( $_POST['order'] ) ? absint( $_POST['order'] ) : 0;
+	check_admin_referer( 'encantees_order_done_' . $id );
+	if ( ! current_user_can( encantees_orders_capability() ) ) {
+		wp_die( esc_html__( 'Sorry, you are not allowed to change orders.', 'encantees' ), 403 );
+	}
+	$order = wc_get_order( $id );
+	$back  = encantees_orders_back();
+	if ( $order && $order->has_status( array( 'processing', 'on-hold' ) ) ) {
+		$order->update_status( 'completed', __( 'Marked as completed on the Orders page.', 'encantees' ), true );
+		$back = add_query_arg( 'enc_done', $order->get_order_number(), $back );
+	}
+	wp_safe_redirect( $back );
+	exit;
+}
+add_action( 'admin_post_encantees_order_done', 'encantees_order_done' );
+
+/**
+ * Saves the order email and checkout settings.
+ */
+function encantees_order_settings_save() {
+	check_admin_referer( 'encantees_order_settings' );
+	if ( ! current_user_can( 'manage_woocommerce' ) ) {
+		wp_die( esc_html__( 'Sorry, you are not allowed to change these settings.', 'encantees' ), 403 );
+	}
+
+	// New-order emails: who gets them. Left empty, WooCommerce uses the site's admin email.
+	$raw    = isset( $_POST['recipients'] ) ? sanitize_text_field( wp_unslash( $_POST['recipients'] ) ) : '';
+	$emails = array();
+	$bad    = false;
+	foreach ( array_filter( array_map( 'trim', explode( ',', $raw ) ) ) as $email ) {
+		if ( is_email( $email ) ) {
+			$emails[] = sanitize_email( $email );
+		} else {
+			$bad = true;
+		}
+	}
+	$settings              = (array) get_option( 'woocommerce_new_order_settings', array() );
+	$settings['enabled']   = 'yes';
+	$settings['recipient'] = implode( ', ', array_unique( $emails ) );
+	update_option( 'woocommerce_new_order_settings', $settings );
+
+	// Order confirmation emails to customers (paid / cash on delivery, and bank transfer).
+	$customer = empty( $_POST['customer_mail'] ) ? 'no' : 'yes';
+	foreach ( array( 'customer_processing_order', 'customer_on_hold_order' ) as $email_id ) {
+		$option             = 'woocommerce_' . $email_id . '_settings';
+		$settings           = (array) get_option( $option, array() );
+		$settings['enabled'] = $customer;
+		update_option( $option, $settings );
+	}
+
+	// Buying without an account. When it's off, customers can create one at checkout.
+	$guest = ! empty( $_POST['guest'] );
+	update_option( 'woocommerce_enable_guest_checkout', $guest ? 'yes' : 'no' );
+	update_option( 'woocommerce_enable_checkout_login_reminder', $guest ? 'no' : 'yes' );
+	update_option( 'woocommerce_enable_signup_and_login_from_checkout', $guest ? 'no' : 'yes' );
+
+	wp_safe_redirect( add_query_arg( 'enc_saved', $bad ? 'bad' : '1', encantees_orders_back() ) . '#enc-order-emails' );
+	exit;
+}
+add_action( 'admin_post_encantees_order_settings', 'encantees_order_settings_save' );
+
+/**
+ * Sends a test email to the new-order address(es), in WooCommerce's email design.
+ */
+function encantees_order_test_email() {
+	check_admin_referer( 'encantees_order_test' );
+	if ( ! current_user_can( 'manage_woocommerce' ) ) {
+		wp_die( esc_html__( 'Sorry, you are not allowed to send test emails.', 'encantees' ), 403 );
+	}
+	$mailer = WC()->mailer();
+	$to     = encantees_new_order_recipient();
+	$site   = wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES );
+	$body   = '<p>' . esc_html__( 'This is a test from your website. If you can read it, new-order emails reach this inbox.', 'encantees' ) . '</p>'
+		. '<p>' . esc_html__( 'Every new order arrives like this, with the customer’s details, what they bought and the total.', 'encantees' ) . '</p>';
+	/* translators: %s: site name. */
+	$sent = $to && $mailer->send( $to, sprintf( __( '[%s] Test order email', 'encantees' ), $site ), $mailer->wrap_message( __( 'Your order emails work', 'encantees' ), $body ) );
+	wp_safe_redirect( add_query_arg( 'enc_test', $sent ? '1' : '0', encantees_orders_back() ) . '#enc-order-emails' );
+	exit;
+}
+add_action( 'admin_post_encantees_order_test', 'encantees_order_test_email' );
+
+/**
+ * Where WooCommerce sends new-order emails now.
+ *
+ * @return string Comma-separated addresses.
+ */
+function encantees_new_order_recipient() {
+	$settings = (array) get_option( 'woocommerce_new_order_settings', array() );
+	$to       = isset( $settings['recipient'] ) ? trim( (string) $settings['recipient'] ) : '';
+	return '' !== $to ? $to : (string) get_option( 'admin_email' );
+}
+
+/**
+ * True when an email is switched on in WooCommerce (they're on unless turned off).
+ *
+ * @param string $email_id WooCommerce email ID, e.g. new_order.
+ * @return bool
+ */
+function encantees_wc_email_on( $email_id ) {
+	$settings = (array) get_option( 'woocommerce_' . $email_id . '_settings', array() );
+	return ! isset( $settings['enabled'] ) || 'no' !== $settings['enabled'];
+}
+
+/**
+ * WhatsApp link to the customer, with the country code added when it's missing.
+ *
+ * @param WC_Order $order Order.
+ * @return string
+ */
+function encantees_order_whatsapp( $order ) {
+	$digits = preg_replace( '/\D+/', '', (string) $order->get_billing_phone() );
+	if ( strlen( $digits ) < 8 ) {
+		return '';
+	}
+	$code = preg_replace( '/\D+/', '', (string) WC()->countries->get_country_calling_code( $order->get_billing_country() ? $order->get_billing_country() : WC()->countries->get_base_country() ) );
+	$digits = ltrim( $digits, '0' );
+	if ( $code && strlen( $digits ) <= 10 ) {
+		$digits = $code . $digits;
+	}
+	/* translators: 1: customer's first name, 2: site name, 3: order number. */
+	$text = sprintf( __( 'Hi %1$s, this is %2$s about your order #%3$s.', 'encantees' ), $order->get_billing_first_name(), wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ), $order->get_order_number() );
+	return add_query_arg( 'text', rawurlencode( $text ), 'https://wa.me/' . $digits );
+}
+
+/**
+ * One line telling the shop what to do about payment.
+ *
+ * @param WC_Order $order Order.
+ * @return string
+ */
+function encantees_order_payment_hint( $order ) {
+	$total = wp_strip_all_tags( wc_price( $order->get_total(), array( 'currency' => $order->get_currency() ) ) );
+	if ( 'cod' === $order->get_payment_method() && $order->has_status( array( 'processing', 'on-hold' ) ) ) {
+		/* translators: %s: amount. */
+		return sprintf( __( 'Collect %s in cash on delivery.', 'encantees' ), $total );
+	}
+	if ( $order->has_status( 'on-hold' ) ) {
+		/* translators: %s: amount. */
+		return sprintf( __( 'Check that %s reached your account before you pack it.', 'encantees' ), $total );
+	}
+	if ( $order->has_status( 'pending' ) ) {
+		return __( 'The customer hasn’t finished paying. Don’t pack it yet.', 'encantees' );
+	}
+	if ( $order->has_status( 'failed' ) ) {
+		return __( 'The payment failed.', 'encantees' );
+	}
+	if ( $order->get_date_paid() ) {
+		/* translators: %s: payment method, e.g. UPI. */
+		return $order->get_payment_method_title() ? sprintf( __( 'Paid by %s.', 'encantees' ), $order->get_payment_method_title() ) : __( 'Paid.', 'encantees' );
+	}
+	return '';
+}
+
+/**
+ * The Orders page.
+ */
+function encantees_orders_page() {
+	if ( ! current_user_can( encantees_orders_capability() ) ) {
+		return;
+	}
+	// phpcs:disable WordPress.Security.NonceVerification.Recommended -- read-only view and notice flags.
+	$tabs = encantees_order_tabs();
+	$counts = array();
+	foreach ( $tabs as $key => $tab ) {
+		$counts[ $key ] = encantees_orders_count( $tab[1] );
+	}
+	$tab = isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : '';
+	if ( ! isset( $tabs[ $tab ] ) ) {
+		$tab = $counts['new'] > 0 ? 'new' : 'all';
+	}
+	$paged  = isset( $_GET['paged'] ) ? max( 1, absint( $_GET['paged'] ) ) : 1;
+	$done   = isset( $_GET['enc_done'] ) ? sanitize_text_field( wp_unslash( $_GET['enc_done'] ) ) : '';
+	$saved  = isset( $_GET['enc_saved'] ) ? sanitize_key( wp_unslash( $_GET['enc_saved'] ) ) : '';
+	$tested = isset( $_GET['enc_test'] ) ? sanitize_key( wp_unslash( $_GET['enc_test'] ) ) : '';
+	// phpcs:enable
+
+	$result = wc_get_orders(
+		array(
+			'type'     => 'shop_order',
+			'status'   => $tabs[ $tab ][1],
+			'limit'    => 20,
+			'paged'    => $paged,
+			'paginate' => true,
+			'orderby'  => 'date',
+			'order'    => 'DESC',
+		)
+	);
+	$here     = encantees_orders_url( array_filter( array( 'tab' => $tab, 'paged' => $paged > 1 ? $paged : 0 ) ) );
+	$settings = current_user_can( 'manage_woocommerce' );
+	$format   = get_option( 'date_format' ) . ', ' . get_option( 'time_format' );
+	?>
+	<div class="wrap enc-orders">
+		<h1 class="wp-heading-inline"><?php esc_html_e( 'Orders', 'encantees' ); ?></h1>
+		<a class="page-title-action" href="<?php echo esc_url( encantees_wc_orders_url() ); ?>"><?php esc_html_e( 'Open in WooCommerce', 'encantees' ); ?></a>
+		<hr class="wp-header-end">
+
+		<?php if ( '' !== $done ) : ?>
+			<div class="notice notice-success is-dismissible"><p>
+				<?php
+				/* translators: %s: order number. */
+				echo esc_html( sprintf( __( 'Order #%s is marked as completed. WooCommerce has emailed the customer.', 'encantees' ), $done ) );
+				?>
+			</p></div>
+		<?php endif; ?>
+		<?php if ( '1' === $saved ) : ?>
+			<div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'Settings saved.', 'encantees' ); ?></p></div>
+		<?php elseif ( 'bad' === $saved ) : ?>
+			<div class="notice notice-warning is-dismissible"><p><?php esc_html_e( 'Settings saved, but one of the email addresses wasn’t valid, so it was left out.', 'encantees' ); ?></p></div>
+		<?php endif; ?>
+		<?php if ( '1' === $tested ) : ?>
+			<div class="notice notice-success is-dismissible"><p>
+				<?php
+				/* translators: %s: email address(es). */
+				echo esc_html( sprintf( __( 'Test email sent to %s. It should arrive within a few minutes; check the spam folder too.', 'encantees' ), encantees_new_order_recipient() ) );
+				?>
+			</p></div>
+		<?php elseif ( '0' === $tested ) : ?>
+			<div class="notice notice-error is-dismissible"><p><?php esc_html_e( 'Your website couldn’t send the test email. Your hosting isn’t sending email: install an SMTP plugin (for example WP Mail SMTP or FluentSMTP) and connect it to your email account.', 'encantees' ); ?></p></div>
+		<?php endif; ?>
+
+		<p class="enc-orders__intro">
+			<?php
+			printf(
+				/* translators: %s: email address(es). */
+				esc_html__( 'New orders show up here as soon as the customer pays, or chooses cash on delivery. Each one is also emailed to %s.', 'encantees' ),
+				'<strong>' . esc_html( encantees_new_order_recipient() ) . '</strong>'
+			);
+			?>
+			<?php if ( $settings ) : ?>
+				<a href="#enc-order-emails"><?php esc_html_e( 'Change', 'encantees' ); ?></a>
+			<?php endif; ?>
+		</p>
+
+		<div class="enc-orders__grid">
+			<div class="enc-orders__main">
+				<nav class="enc-orders__tabs" aria-label="<?php esc_attr_e( 'Order status', 'encantees' ); ?>">
+					<?php foreach ( $tabs as $key => $item ) : ?>
+						<a href="<?php echo esc_url( encantees_orders_url( array( 'tab' => $key ) ) ); ?>" class="<?php echo $key === $tab ? 'is-on' : ''; ?>"<?php echo $key === $tab ? ' aria-current="page"' : ''; ?>>
+							<?php echo esc_html( $item[0] ); ?> <span><?php echo esc_html( number_format_i18n( $counts[ $key ] ) ); ?></span>
+						</a>
+					<?php endforeach; ?>
+				</nav>
+
+				<?php if ( ! $result->orders ) : ?>
+					<div class="enc-orders__empty">
+						<span class="dashicons dashicons-cart" aria-hidden="true"></span>
+						<p><?php echo 'new' === $tab || 'all' === $tab ? esc_html__( 'No orders here yet. New orders appear here as soon as they come in.', 'encantees' ) : esc_html__( 'No orders here.', 'encantees' ); ?></p>
+					</div>
+				<?php endif; ?>
+
+				<?php foreach ( $result->orders as $order ) : ?>
+					<?php
+					/** @var WC_Order $order */
+					$created = $order->get_date_created();
+					$when    = '';
+					if ( $created ) {
+						/* translators: %s: time, e.g. 5 mins. */
+						$when = ( time() - $created->getTimestamp() ) < DAY_IN_SECONDS ? sprintf( __( '%s ago', 'encantees' ), human_time_diff( $created->getTimestamp() ) ) : wc_format_datetime( $created, $format );
+					}
+					$address = $order->get_formatted_shipping_address();
+					$address = $address ? $address : $order->get_formatted_billing_address();
+					$wa      = encantees_order_whatsapp( $order );
+					$hint    = encantees_order_payment_hint( $order );
+					$note    = trim( (string) $order->get_customer_note() );
+					?>
+					<article class="enc-order">
+						<header class="enc-order__top">
+							<a class="enc-order__num" href="<?php echo esc_url( $order->get_edit_order_url() ); ?>">#<?php echo esc_html( $order->get_order_number() ); ?></a>
+							<span class="enc-order__status enc-order__status--<?php echo esc_attr( $order->get_status() ); ?>"><?php echo esc_html( wc_get_order_status_name( $order->get_status() ) ); ?></span>
+							<?php if ( $created ) : ?>
+								<time class="enc-order__when" datetime="<?php echo esc_attr( $created->date( 'c' ) ); ?>" title="<?php echo esc_attr( wc_format_datetime( $created, $format ) ); ?>"><?php echo esc_html( $when ); ?></time>
+							<?php endif; ?>
+							<span class="enc-order__total"><?php echo wp_kses_post( $order->get_formatted_order_total() ); ?></span>
+						</header>
+
+						<div class="enc-order__body">
+							<div class="enc-order__col">
+								<h3><?php esc_html_e( 'Customer', 'encantees' ); ?></h3>
+								<p class="enc-order__name"><?php echo esc_html( $order->get_formatted_billing_full_name() ); ?></p>
+								<?php if ( $order->get_billing_phone() ) : ?>
+									<p><a href="<?php echo esc_url( 'tel:' . preg_replace( '/[^\d+]/', '', $order->get_billing_phone() ) ); ?>"><?php echo esc_html( $order->get_billing_phone() ); ?></a></p>
+								<?php endif; ?>
+								<?php if ( $order->get_billing_email() ) : ?>
+									<p><a href="<?php echo esc_url( 'mailto:' . $order->get_billing_email() ); ?>"><?php echo esc_html( $order->get_billing_email() ); ?></a></p>
+								<?php endif; ?>
+								<?php if ( $address ) : ?>
+									<h3><?php esc_html_e( 'Deliver to', 'encantees' ); ?></h3>
+									<address><?php echo wp_kses_post( $address ); ?></address>
+								<?php endif; ?>
+							</div>
+
+							<div class="enc-order__col">
+								<h3><?php esc_html_e( 'Items', 'encantees' ); ?></h3>
+								<ul class="enc-order__items">
+									<?php foreach ( $order->get_items() as $item ) : ?>
+										<?php
+										/** @var WC_Order_Item_Product $item */
+										$product = is_callable( array( $item, 'get_product' ) ) ? $item->get_product() : null;
+										$meta    = wc_display_item_meta(
+											$item,
+											array(
+												'before'       => '',
+												'after'        => '',
+												'separator'    => ' · ',
+												'echo'         => false,
+												'autop'        => false,
+												'label_before' => '',
+												'label_after'  => ': ',
+											)
+										);
+										?>
+										<li>
+											<span class="enc-order__pic"><?php echo $product ? wp_kses_post( $product->get_image( array( 48, 48 ) ) ) : ''; ?></span>
+											<span class="enc-order__what">
+												<strong><?php echo esc_html( $item->get_name() ); ?></strong>
+												<?php if ( $meta ) : ?>
+													<small><?php echo wp_kses_post( $meta ); ?></small>
+												<?php endif; ?>
+											</span>
+											<span class="enc-order__qty">&times; <?php echo esc_html( number_format_i18n( $item->get_quantity() ) ); ?></span>
+											<span class="enc-order__line"><?php echo wp_kses_post( $order->get_formatted_line_subtotal( $item ) ); ?></span>
+										</li>
+									<?php endforeach; ?>
+								</ul>
+								<?php if ( $order->get_shipping_method() ) : ?>
+									<p class="enc-order__ship">
+										<?php
+										/* translators: %s: shipping method, e.g. Free delivery. */
+										echo esc_html( sprintf( __( 'Shipping: %s', 'encantees' ), $order->get_shipping_method() ) );
+										?>
+									</p>
+								<?php endif; ?>
+								<?php if ( '' !== $note ) : ?>
+									<p class="enc-order__note"><strong><?php esc_html_e( 'Customer’s message:', 'encantees' ); ?></strong> <?php echo esc_html( $note ); ?></p>
+								<?php endif; ?>
+							</div>
+						</div>
+
+						<footer class="enc-order__foot">
+							<?php if ( '' !== $hint ) : ?>
+								<p class="enc-order__hint"><?php echo esc_html( $hint ); ?></p>
+							<?php endif; ?>
+							<div class="enc-order__actions">
+								<?php if ( $wa ) : ?>
+									<a class="button" href="<?php echo esc_url( $wa ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'WhatsApp the customer', 'encantees' ); ?></a>
+								<?php endif; ?>
+								<a class="button" href="<?php echo esc_url( $order->get_edit_order_url() ); ?>"><?php esc_html_e( 'Open order', 'encantees' ); ?></a>
+								<?php if ( $order->has_status( array( 'processing', 'on-hold' ) ) ) : ?>
+									<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+										<input type="hidden" name="action" value="encantees_order_done">
+										<input type="hidden" name="order" value="<?php echo esc_attr( $order->get_id() ); ?>">
+										<input type="hidden" name="back" value="<?php echo esc_url( $here ); ?>">
+										<?php wp_nonce_field( 'encantees_order_done_' . $order->get_id() ); ?>
+										<button type="submit" class="button button-primary" title="<?php esc_attr_e( 'Use this once the order is sent. WooCommerce emails the customer.', 'encantees' ); ?>"><?php esc_html_e( 'Mark completed', 'encantees' ); ?></button>
+									</form>
+								<?php endif; ?>
+							</div>
+						</footer>
+					</article>
+				<?php endforeach; ?>
+
+				<?php if ( $result->max_num_pages > 1 ) : ?>
+					<nav class="enc-orders__pages" aria-label="<?php esc_attr_e( 'More orders', 'encantees' ); ?>">
+						<?php
+						echo wp_kses_post(
+							paginate_links(
+								array(
+									'base'      => add_query_arg( 'paged', '%#%', encantees_orders_url( array( 'tab' => $tab ) ) ),
+									'format'    => '',
+									'current'   => $paged,
+									'total'     => $result->max_num_pages,
+									'prev_text' => __( '← Newer', 'encantees' ),
+									'next_text' => __( 'Older →', 'encantees' ),
+								)
+							)
+						);
+						?>
+					</nav>
+				<?php endif; ?>
+			</div>
+
+			<?php if ( $settings ) : ?>
+				<aside class="enc-orders__side" id="enc-order-emails">
+					<div class="enc-orders__panel">
+						<h2><?php esc_html_e( 'Order emails and checkout', 'encantees' ); ?></h2>
+						<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+							<input type="hidden" name="action" value="encantees_order_settings">
+							<input type="hidden" name="back" value="<?php echo esc_url( $here ); ?>">
+							<?php wp_nonce_field( 'encantees_order_settings' ); ?>
+
+							<p class="enc-orders__field">
+								<label for="enc-recipients"><?php esc_html_e( 'Email every new order to', 'encantees' ); ?></label>
+								<input type="text" id="enc-recipients" name="recipients" class="widefat" value="<?php echo esc_attr( encantees_new_order_recipient() ); ?>" autocomplete="email">
+								<span class="description"><?php esc_html_e( 'Sent once the order is paid, or placed with cash on delivery. Separate more than one address with commas.', 'encantees' ); ?></span>
+							</p>
+							<?php if ( ! encantees_wc_email_on( 'new_order' ) ) : ?>
+								<p class="enc-orders__warn"><?php esc_html_e( 'New-order emails are switched off in WooCommerce. Saving here switches them on.', 'encantees' ); ?></p>
+							<?php endif; ?>
+
+							<p class="enc-orders__check">
+								<label>
+									<input type="checkbox" name="customer_mail" value="1" <?php checked( encantees_wc_email_on( 'customer_processing_order' ) ); ?>>
+									<?php esc_html_e( 'Email customers an order confirmation', 'encantees' ); ?>
+								</label>
+							</p>
+							<p class="enc-orders__check">
+								<label>
+									<input type="checkbox" name="guest" value="1" <?php checked( 'yes' === get_option( 'woocommerce_enable_guest_checkout' ) ); ?>>
+									<?php esc_html_e( 'Customers can buy without an account or login', 'encantees' ); ?>
+								</label>
+							</p>
+
+							<?php submit_button( __( 'Save', 'encantees' ), 'primary', 'submit', false ); ?>
+						</form>
+
+						<div class="enc-orders__test">
+							<h3><?php esc_html_e( 'Not getting the emails?', 'encantees' ); ?></h3>
+							<p><?php esc_html_e( 'Send yourself a test. If it doesn’t arrive (check spam too), your hosting isn’t sending email: install an SMTP plugin such as WP Mail SMTP or FluentSMTP and connect it to your email account.', 'encantees' ); ?></p>
+							<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+								<input type="hidden" name="action" value="encantees_order_test">
+								<input type="hidden" name="back" value="<?php echo esc_url( $here ); ?>">
+								<?php wp_nonce_field( 'encantees_order_test' ); ?>
+								<button type="submit" class="button"><?php esc_html_e( 'Send a test email', 'encantees' ); ?></button>
+							</form>
+						</div>
+					</div>
+				</aside>
+			<?php endif; ?>
+		</div>
+	</div>
+	<?php
+}
+
+/**
+ * Styles for the Orders page only.
+ *
+ * @param string $hook Admin page hook.
+ */
+function encantees_orders_styles( $hook ) {
+	if ( 'toplevel_page_encantees-orders' !== $hook ) {
+		return;
+	}
+	$css = '
+.enc-orders__intro{max-width:760px;margin:12px 0 20px;font-size:14px;color:#3E4A5E}
+.enc-orders__grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;align-items:start}
+.enc-orders__tabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px}
+.enc-orders__tabs a{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 14px;border:1px solid #dcdcde;border-radius:999px;background:#fff;color:#0B1F3B;font-weight:600;text-decoration:none}
+.enc-orders__tabs a span{min-width:20px;padding:1px 7px;border-radius:999px;background:#F5F1E8;font-size:12px;text-align:center}
+.enc-orders__tabs a.is-on{border-color:#0B1F3B;background:#0B1F3B;color:#F5F1E8}
+.enc-orders__tabs a.is-on span{background:#D4AF37;color:#0B1F3B}
+.enc-orders__tabs a:focus{box-shadow:0 0 0 2px #D4AF37}
+.enc-orders__empty{padding:48px 24px;border:1px dashed #c3c4c7;border-radius:12px;background:#fff;text-align:center;color:#50575e}
+.enc-orders__empty .dashicons{width:40px;height:40px;font-size:40px;color:#c3c4c7}
+.enc-order{margin:0 0 14px;border:1px solid #dcdcde;border-radius:12px;background:#fff;overflow:hidden}
+.enc-order__top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:14px 18px;border-bottom:1px solid #f0f0f1;background:#fbfaf7}
+.enc-order__num{color:#0B1F3B;font-size:17px;font-weight:700;text-decoration:none}
+.enc-order__status{display:inline-flex;align-items:center;min-height:24px;padding:0 10px;border-radius:999px;background:#e5e5e5;color:#454545;font-size:12px;font-weight:600}
+.enc-order__status--processing{background:#c6e1c6;color:#2c4700}
+.enc-order__status--on-hold{background:#f8dda7;color:#573b00}
+.enc-order__status--completed{background:#c8d7e1;color:#003d66}
+.enc-order__status--cancelled,.enc-order__status--failed{background:#eba3a3;color:#570000}
+.enc-order__when{color:#646970}
+.enc-order__total{margin-left:auto;color:#0B1F3B;font-size:17px;font-weight:700}
+.enc-order__total del{color:#8c8f94;font-weight:400}
+.enc-order__body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:18px 28px;padding:16px 18px}
+.enc-order__col h3{margin:0 0 6px;color:#646970;font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase}
+.enc-order__col h3:not(:first-child){margin-top:16px}
+.enc-order__col p{margin:0 0 3px}
+.enc-order__name{font-size:14px;font-weight:600;color:#1d2327}
+.enc-order__col address{font-style:normal;line-height:1.55}
+.enc-order__items{margin:0;padding:0;list-style:none}
+.enc-order__items li{display:grid;grid-template-columns:48px minmax(0,1fr) auto auto;align-items:center;gap:12px;padding:6px 0;border-bottom:1px solid #f0f0f1}
+.enc-order__items li:last-child{border-bottom:0}
+.enc-order__pic img{display:block;width:48px;height:48px;border-radius:8px;object-fit:cover;background:#f2f2f2}
+.enc-order__what strong{display:block;color:#1d2327}
+.enc-order__what small{display:block;color:#646970}
+.enc-order__what small p,.enc-order__what small strong{display:inline;margin:0;font-weight:400}
+.enc-order__qty{color:#646970;font-weight:600}
+.enc-order__line{min-width:80px;text-align:right;font-weight:600;color:#1d2327}
+.enc-order__ship{margin-top:8px !important;color:#50575e}
+.enc-order__note{margin-top:8px !important;padding:8px 10px;border-left:3px solid #D4AF37;background:#F5F1E8}
+.enc-order__foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;padding:12px 18px;border-top:1px solid #f0f0f1}
+.enc-order__hint{margin:0;font-weight:600;color:#0B1F3B}
+.enc-order__actions{display:flex;flex-wrap:wrap;gap:8px;margin-left:auto}
+.enc-order__actions form{margin:0}
+.enc-orders__pages{margin:18px 0}
+.enc-orders__pages .page-numbers{display:inline-block;min-width:32px;padding:6px 10px;margin-right:4px;border:1px solid #dcdcde;border-radius:6px;background:#fff;text-align:center;text-decoration:none}
+.enc-orders__pages .page-numbers.current{border-color:#0B1F3B;background:#0B1F3B;color:#fff}
+.enc-orders__side{position:sticky;top:46px}
+.enc-orders__panel{padding:18px 20px;border:1px solid #dcdcde;border-radius:12px;background:#fff}
+.enc-orders__panel h2{margin:0 0 14px;font-size:15px}
+.enc-orders__field label{display:block;margin-bottom:6px;font-weight:600}
+.enc-orders__field .description{display:block;margin-top:6px}
+.enc-orders__check{margin:12px 0}
+.enc-orders__warn{padding:8px 10px;border-left:3px solid #dba617;background:#fcf9e8}
+.enc-orders__test{margin-top:18px;padding-top:16px;border-top:1px solid #f0f0f1}
+.enc-orders__test h3{margin:0 0 6px;font-size:13px}
+.enc-orders__test p{margin:0 0 10px;color:#50575e}
+@media (max-width:1280px){.enc-orders__grid{grid-template-columns:minmax(0,1fr)}.enc-orders__side{position:static}}
+@media (max-width:782px){.enc-order__body{grid-template-columns:minmax(0,1fr)}.enc-order__total{margin-left:0}.enc-order__actions{margin-left:0}}
+';
+	wp_register_style( 'encantees-orders', false, array(), ENCANTEES_VERSION );
+	wp_enqueue_style( 'encantees-orders' );
+	wp_add_inline_style( 'encantees-orders', $css );
+}
+add_action( 'admin_enqueue_scripts', 'encantees_orders_styles' );

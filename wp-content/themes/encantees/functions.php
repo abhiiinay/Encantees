@@ -9,7 +9,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'ENCANTEES_VERSION', '1.6.1' );
+define( 'ENCANTEES_VERSION', '1.7.0' );
 define( 'ENCANTEES_DIR', get_template_directory() );
 define( 'ENCANTEES_URI', get_template_directory_uri() );
 
@@ -24,4 +24,6 @@ if ( class_exists( 'WooCommerce' ) ) {
 	require ENCANTEES_DIR . '/inc/woocommerce.php';
 	require ENCANTEES_DIR . '/inc/product-fields.php';
 	require ENCANTEES_DIR . '/inc/admin-deal.php';
+	require ENCANTEES_DIR . '/inc/cart-checkout.php';
+	require ENCANTEES_DIR . '/inc/admin-orders.php';
 }

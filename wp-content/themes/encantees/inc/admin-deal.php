@@ -34,7 +34,7 @@ function encantees_admin_menu() {
 		'encantees-deal',
 		'encantees_deal_page',
 		'dashicons-clock',
-		26
+		25.71 // Own spot after Comments (25), so nothing else bumps it.
 	);
 
 	$back     = rawurlencode( admin_url( 'admin.php?page=encantees-deal' ) );

@@ -1,7 +1,8 @@
 /**
  * Encantees front-end behaviour. No dependencies.
  * Header menu and search, rotating headline, mood panels, bestseller rail,
- * scent stages, scent quiz, how it's made, the contact form and the "added to cart" toast.
+ * scent stages, scent quiz, how it's made, the contact form, the "added to cart" toast,
+ * the shop and product pages, and the cart page.
  */
 (function () {
 	'use strict';
@@ -921,6 +922,85 @@
 		}
 	}
 
+	/* Cart page: − and + on each quantity (saved by itself), and the phone checkout bar. */
+	function initCart() {
+		var page = $('.enc-flowpage--cart');
+		if (!page) { return; }
+		var jq = window.jQuery;
+		var minus = '<svg class="enc-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M5 12h14"/></svg>';
+		var plus = '<svg class="enc-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg>';
+		var timer = null;
+		var observer = null;
+
+		/* Without WooCommerce's cart script the "Update cart" button stays, and saves as usual. */
+		if (jq) { page.classList.add('is-auto'); }
+
+		function save() {
+			var btn = $('.woocommerce-cart-form [name="update_cart"]', page);
+			if (!btn || !jq) { return; }
+			btn.disabled = false;
+			btn.click();
+		}
+
+		function steppers() {
+			$$('.woocommerce-cart-form input.qty', page).forEach(function (qty) {
+				if (qty.type !== 'number' || qty.hasAttribute('data-enc-step')) { return; }
+				qty.setAttribute('data-enc-step', '');
+				var box = qty.closest('.quantity');
+				if (!box) { return; }
+				var less = document.createElement('button');
+				var more = document.createElement('button');
+				less.type = 'button';
+				more.type = 'button';
+				less.className = 'enc-qty-btn';
+				more.className = 'enc-qty-btn';
+				less.setAttribute('aria-label', page.getAttribute('data-enc-less') || '−');
+				more.setAttribute('aria-label', page.getAttribute('data-enc-more') || '+');
+				less.innerHTML = minus;
+				more.innerHTML = plus;
+				box.insertBefore(less, qty);
+				if (qty.nextSibling) { box.insertBefore(more, qty.nextSibling); } else { box.appendChild(more); }
+				function step(dir) {
+					var min = qty.min !== '' ? parseFloat(qty.min) : 0;
+					var max = parseFloat(qty.max) || Infinity;
+					var size = parseFloat(qty.step) || 1;
+					var value = (parseFloat(qty.value) || 0) + dir * size;
+					qty.value = Math.max(min, Math.min(max, value));
+					qty.dispatchEvent(new Event('change', { bubbles: true }));
+				}
+				less.addEventListener('click', function () { step(-1); });
+				more.addEventListener('click', function () { step(1); });
+				qty.addEventListener('change', function () {
+					if (!jq) { return; }
+					clearTimeout(timer);
+					timer = setTimeout(save, 700);
+				});
+			});
+		}
+
+		function bar() {
+			if (observer) { observer.disconnect(); observer = null; }
+			var go = $('[data-enc-cartgo]', page);
+			var strip = $('[data-enc-cartbar]', page);
+			document.body.classList.toggle('enc-has-cartbar', !!strip);
+			if (!go || !strip) { return; }
+			if (!('IntersectionObserver' in window)) { strip.classList.add('is-on'); return; }
+			observer = new IntersectionObserver(function (entries) {
+				strip.classList.toggle('is-on', !entries[0].isIntersecting);
+			});
+			observer.observe(go);
+		}
+
+		steppers();
+		bar();
+		if (jq) {
+			jq(document.body).on('updated_wc_div updated_cart_totals', function () {
+				steppers();
+				bar();
+			});
+		}
+	}
+
 	function init() {
 		initHeader();
 		initWords();
@@ -936,6 +1016,7 @@
 		initToast();
 		initShopMore();
 		initProduct();
+		initCart();
 	}
 
 	if (document.readyState === 'loading') {

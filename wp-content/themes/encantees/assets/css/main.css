@@ -88,7 +88,7 @@ body {
 	-moz-osx-font-smoothing: grayscale;
 }
 
-body:has(.enc-shoppage, .enc-pdpage, .enc-pagehero) { background: var(--enc-pearl); }
+body:has(.enc-shoppage, .enc-pdpage, .enc-pagehero, .enc-flowpage) { background: var(--enc-pearl); }
 
 img { max-width: 100%; height: auto; }
 

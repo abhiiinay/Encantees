@@ -1,5 +1,5 @@
 === Encantees ===
-Version: 1.6.1
+Version: 1.7.0
 Requires: WordPress 6.3+, PHP 7.4+, WooCommerce 8.0+
 
 Custom WooCommerce theme for Encantees, a perfume house selling its own perfumes (Version 5 "Studio" design).
@@ -146,6 +146,33 @@ Contact us:
   under the form (e.g. company or GST details).
 
 
+== 5b. Cart, checkout and orders ==
+
+Cart and Checkout always use the Encantees layout, whatever the Cart and Checkout pages hold
+(WooCommerce's cart or checkout block, or the classic shortcode). Leave those pages as they are.
+
+  Cart ........ quantities save by themselves, coupon field, order summary, "You may also like".
+                The free-shipping bar only shows if you have a Free shipping method with a minimum
+                order amount (WooCommerce → Settings → Shipping → your zone).
+  Checkout .... no account or login: email, phone and address, then payment, on one page.
+                Works with any payment plugin (Razorpay, PhonePe, Cashfree, PayU, COD...).
+  Thank you ... order number, total, payment, what they bought and where it goes.
+
+Orders (admin menu, under Deal of the day):
+  Each order with the customer, phone (tap to call or WhatsApp), address, items, any gift
+  message and what to do about payment. "Mark completed" once it's sent: WooCommerce then
+  emails the customer. Refunds, invoices and edits: "Open order" (WooCommerce's order screen).
+  The red number on the menu = orders waiting to be packed.
+
+Order emails (Orders page, right-hand box):
+  Every new order is emailed to the address(es) there once it's paid, or placed with cash on
+  delivery. Customers get a confirmation too. "Send a test email" checks that your site can
+  send mail; if the test never arrives, install an SMTP plugin.
+  On the first load of this version the theme switches on buying without an account, and
+  gives WooCommerce's emails the Encantees colours if they still had WooCommerce's purple.
+  Change either later on the Orders page or in WooCommerce → Settings.
+
+
 == 6. Files ==
 
   style.css ................ theme header
@@ -155,6 +182,8 @@ Contact us:
   inc/template-tags.php .... helpers (products, steps, buttons, defaults)
   inc/customizer.php ....... Customizer settings
   inc/admin-deal.php ....... the Deal of the day admin page and the Appearance shortcuts
+  inc/admin-orders.php ..... the Orders admin page and the order email settings
+  inc/cart-checkout.php .... cart, checkout and thank-you page layout, checkout fields, guest checkout
   inc/woocommerce.php ...... cart count, −% sale badge, shop cards, featured perfume, counts,
                              Buy now, "From ₹…" prices for sizes, You may also like
   inc/product-fields.php ... "Scent profile" product tab (notes, best worn, season, ingredients)
@@ -165,12 +194,14 @@ Contact us:
   woocommerce.php .......... product pages, and the shop, category and mood pages (Encantees layout)
   page-about.php ........... About us page template
   page-contact.php ......... Contact us page template
-  header.php, footer.php, page.php, single.php, index.php, 404.php, woocommerce.php
+  page.php ................. pages; Cart and Checkout get the Encantees layout
+  header.php, footer.php, single.php, index.php, 404.php
   assets/css/main.css ...... all theme styles (colours are CSS variables at the top)
   assets/css/woocommerce.css shop, product, cart, checkout styles
   assets/js/main.js ........ menu, search, moods, rail, stages, quiz, countdown,
                              budget tabs, duo (adds both to cart), how it's made, contact form, toast,
-                             shop "Show more", product pictures, size buttons, quantity, buy bar, reviews
+                             shop "Show more", product pictures, size buttons, quantity, buy bar, reviews,
+                             cart quantity buttons and the phone checkout bar
   assets/fonts/ ............ Manrope + Inter (SIL Open Font License)
   assets/img/hero-bottle.webp  the Kenzar bottle the hero shows when Hero → Bottle image is empty
 
@@ -187,6 +218,6 @@ The theme shows your offers; WooCommerce applies them.
 
 == Notes ==
 
-* Newsletter and contact emails need your site to send mail. If test messages never arrive, install an SMTP plugin.
+* Newsletter, contact and order emails need your site to send mail. If test messages never arrive, install an SMTP plugin.
 * Change colours in one place: the :root variables at the top of assets/css/main.css.
 * Max width: --enc-max (1650px) in the same place.

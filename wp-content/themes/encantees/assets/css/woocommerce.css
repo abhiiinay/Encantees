@@ -1084,9 +1084,6 @@
 .enc-pd__stagelabel span { color: var(--enc-gold-text); font-family: var(--enc-head); font-size: 15px; font-weight: 800; letter-spacing: 0; }
 .enc-pd__stagenote { margin: 16px 0 0; font-family: var(--enc-head); font-size: clamp(26px, 2.2vw, 34px); font-weight: 800; line-height: 1.08; letter-spacing: -.035em; }
 .enc-pd__stagetext { max-width: 420px; margin: 14px 0 0; font-size: 16px; line-height: 1.65; color: var(--enc-text); }
-.enc-pd__stagebar { display: flex; align-items: center; gap: 14px; margin: 24px 0 0; color: var(--enc-text); font-size: 13px; font-weight: 600; }
-.enc-pd__stagebar > span { flex: 1; height: 6px; border-radius: 3px; background: #F1ECE0; overflow: hidden; }
-.enc-pd__stagebar > span > span { display: block; height: 100%; background: var(--enc-gold); }
 
 /* Made by Encantees. */
 .enc-pd__made { padding-top: clamp(72px, 8vw, 104px); }
@@ -1143,6 +1140,8 @@
 
 .enc-pd__reviewsbox .comment-form .comment-form-cookies-consent label { display: inline; font-weight: 400; }
 .enc-pd__writebtn { margin-top: 20px; }
+.enc-pd__writebtn:disabled,
+.enc-pd__writebtn:disabled:hover { background: transparent; color: var(--enc-navy); transform: none; }
 
 .enc-pd__related { padding: clamp(72px, 8vw, 104px) 0 clamp(80px, 9vw, 112px); }
 .enc-pgrid--related { margin-top: 40px; grid-auto-flow: row; }
@@ -1241,7 +1240,6 @@ body.enc-has-bar { padding-bottom: 80px; }
 	.enc-pd__stagelabel span { font-size: 13px; }
 	.enc-pd__stagenote { margin-top: 8px; font-size: 22px; }
 	.enc-pd__stagetext { margin-top: 6px; font-size: 14px; }
-	.enc-pd__stagebar { display: none; }
 	.enc-pd__made { padding-top: 28px; }
 	.enc-pd__madepanel { padding: 26px 22px; border-radius: 24px; }
 	.enc-pd__madetext { font-size: 14px; }

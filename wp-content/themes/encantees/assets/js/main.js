@@ -896,20 +896,15 @@
 			line.className = 'enc-pd__headtext';
 			line.textContent = reviews.getAttribute('data-invite') || '';
 			open.type = 'button';
-			open.className = 'enc-btn enc-btn--outline-navy enc-pd__writebtn';
+			open.className = 'enc-btn enc-btn--outline-navy enc-pd__writebtn is-disabled';
 			open.textContent = reviews.getAttribute('data-write') || '';
-			open.setAttribute('aria-expanded', 'false');
+			open.disabled = true;
+			open.setAttribute('aria-disabled', 'true');
 			if (heading.textContent) { invite.appendChild(heading); }
 			if (line.textContent && !reviews.classList.contains('has-reviews')) { invite.appendChild(line); }
 			invite.appendChild(open);
 			formWrap.hidden = true;
 			formWrap.parentNode.insertBefore(invite, formWrap);
-			open.addEventListener('click', function () {
-				formWrap.hidden = false;
-				invite.parentNode.removeChild(invite);
-				var field = $('#comment', formWrap) || $('textarea, input', formWrap);
-				if (field) { field.focus(); }
-			});
 		}
 	}
 

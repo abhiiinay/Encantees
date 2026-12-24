@@ -1,5 +1,5 @@
 === Encantees ===
-Version: 1.8.0
+Version: 1.8.1
 Requires: WordPress 6.3+, PHP 7.4+, WooCommerce 8.0+
 
 Custom WooCommerce theme for Encantees, a perfume house selling its own perfumes (Version 5 "Studio" design).

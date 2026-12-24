@@ -85,9 +85,9 @@ if ( is_product() ) :
 		// Notes timeline.
 		$encantees_stages = array();
 		$encantees_kinds  = array(
-			'top'   => array( __( 'Top', 'encantees' ), __( 'The opening', 'encantees' ), 30, __( 'Fades first', 'encantees' ) ),
-			'heart' => array( __( 'Heart', 'encantees' ), __( 'The middle', 'encantees' ), 64, __( 'The longest part', 'encantees' ) ),
-			'base'  => array( __( 'Base', 'encantees' ), __( 'What stays', 'encantees' ), 100, __( 'Stays longest', 'encantees' ) ),
+			'top'   => array( __( 'Top', 'encantees' ), __( 'The opening', 'encantees' ) ),
+			'heart' => array( __( 'Heart', 'encantees' ), __( 'The middle', 'encantees' ) ),
+			'base'  => array( __( 'Base', 'encantees' ), __( 'What stays', 'encantees' ) ),
 		);
 		foreach ( $encantees_kinds as $encantees_kind => $encantees_meta ) {
 			if ( '' !== $encantees_notes[ $encantees_kind ]['note'] ) {
@@ -344,11 +344,10 @@ if ( is_product() ) :
 									<li class="enc-pd__stagecol">
 										<span class="enc-pd__dotmark" aria-hidden="true"></span>
 										<p class="enc-pd__stagelabel"><span><?php echo esc_html( sprintf( '%02d · %s', $encantees_n + 1, $encantees_stage[0] ) ); ?></span> <?php echo esc_html( $encantees_stage[1] ); ?></p>
-										<h3 class="enc-pd__stagenote"><?php echo esc_html( $encantees_stage[4] ); ?></h3>
-										<?php if ( '' !== $encantees_stage[5] ) : ?>
-											<p class="enc-pd__stagetext"><?php echo esc_html( $encantees_stage[5] ); ?></p>
+										<h3 class="enc-pd__stagenote"><?php echo esc_html( $encantees_stage[2] ); ?></h3>
+										<?php if ( '' !== $encantees_stage[3] ) : ?>
+											<p class="enc-pd__stagetext"><?php echo esc_html( $encantees_stage[3] ); ?></p>
 										<?php endif; ?>
-										<p class="enc-pd__stagebar"><span aria-hidden="true"><span style="width: <?php echo esc_attr( $encantees_stage[2] ); ?>%"></span></span><?php echo esc_html( $encantees_stage[3] ); ?></p>
 									</li>
 								<?php endforeach; ?>
 							</ol>

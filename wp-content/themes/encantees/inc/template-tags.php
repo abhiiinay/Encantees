@@ -110,6 +110,9 @@ function encantees_defaults() {
 		'deal_ends'          => '',
 		'deal_title'         => '',
 		'deal_text'          => '',
+		'deal_label'         => __( 'Deal of the day', 'encantees' ),
+		'deal_button'        => __( 'Grab the deal', 'encantees' ),
+		'deal_link'          => __( 'View details', 'encantees' ),
 		// Duo.
 		'duo_product_1'      => 0,
 		'duo_product_2'      => 0,

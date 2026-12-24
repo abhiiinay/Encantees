@@ -1,5 +1,5 @@
 === Encantees ===
-Version: 1.5.1
+Version: 1.6.1
 Requires: WordPress 6.3+, PHP 7.4+, WooCommerce 8.0+
 
 Custom WooCommerce theme for Encantees, a perfume house selling its own perfumes (Version 5 "Studio" design).
@@ -104,6 +104,20 @@ without them the footer lists the pages that exist, like My account and Privacy 
 
 The hero's "[XX]%", "[DATE]" and "[X]%" are placeholders: change them before going live.
 
+Deal of the day, the easy way: "Deal of the day" in the WordPress admin menu (between Comments and WooCommerce).
+  One page to change the deal on the home page (handy for the shop owner):
+    Show the deal ..... on or off
+    Perfume ........... pick one, or Automatic (the biggest discount in the store)
+    Deal price ........ becomes the perfume's sale price in WooCommerce (perfumes without sizes).
+                        Empty = keep the price it has. Perfumes with sizes: set each size's sale price
+                        in Products → Edit → Variations.
+    Deal ends ......... every day at midnight, or a date and time (with a date picker). With a deal
+                        price, WooCommerce can also end the sale price at the end of that day.
+    Words ............. small label, headline, text, button and link
+  The same settings are in Customize → Encantees home page → Deal of the day (with live preview).
+  Appearance also has shortcuts to the hero, the home page settings, the shop page, the product page
+  and contact details. On the home page the top bar has "Edit deal of the day".
+
 
 == 5. About us and Contact us pages ==
 
@@ -140,6 +154,7 @@ Contact us:
   inc/enqueue.php .......... CSS, JS, font preload
   inc/template-tags.php .... helpers (products, steps, buttons, defaults)
   inc/customizer.php ....... Customizer settings
+  inc/admin-deal.php ....... the Deal of the day admin page and the Appearance shortcuts
   inc/woocommerce.php ...... cart count, −% sale badge, shop cards, featured perfume, counts,
                              Buy now, "From ₹…" prices for sizes, You may also like
   inc/product-fields.php ... "Scent profile" product tab (notes, best worn, season, ingredients)

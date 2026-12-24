@@ -234,7 +234,7 @@ $encantees_making = encantees_mod( 'show_making' ) ? encantees_making_steps() : 
 
 				<div class="enc-deal__body">
 					<p class="enc-deal__label">
-						<span class="enc-deal__live"><span class="enc-deal__dot" aria-hidden="true"></span><?php esc_html_e( 'Deal of the day', 'encantees' ); ?></span>
+						<span class="enc-deal__live"><span class="enc-deal__dot" aria-hidden="true"></span><?php echo esc_html( encantees_mod( 'deal_label' ) ? encantees_mod( 'deal_label' ) : __( 'Deal of the day', 'encantees' ) ); ?></span>
 						<span class="enc-deal__when">
 							<?php
 							if ( 'date' === $encantees_end['mode'] ) {
@@ -293,12 +293,12 @@ $encantees_making = encantees_mod( 'show_making' ) ? encantees_making_steps() : 
 							$encantees_product,
 							array(
 								'class' => 'enc-btn enc-btn--gold enc-btn--lg',
-								'label' => __( 'Grab the deal', 'encantees' ),
+								'label' => encantees_mod( 'deal_button' ) ? encantees_mod( 'deal_button' ) : __( 'Grab the deal', 'encantees' ),
 								'icon'  => 'arrow-right',
 							)
 						);
 						?>
-						<a class="enc-link enc-link--light" href="<?php echo esc_url( $encantees_product->get_permalink() ); ?>"><span><?php esc_html_e( 'View details', 'encantees' ); ?></span></a>
+						<a class="enc-link enc-link--light" href="<?php echo esc_url( $encantees_product->get_permalink() ); ?>"><span><?php echo esc_html( encantees_mod( 'deal_link' ) ? encantees_mod( 'deal_link' ) : __( 'View details', 'encantees' ) ); ?></span></a>
 					</div>
 				</div>
 			</div>

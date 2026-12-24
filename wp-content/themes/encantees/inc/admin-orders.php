@@ -179,6 +179,101 @@ function encantees_order_test_email() {
 }
 add_action( 'admin_post_encantees_order_test', 'encantees_order_test_email' );
 
+/* -------------------------------------------------------------------------
+ * Email check: the last emails the site tried to send, and whether they left
+ * ---------------------------------------------------------------------- */
+
+/**
+ * Adds one line to the email check (the last 12 emails are kept).
+ *
+ * @param string|string[] $to      Recipients.
+ * @param string          $subject Subject.
+ * @param bool            $ok      True if the server accepted it.
+ * @param string          $error   Error message when it failed.
+ */
+function encantees_mail_log_add( $to, $subject, $ok, $error = '' ) {
+	$log = get_option( 'encantees_mail_log', array() );
+	$log = is_array( $log ) ? $log : array();
+	array_unshift(
+		$log,
+		array(
+			't'  => time(),
+			'to' => mb_substr( is_array( $to ) ? implode( ', ', $to ) : (string) $to, 0, 200 ),
+			's'  => mb_substr( wp_strip_all_tags( (string) $subject ), 0, 200 ),
+			'ok' => (bool) $ok,
+			'e'  => mb_substr( wp_strip_all_tags( (string) $error ), 0, 300 ),
+		)
+	);
+	update_option( 'encantees_mail_log', array_slice( $log, 0, 12 ), false );
+}
+
+/**
+ * An email left the website.
+ *
+ * @param array $mail Email data.
+ */
+function encantees_mail_log_ok( $mail ) {
+	encantees_mail_log_add( isset( $mail['to'] ) ? $mail['to'] : '', isset( $mail['subject'] ) ? $mail['subject'] : '', true );
+}
+add_action( 'wp_mail_succeeded', 'encantees_mail_log_ok' );
+
+/**
+ * An email could not be sent.
+ *
+ * @param WP_Error $error Error, with the email data.
+ */
+function encantees_mail_log_failed( $error ) {
+	$data = is_wp_error( $error ) ? (array) $error->get_error_data() : array();
+	encantees_mail_log_add(
+		isset( $data['to'] ) ? $data['to'] : '',
+		isset( $data['subject'] ) ? $data['subject'] : '',
+		false,
+		is_wp_error( $error ) ? $error->get_error_message() : ''
+	);
+}
+add_action( 'wp_mail_failed', 'encantees_mail_log_failed' );
+
+/**
+ * Name of an active plugin that sends email through a proper mail service, or ''.
+ *
+ * @return string
+ */
+function encantees_mail_plugin() {
+	$active = (array) get_option( 'active_plugins', array() );
+	if ( is_multisite() ) {
+		$active = array_merge( $active, array_keys( (array) get_site_option( 'active_sitewide_plugins', array() ) ) );
+	}
+	foreach ( $active as $file ) {
+		if ( preg_match( '/smtp|mailgun|sendgrid|sendinblue|brevo|postmark|mailjet|sparkpost|zeptomail|amazon-ses|wp-ses/i', $file ) ) {
+			if ( function_exists( 'get_plugins' ) ) {
+				$all = get_plugins();
+				if ( ! empty( $all[ $file ]['Name'] ) ) {
+					return $all[ $file ]['Name'];
+				}
+			}
+			return ucwords( str_replace( array( '-', '_' ), ' ', dirname( $file ) ) );
+		}
+	}
+	return '';
+}
+
+/**
+ * The address WooCommerce sends from, and whether it matches the website's domain.
+ *
+ * @return array Keys from (address) and matches (bool).
+ */
+function encantees_mail_from() {
+	$from   = sanitize_email( (string) get_option( 'woocommerce_email_from_address', get_option( 'admin_email' ) ) );
+	$domain = strtolower( (string) substr( (string) strrchr( $from, '@' ), 1 ) );
+	$site   = strtolower( preg_replace( '/^www\./', '', (string) wp_parse_url( home_url(), PHP_URL_HOST ) ) );
+	$match  = '' === $domain || '' === $site || $domain === $site || substr( $site, -strlen( '.' . $domain ) ) === '.' . $domain;
+	return array(
+		'from'    => $from,
+		'site'    => $site,
+		'matches' => $match,
+	);
+}
+
 /**
  * Where WooCommerce sends new-order emails now.
  *
@@ -315,7 +410,21 @@ function encantees_orders_page() {
 				?>
 			</p></div>
 		<?php elseif ( '0' === $tested ) : ?>
-			<div class="notice notice-error is-dismissible"><p><?php esc_html_e( 'Your website couldn’t send the test email. Your hosting isn’t sending email: install an SMTP plugin (for example WP Mail SMTP or FluentSMTP) and connect it to your email account.', 'encantees' ); ?></p></div>
+			<?php
+			$encantees_log  = (array) get_option( 'encantees_mail_log', array() );
+			$encantees_last = $encantees_log && empty( $encantees_log[0]['ok'] ) ? (string) $encantees_log[0]['e'] : '';
+			?>
+			<div class="notice notice-error is-dismissible">
+				<p><?php esc_html_e( 'Your website couldn’t send the test email. Your hosting isn’t sending email: install an SMTP plugin (for example WP Mail SMTP or FluentSMTP) and connect it to your email account.', 'encantees' ); ?></p>
+				<?php if ( '' !== $encantees_last ) : ?>
+					<p>
+						<?php
+						/* translators: %s: error message from the mail server. */
+						echo esc_html( sprintf( __( 'The error was: %s', 'encantees' ), $encantees_last ) );
+						?>
+					</p>
+				<?php endif; ?>
+			</div>
 		<?php endif; ?>
 
 		<p class="enc-orders__intro">
@@ -513,15 +622,80 @@ function encantees_orders_page() {
 							<?php submit_button( __( 'Save', 'encantees' ), 'primary', 'submit', false ); ?>
 						</form>
 
+						<?php
+						$mail_plugin = encantees_mail_plugin();
+						$mail_from   = encantees_mail_from();
+						$mail_log    = (array) get_option( 'encantees_mail_log', array() );
+						?>
 						<div class="enc-orders__test">
-							<h3><?php esc_html_e( 'Not getting the emails?', 'encantees' ); ?></h3>
-							<p><?php esc_html_e( 'Send yourself a test. If it doesn’t arrive (check spam too), your hosting isn’t sending email: install an SMTP plugin such as WP Mail SMTP or FluentSMTP and connect it to your email account.', 'encantees' ); ?></p>
+							<h3><?php esc_html_e( 'Email check', 'encantees' ); ?></h3>
+							<ul class="enc-orders__checks">
+								<?php if ( '' !== $mail_plugin ) : ?>
+									<li class="is-ok">
+										<?php
+										/* translators: %s: plugin name. */
+										echo esc_html( sprintf( __( 'Emails go out through %s.', 'encantees' ), $mail_plugin ) );
+										?>
+									</li>
+								<?php elseif ( ! function_exists( 'mail' ) ) : ?>
+									<li class="is-bad"><?php esc_html_e( 'Your hosting has switched off email sending (PHP mail). Nothing can be sent until you set up SMTP.', 'encantees' ); ?></li>
+								<?php else : ?>
+									<li class="is-bad"><?php esc_html_e( 'No SMTP plugin. Emails go out through your hosting’s basic mail, which Gmail and other inboxes often block or put in spam.', 'encantees' ); ?></li>
+								<?php endif; ?>
+								<li class="<?php echo ( $mail_from['matches'] || '' !== $mail_plugin ) ? 'is-ok' : 'is-bad'; ?>">
+									<?php
+									/* translators: %s: email address. */
+									echo esc_html( sprintf( __( 'Sent from %s.', 'encantees' ), $mail_from['from'] ) );
+									if ( ! $mail_from['matches'] && '' === $mail_plugin ) {
+										echo ' ' . esc_html(
+											sprintf(
+												/* translators: %s: website domain. */
+												__( 'That isn’t an address at %s, so inboxes are likely to reject it unless you use SMTP.', 'encantees' ),
+												$mail_from['site']
+											)
+										);
+									}
+									?>
+								</li>
+							</ul>
+							<p><?php esc_html_e( 'Send a test, then check the inbox and the spam folder. If it doesn’t arrive, install an SMTP plugin such as WP Mail SMTP or FluentSMTP and connect it to your email account.', 'encantees' ); ?></p>
 							<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 								<input type="hidden" name="action" value="encantees_order_test">
 								<input type="hidden" name="back" value="<?php echo esc_url( $here ); ?>">
 								<?php wp_nonce_field( 'encantees_order_test' ); ?>
 								<button type="submit" class="button"><?php esc_html_e( 'Send a test email', 'encantees' ); ?></button>
 							</form>
+
+							<h3 class="enc-orders__logtitle"><?php esc_html_e( 'Last emails from the website', 'encantees' ); ?></h3>
+							<?php if ( ! $mail_log ) : ?>
+								<p><?php esc_html_e( 'None yet. Each email the website sends (orders, tests, password resets) is listed here, with any error.', 'encantees' ); ?></p>
+							<?php else : ?>
+								<ul class="enc-orders__log">
+									<?php foreach ( array_slice( $mail_log, 0, 8 ) as $line ) : ?>
+										<?php $line = wp_parse_args( (array) $line, array( 't' => 0, 'to' => '', 's' => '', 'ok' => false, 'e' => '' ) ); ?>
+										<li class="<?php echo $line['ok'] ? 'is-ok' : 'is-bad'; ?>">
+											<strong><?php echo $line['ok'] ? esc_html__( 'Sent', 'encantees' ) : esc_html__( 'Failed', 'encantees' ); ?></strong>
+											<span class="enc-orders__logwhen">
+												<?php
+												/* translators: %s: time, e.g. 5 mins. */
+												echo esc_html( sprintf( __( '%s ago', 'encantees' ), human_time_diff( (int) $line['t'] ) ) );
+												?>
+											</span>
+											<span class="enc-orders__logsub"><?php echo esc_html( $line['s'] ); ?></span>
+											<span class="enc-orders__logto">
+												<?php
+												/* translators: %s: email address(es). */
+												echo esc_html( sprintf( __( 'To %s', 'encantees' ), $line['to'] ) );
+												?>
+											</span>
+											<?php if ( ! $line['ok'] && '' !== $line['e'] ) : ?>
+												<span class="enc-orders__logerr"><?php echo esc_html( $line['e'] ); ?></span>
+											<?php endif; ?>
+										</li>
+									<?php endforeach; ?>
+								</ul>
+								<p class="description"><?php esc_html_e( '“Sent” means your server handed the email over. If a sent email never arrives, the inbox blocked it: set up SMTP.', 'encantees' ); ?></p>
+							<?php endif; ?>
 						</div>
 					</div>
 				</aside>
@@ -596,6 +770,21 @@ function encantees_orders_styles( $hook ) {
 .enc-orders__test{margin-top:18px;padding-top:16px;border-top:1px solid #f0f0f1}
 .enc-orders__test h3{margin:0 0 6px;font-size:13px}
 .enc-orders__test p{margin:0 0 10px;color:#50575e}
+.enc-orders__checks{margin:0 0 12px;padding:0;list-style:none}
+.enc-orders__checks li{position:relative;margin:0 0 8px;padding-left:22px;line-height:1.45}
+.enc-orders__checks li::before{position:absolute;left:0;top:0;font-weight:700}
+.enc-orders__checks li.is-ok::before{content:"\2713";color:#00a32a}
+.enc-orders__checks li.is-bad::before{content:"!";left:5px;color:#d63638}
+.enc-orders__checks li.is-bad{color:#1d2327}
+.enc-orders__logtitle{margin-top:18px !important}
+.enc-orders__log{margin:0 0 8px;padding:0;list-style:none}
+.enc-orders__log li{display:grid;grid-template-columns:auto 1fr;gap:2px 8px;padding:8px 0;border-bottom:1px solid #f0f0f1}
+.enc-orders__log li strong{color:#00a32a}
+.enc-orders__log li.is-bad strong{color:#d63638}
+.enc-orders__logwhen{color:#646970;text-align:right}
+.enc-orders__logsub,.enc-orders__logto,.enc-orders__logerr{grid-column:1/-1;overflow-wrap:anywhere}
+.enc-orders__logto{color:#646970}
+.enc-orders__logerr{padding:6px 8px;border-left:3px solid #d63638;background:#fcf0f1;color:#8a2424}
 @media (max-width:1280px){.enc-orders__grid{grid-template-columns:minmax(0,1fr)}.enc-orders__side{position:static}}
 @media (max-width:782px){.enc-order__body{grid-template-columns:minmax(0,1fr)}.enc-order__total{margin-left:0}.enc-order__actions{margin-left:0}}
 ';

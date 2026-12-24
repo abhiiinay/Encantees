@@ -1,5 +1,5 @@
 === Encantees ===
-Version: 1.7.0
+Version: 1.7.1
 Requires: WordPress 6.3+, PHP 7.4+, WooCommerce 8.0+
 
 Custom WooCommerce theme for Encantees, a perfume house selling its own perfumes (Version 5 "Studio" design).
@@ -168,6 +168,10 @@ Order emails (Orders page, right-hand box):
   Every new order is emailed to the address(es) there once it's paid, or placed with cash on
   delivery. Customers get a confirmation too. "Send a test email" checks that your site can
   send mail; if the test never arrives, install an SMTP plugin.
+  Email check (same box): says whether an SMTP plugin is active and which address emails are
+  sent from, and lists the last emails the website sent ("Sent" or "Failed" with the error).
+  "Failed" = the server refused to send. "Sent" but never arrived = the inbox blocked it.
+  Either way the fix is an SMTP plugin connected to a real email account.
   On the first load of this version the theme switches on buying without an account, and
   gives WooCommerce's emails the Encantees colours if they still had WooCommerce's purple.
   Change either later on the Orders page or in WooCommerce → Settings.

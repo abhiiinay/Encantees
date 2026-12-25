@@ -170,10 +170,6 @@ while ( have_posts() ) :
 						</div>
 					<?php endif; ?>
 
-					<?php if ( function_exists( 'wc_get_page_permalink' ) ) : ?>
-						<span class="enc-link enc-contact__track is-disabled" aria-disabled="true"><span><?php esc_html_e( 'Track an order in My account', 'encantees' ); ?></span> <?php echo encantees_icon( 'arrow-right', 16 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG. ?></span>
-					<?php endif; ?>
-
 					<?php if ( encantees_mod( 'contactpage_address' ) ) : ?>
 						<div class="enc-contact__visit">
 							<p class="enc-eyebrow enc-eyebrow--gold"><?php esc_html_e( 'Visit us', 'encantees' ); ?></p>

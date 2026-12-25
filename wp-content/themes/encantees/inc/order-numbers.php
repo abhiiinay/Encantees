@@ -4,7 +4,7 @@
  * (which are shared with pages, products and images, so they start high and skip).
  *
  * The ID stays the same behind the scenes. Customers and the shop see the number:
- * emails, the thank-you page, My account, WooCommerce's order list and order screen,
+ * emails, the thank-you page, WooCommerce's order list and order screen,
  * the Orders page and WhatsApp messages. Prefix and next number: Orders page, right-hand box.
  *
  * @package Encantees

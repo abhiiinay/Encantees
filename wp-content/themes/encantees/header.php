@@ -49,10 +49,6 @@ $encantees_woo = class_exists( 'WooCommerce' );
 					<?php echo encantees_icon( 'search', 19 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG. ?>
 				</button>
 				<?php if ( $encantees_woo ) : ?>
-					<!-- <a class="enc-iconbtn enc-hide-sm" href="<?php echo esc_url( wc_get_page_permalink( 'myaccount' ) ); ?>">
-						<span class="screen-reader-text"><?php esc_html_e( 'My account', 'encantees' ); ?></span>
-						<?php echo encantees_icon( 'user', 19 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG. ?>
-					</a> -->
 					<a class="enc-cart" href="<?php echo esc_url( wc_get_cart_url() ); ?>">
 						<span class="enc-cart__label"><?php esc_html_e( 'Cart', 'encantees' ); ?></span>
 						<?php echo encantees_cart_count(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside. ?>

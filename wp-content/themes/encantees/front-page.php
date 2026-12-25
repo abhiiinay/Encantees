@@ -44,6 +44,21 @@ $encantees_making = encantees_mod( 'show_making' ) ? encantees_making_steps() : 
 	$encantees_has_quiz   = encantees_mod( 'show_quiz' ) && encantees_mod( 'hero_quiz_label' );
 	$encantees_has_duo    = count( $encantees_pair ) >= 2;
 	$encantees_duo_line   = encantees_mod( 'hero_duo' );
+	// The sale headline fills in the biggest real discount. With nothing on sale, the left
+	// column talks about the collection instead, so the page never shows a sale that isn't on.
+	$encantees_sale_title = encantees_mod( 'hero_sale_title' );
+	$encantees_eyebrow    = encantees_mod( 'hero_eyebrow' );
+	$encantees_cta_label  = encantees_mod( 'hero_cta_label' );
+	if ( '' === trim( (string) $encantees_sale_title ) ) {
+		$encantees_sale_title = __( "Our own\nperfumes, from\nKozhikode.", 'encantees' );
+		$encantees_defaults   = encantees_defaults();
+		if ( $encantees_eyebrow === $encantees_defaults['hero_eyebrow'] ) {
+			$encantees_eyebrow = __( 'The collection', 'encantees' );
+		}
+		if ( $encantees_cta_label === $encantees_defaults['hero_cta_label'] ) {
+			$encantees_cta_label = __( 'Shop the collection', 'encantees' );
+		}
+	}
 	$encantees_badge      = encantees_mod( 'hero_badge_name' );
 	$encantees_note_list  = '';
 	if ( $encantees_story_notes ) {
@@ -69,10 +84,10 @@ $encantees_making = encantees_mod( 'show_making' ) ? encantees_making_steps() : 
 				<div class="enc-cover__col">
 					<div class="enc-cover__items">
 						<div class="enc-cover__item">
-							<?php if ( encantees_mod( 'hero_eyebrow' ) ) : ?>
-								<p class="enc-cover__kicker"><?php echo esc_html( encantees_mod( 'hero_eyebrow' ) ); ?></p>
+							<?php if ( $encantees_eyebrow ) : ?>
+								<p class="enc-cover__kicker"><?php echo esc_html( $encantees_eyebrow ); ?></p>
 							<?php endif; ?>
-							<p class="enc-cover__sale"><?php echo nl2br( esc_html( encantees_mod( 'hero_sale_title' ) ) ); ?></p>
+							<p class="enc-cover__sale"><?php echo nl2br( esc_html( $encantees_sale_title ) ); ?></p>
 							<?php if ( encantees_mod( 'hero_text' ) ) : ?>
 								<p class="enc-cover__note"><?php echo esc_html( encantees_mod( 'hero_text' ) ); ?></p>
 							<?php endif; ?>
@@ -100,7 +115,7 @@ $encantees_making = encantees_mod( 'show_making' ) ? encantees_making_steps() : 
 					</div>
 
 					<a class="enc-btn enc-btn--navy enc-btn--lg enc-cover__cta" href="<?php echo esc_url( $encantees_cta_url ); ?>">
-						<span><?php echo esc_html( encantees_mod( 'hero_cta_label' ) ); ?></span>
+						<span><?php echo esc_html( $encantees_cta_label ); ?></span>
 						<?php echo encantees_icon( 'arrow-right', 18 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG. ?>
 					</a>
 				</div>

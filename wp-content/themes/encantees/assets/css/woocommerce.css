@@ -1576,6 +1576,17 @@ body.enc-has-bar { padding-bottom: 80px; }
 .enc-freeship__track { display: block; height: 6px; overflow: hidden; border-radius: 6px; background: rgba(245, 241, 232, .16); }
 .enc-freeship__track span { display: block; height: 100%; border-radius: inherit; background: var(--enc-gold); transition: width .4s var(--enc-ease); }
 
+/* Duo offer hint: one more perfume unlocks the discount */
+.enc-duohint { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; padding: 14px 16px; border-radius: 16px; background: rgba(245, 241, 232, .08); color: var(--enc-pearl); font-size: 14px; line-height: 1.4; }
+.enc-duohint .enc-icon { flex: none; color: var(--enc-gold); }
+.enc-duohint strong { color: var(--enc-gold); }
+.enc-flowpage .cart_totals tr.fee th,
+.enc-flowpage table.woocommerce-checkout-review-order-table tr.fee th { white-space: nowrap; }
+.enc-flowpage .cart_totals tr.fee td,
+.enc-flowpage .cart_totals tr.fee td .amount { color: var(--enc-gold); }
+.enc-flowpage table.woocommerce-checkout-review-order-table tr.fee td,
+.enc-flowpage table.woocommerce-checkout-review-order-table tr.fee td .amount { color: #2E7D32; }
+
 /* Checkout button and the lines under it */
 .enc-flowpage .cart_totals .wc-proceed-to-checkout { padding: 22px 0 0; }
 .enc-flowpage .wc-proceed-to-checkout a.checkout-button.enc-cartpg__go {

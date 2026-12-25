@@ -380,6 +380,58 @@ function encantees_cart_free_shipping() {
 add_action( 'woocommerce_before_cart_totals', 'encantees_cart_free_shipping' );
 
 /**
+ * The duo offer: 2 or more perfumes in the cart take the duo discount off the order
+ * (Customize → Encantees home page → Duo and Why Encantees → Duo discount). It shows as its own
+ * line in the cart, at checkout, in the order and in the emails.
+ *
+ * @param WC_Cart $cart Cart.
+ */
+function encantees_duo_discount( $cart ) {
+	if ( ( is_admin() && ! wp_doing_ajax() ) || ! $cart instanceof WC_Cart ) {
+		return;
+	}
+	$percent = encantees_duo_percent();
+	if ( $percent <= 0 || $cart->get_cart_contents_count() < 2 ) {
+		return;
+	}
+	$base = (float) $cart->get_subtotal() - (float) $cart->get_discount_total();
+	if ( $base <= 0 ) {
+		return;
+	}
+	$amount = round( $base * $percent / 100, wc_get_price_decimals() );
+	if ( $amount > 0 ) {
+		/* translators: %s: discount percent. */
+		$cart->add_fee( sprintf( __( 'Duo offer (%s%% off)', 'encantees' ), number_format_i18n( $percent ) ), -$amount, false );
+	}
+}
+add_action( 'woocommerce_cart_calculate_fees', 'encantees_duo_discount' );
+
+/**
+ * With one perfume in the cart: a line saying one more unlocks the duo discount.
+ */
+function encantees_cart_duo_hint() {
+	$percent = encantees_duo_percent();
+	if ( $percent <= 0 || 1 !== (int) WC()->cart->get_cart_contents_count() ) {
+		return;
+	}
+	?>
+	<p class="enc-duohint">
+		<?php echo encantees_icon( 'plus', 16 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG. ?>
+		<span>
+			<?php
+			printf(
+				/* translators: %s: discount, e.g. 5% off. */
+				esc_html__( 'Add one more perfume and get %s your order.', 'encantees' ),
+				'<strong>' . esc_html( sprintf( __( '%s%% off', 'encantees' ), number_format_i18n( $percent ) ) ) . '</strong>'
+			);
+			?>
+		</span>
+	</p>
+	<?php
+}
+add_action( 'woocommerce_before_cart_totals', 'encantees_cart_duo_hint', 5 );
+
+/**
  * Checkout button, with a line saying no account is needed.
  */
 function encantees_cart_checkout_button() {

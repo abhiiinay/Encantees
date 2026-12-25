@@ -21,17 +21,17 @@ function encantees_defaults() {
 		'hero_wordmark'      => '',
 		'hero_title'         => __( 'Our own perfumes, delivered to your door', 'encantees' ),
 		'hero_eyebrow'       => __( 'The sale', 'encantees' ),
-		'hero_sale_title'    => __( "Up to [XX]%\noff the whole\ncollection.", 'encantees' ),
-		'hero_text'          => __( 'Until [DATE]. Every bottle sealed and shipped by us.', 'encantees' ),
+		'hero_sale_title'    => __( "Up to {max_off}%\noff the whole\ncollection.", 'encantees' ),
+		'hero_text'          => __( 'Until {sale_end}. Every bottle sealed and shipped by us.', 'encantees' ),
 		'hero_cta_label'     => __( 'Shop the sale', 'encantees' ),
 		'hero_cta_url'       => '',
 		'hero_quiz_label'    => __( 'Find your scent in 30 seconds', 'encantees' ),
-		'hero_duo'           => __( 'Buy any 2, get [X]% off', 'encantees' ),
+		'hero_duo'           => __( 'Buy any 2, get {duo_off}% off', 'encantees' ),
 		'hero_badge_kicker'  => __( 'New in', 'encantees' ),
 		'hero_badge_name'    => __( 'Kenzar', 'encantees' ),
 		'hero_image'         => 0,
 		// Strip.
-		'marquee'            => __( "Made by Encantees\nCash on delivery\nFree shipping over ₹[AMOUNT]\nEasy [N]-day returns\nBuy any 2, get [X]% off", 'encantees' ),
+		'marquee'            => __( "Made by Encantees\nCash on delivery\nFree shipping over {free_shipping}\nEasy 7-day returns\nBuy any 2, get {duo_off}% off", 'encantees' ),
 		// Products.
 		'bestsellers_count'  => 8,
 		'story_product'      => 0,
@@ -45,24 +45,24 @@ function encantees_defaults() {
 		'shop_show_promises'     => true,
 		// Product page.
 		'product_price_note'     => __( 'Inclusive of all taxes', 'encantees' ),
-		'product_info'           => __( "Ships in [N] working days | Free shipping on orders over ₹[AMOUNT].\nPay your way | Cash on delivery, UPI, cards or net banking.\nEasy returns | Return unopened bottles within [N] days.", 'encantees' ),
+		'product_info'           => __( "Ships in 1–2 working days | Free shipping on orders over {free_shipping}.\nPay your way | Cash on delivery, UPI, cards or net banking.\nEasy returns | Return unopened bottles within 7 days.", 'encantees' ),
 		'product_whatsapp_label' => __( 'Ask us about this perfume on WhatsApp', 'encantees' ),
 		'product_wear'           => __( 'Spray once or twice on your wrists and neck from about 15 cm away, and let it dry without rubbing. For a softer trail, spray once into the air and walk through it.', 'encantees' ),
-		'product_shipping'       => __( 'Orders leave us within [N] working days. Free shipping on orders over ₹[AMOUNT]. Return unopened bottles within [N] days.', 'encantees' ),
+		'product_shipping'       => __( 'Orders leave us within 1–2 working days. Free shipping on orders over {free_shipping}. Return unopened bottles within 7 days.', 'encantees' ),
 		'product_notes_title'    => __( 'How it changes on your skin.', 'encantees' ),
 		'product_notes_text'     => __( 'Perfume opens bright and settles slowly. Here’s what you’ll notice first, and what stays with you.', 'encantees' ),
 		'product_show_made'      => true,
 		'product_made_title'     => __( 'Blended, rested and sealed by us.', 'encantees' ),
-		'product_made_text'      => __( 'Every bottle of {product} is made in our studio in [CITY], then packed and sent straight to you.', 'encantees' ),
+		'product_made_text'      => __( 'Every bottle of {product} is made in our studio in Kozhikode, then packed and sent straight to you.', 'encantees' ),
 		'product_related_title'  => __( 'You may also like.', 'encantees' ),
 
 		// About page.
-		'about_issue_mid'        => __( 'A perfume house from [CITY]', 'encantees' ),
+		'about_issue_mid'        => __( 'A perfume house from Kozhikode', 'encantees' ),
 		'about_issue_right'      => __( 'Est. [YEAR]', 'encantees' ),
 		'about_title'            => __( 'Perfume we make', 'encantees' ),
 		'about_title_gold'       => __( 'ourselves.', 'encantees' ),
 		'about_intro'            => __( 'Encantees blends, rests and bottles its own perfumes, then sends them straight to your door. This is who we are and how we work.', 'encantees' ),
-		'about_facts'            => __( "[YEAR] | Founded\n[CITY] | Where we blend\n{perfumes} | Perfumes in the collection\n{steps} | Steps from blend to door", 'encantees' ),
+		'about_facts'            => __( "[YEAR] | Founded\nKozhikode | Where we blend\n{perfumes} | Perfumes in the collection\n{steps} | Steps from blend to door", 'encantees' ),
 		'about_image'            => 0,
 		'about_story_title'      => __( 'How it started.', 'encantees' ),
 		'about_quote'            => __( '[One line from the founder on why Encantees exists.]', 'encantees' ),
@@ -77,14 +77,14 @@ function encantees_defaults() {
 		'contactpage_intro'      => __( 'About a scent, an order or a gift. WhatsApp is the fastest way to reach us, or write to us below.', 'encantees' ),
 		'contactpage_topics'     => __( "An order | Tell us what happened with your order.\nA scent | Which perfume are you curious about, and what do you usually like?\nA gift | Who is it for, and when do you need it?\nBulk or corporate | How many bottles, and for what occasion?\nSomething else | How can we help?", 'encantees' ),
 		'contactpage_note'       => __( 'We reply by email within [N] hours.', 'encantees' ),
-		'contactpage_faqs'       => __( "Where is my order? | Open My account → Orders to see its status and tracking link. Orders leave us within [N] working days.\nCan I return a perfume? | [Your returns rule, for example: unopened bottles within [N] days of delivery.]\nDo you offer cash on delivery? | Yes, on orders up to [AMOUNT]. You can also pay by UPI, card or net banking.\nWhich perfume should I choose? | Take the 30-second scent quiz on the home page, or tell us what you like on WhatsApp.", 'encantees' ),
+		'contactpage_faqs'       => __( "Where is my order? | Send us your order number and we’ll check it for you. Orders leave us within 1–2 working days.\nCan I return a perfume? | Yes, unopened bottles within 7 days.\nDo you offer cash on delivery? | Yes. You can also pay by UPI, card or net banking.\nWhich perfume should I choose? | Take the 30-second scent quiz on the home page, or tell us what you like on WhatsApp.", 'encantees' ),
 		'contactpage_address'    => '',
 		'contactpage_to'         => '',
 
 		// How it's made.
 		'making_title'       => __( "From first blend\nto sealed bottle.", 'encantees' ),
 		'making_text'        => __( 'Every Encantees perfume goes through the same four steps before it reaches you. Tap a step to follow one bottle through it.', 'encantees' ),
-		'making_steps'       => __( "Blend | Oils measured to the formula | Perfume oils are weighed and blended to the formula for each Encantees scent. | [XX]% perfume oil\nRest | The blend settles | The blend rests so the notes settle into one another before it is bottled. | Rested for [N] weeks\nBottle and seal | Filled, capped and sealed | Each bottle is filled, capped and sealed, then checked before it goes into its box. | Made in [CITY], India\nTo your door | Boxed and shipped | Boxed, packed with care and sent to your door. | Ships in [N] days", 'encantees' ),
+		'making_steps'       => __( "Blend | Oils measured to the formula | Perfume oils are weighed and blended to the formula for each Encantees scent. | Eau de Parfum strength\nRest | The blend settles | The blend rests so the notes settle into one another before it is bottled. | Rested before bottling\nBottle and seal | Filled, capped and sealed | Each bottle is filled, capped and sealed, then checked before it goes into its box. | Made in Kozhikode, India\nTo your door | Boxed and shipped | Boxed, packed with care and sent to your door. | Ships in 1–2 working days", 'encantees' ),
 		'making_cta_label'   => __( 'Meet the collection', 'encantees' ),
 		'making_cta_url'     => '',
 		// Newsletter.
@@ -116,12 +116,13 @@ function encantees_defaults() {
 		// Duo.
 		'duo_product_1'      => 0,
 		'duo_product_2'      => 0,
-		'duo_text'           => __( 'Buy any 2 perfumes and get an extra [X]% off at checkout. One for day, one for night, or one to give away.', 'encantees' ),
-		'duo_badge'          => __( '+ extra [X]% off at checkout', 'encantees' ),
+		'duo_percent'        => 5,
+		'duo_text'           => __( 'Buy any 2 perfumes and get an extra {duo_off}% off at checkout. One for day, one for night, or one to give away.', 'encantees' ),
+		'duo_badge'          => __( '+ extra {duo_off}% off at checkout', 'encantees' ),
 		// Why Encantees.
 		'why_title'          => __( 'Perfume shopping, done properly.', 'encantees' ),
 		'why_text'           => __( 'Buying perfume online should feel as safe as buying it in a store. Here’s what you get with every order.', 'encantees' ),
-		'why_items'          => __( "Made by us | Every bottle is blended, rested and sealed by Encantees, then shipped to you.\nPay your way | Cash on delivery, UPI, cards or net banking. Whatever suits you.\nPacked with care | Bottles are packed to arrive safely. Free shipping on orders over ₹[AMOUNT].\nEasy returns | Changed your mind? Return unopened bottles within [N] days.", 'encantees' ),
+		'why_items'          => __( "Made by us | Every bottle is blended, rested and sealed by Encantees, then shipped to you.\nPay your way | Cash on delivery, UPI, cards or net banking. Whatever suits you.\nPacked with care | Bottles are packed to arrive safely. Free shipping on orders over {free_shipping}.\nEasy returns | Changed your mind? Return unopened bottles within 7 days.", 'encantees' ),
 		'why_seal'           => __( 'MADE BY ENCANTEES · BLENDED · SEALED ·', 'encantees' ),
 		// Sections on or off.
 		'show_deal'          => true,
@@ -147,7 +148,192 @@ function encantees_defaults() {
 function encantees_mod( $key ) {
 	$defaults = encantees_defaults();
 	$default  = isset( $defaults[ $key ] ) ? $defaults[ $key ] : '';
-	return get_theme_mod( 'enc_' . $key, $default );
+	$value    = get_theme_mod( 'enc_' . $key, $default );
+	if ( is_string( $value ) && false !== strpos( $value, '{' ) ) {
+		// The sale headline is all or nothing; other texts lose only the sentence that can't be filled.
+		$value = encantees_fill_live( $value, 'hero_sale_title' === $key );
+	}
+	return $value;
+}
+
+/**
+ * Values the store itself supplies, for texts:
+ *   {max_off}       biggest discount among perfumes on sale, e.g. 32
+ *   {sale_end}      the scheduled end of that perfume's sale, e.g. 31 December
+ *   {free_shipping} the minimum for free shipping (WooCommerce → Settings → Shipping), e.g. ₹1,999
+ *   {duo_off}       the duo discount (Customize → Duo and Why Encantees), e.g. 5
+ * A value is empty when the store doesn't have it (nothing on sale, no free-shipping rule…).
+ *
+ * @return array Token => value.
+ */
+function encantees_live_values() {
+	static $values = null;
+	if ( null !== $values ) {
+		return $values;
+	}
+	$values = array(
+		'{max_off}'       => '',
+		'{sale_end}'      => '',
+		'{free_shipping}' => '',
+		'{duo_off}'       => '',
+	);
+	if ( ! function_exists( 'wc_get_product_ids_on_sale' ) ) {
+		return $values;
+	}
+
+	$duo = encantees_duo_percent();
+	if ( $duo > 0 ) {
+		$values['{duo_off}'] = number_format_i18n( $duo );
+	}
+
+	$best    = 0;
+	$winner  = null;
+	foreach ( array_slice( wc_get_product_ids_on_sale(), 0, 300 ) as $id ) {
+		$product = wc_get_product( $id );
+		if ( ! $product || $product->is_type( 'variation' ) || ! $product->is_visible() ) {
+			continue;
+		}
+		$percent = encantees_sale_percent( $product );
+		if ( $percent > $best ) {
+			$best   = $percent;
+			$winner = $product;
+		}
+	}
+	if ( $best > 0 ) {
+		$values['{max_off}'] = number_format_i18n( $best );
+		$end                 = encantees_sale_end( $winner );
+		if ( $end ) {
+			$format               = wp_date( 'Y', $end ) === wp_date( 'Y' ) ? 'j F' : 'j F Y';
+			$values['{sale_end}'] = wp_date( $format, $end );
+		}
+	}
+
+	$free = encantees_free_shipping_min();
+	if ( $free > 0 ) {
+		$values['{free_shipping}'] = encantees_money( $free );
+	}
+	return $values;
+}
+
+/**
+ * When a product's sale ends (its scheduled end date), as a timestamp. 0 when it has none.
+ * For perfumes with sizes: the earliest end among the sizes on sale.
+ *
+ * @param WC_Product $product Product.
+ * @return int
+ */
+function encantees_sale_end( $product ) {
+	$items = $product->is_type( 'variable' ) ? array_filter( array_map( 'wc_get_product', $product->get_children() ) ) : array( $product );
+	$end   = 0;
+	foreach ( $items as $item ) {
+		$date = $item->is_on_sale() ? $item->get_date_on_sale_to() : null;
+		if ( $date && $date->getTimestamp() > time() ) {
+			$end = $end ? min( $end, $date->getTimestamp() ) : $date->getTimestamp();
+		}
+	}
+	return $end;
+}
+
+/**
+ * The store's free-shipping minimum (the lowest, if there are several zones). 0 when there's none.
+ *
+ * @return float
+ */
+function encantees_free_shipping_min() {
+	if ( ! class_exists( 'WC_Shipping_Zones' ) ) {
+		return 0;
+	}
+	$min     = 0;
+	$methods = array();
+	foreach ( WC_Shipping_Zones::get_zones() as $zone ) {
+		$methods = array_merge( $methods, (array) $zone['shipping_methods'] );
+	}
+	$rest    = new WC_Shipping_Zone( 0 );
+	$methods = array_merge( $methods, $rest->get_shipping_methods( true ) );
+	foreach ( $methods as $method ) {
+		if ( 'free_shipping' !== $method->id || 'yes' !== $method->enabled || ! in_array( $method->requires, array( 'min_amount', 'either' ), true ) ) {
+			continue;
+		}
+		$amount = (float) $method->min_amount;
+		if ( $amount > 0 ) {
+			$min = $min ? min( $min, $amount ) : $amount;
+		}
+	}
+	return $min;
+}
+
+/**
+ * The duo discount in percent (0 = off).
+ *
+ * @return int
+ */
+function encantees_duo_percent() {
+	return max( 0, min( 90, absint( get_theme_mod( 'enc_duo_percent', 5 ) ) ) );
+}
+
+/**
+ * Puts the store's values into a text. A sentence that needs a value the store doesn't have is
+ * left out (a line with nothing left is dropped); in "Title | Text" lines, a missing value in the
+ * title drops the line. With $whole, any missing value empties the whole text.
+ *
+ * @param string $text  Text.
+ * @param bool   $whole All or nothing.
+ * @return string
+ */
+function encantees_fill_live( $text, $whole = false ) {
+	$values = encantees_live_values();
+	$found  = false;
+	foreach ( $values as $token => $value ) {
+		if ( false !== strpos( $text, $token ) ) {
+			$found = true;
+			break;
+		}
+	}
+	if ( ! $found ) {
+		return $text;
+	}
+	$missing = static function ( $part ) use ( $values ) {
+		foreach ( $values as $token => $value ) {
+			if ( '' === $value && false !== strpos( $part, $token ) ) {
+				return true;
+			}
+		}
+		return false;
+	};
+	if ( $whole ) {
+		return $missing( $text ) ? '' : strtr( $text, $values );
+	}
+	$keep_sentences = static function ( $part ) use ( $missing ) {
+		$sentences = preg_split( '/(?<=[.!?])\s+/u', trim( $part ) );
+		return trim( implode( ' ', array_filter( $sentences, static function ( $sentence ) use ( $missing ) {
+			return '' !== trim( $sentence ) && ! $missing( $sentence );
+		} ) ) );
+	};
+	$lines = array();
+	foreach ( preg_split( '/\r\n|\r|\n/', $text ) as $line ) {
+		if ( ! $missing( $line ) ) {
+			$lines[] = $line;
+			continue;
+		}
+		$parts = explode( '|', $line );
+		if ( count( $parts ) > 1 ) {
+			if ( $missing( $parts[0] ) ) {
+				continue;
+			}
+			foreach ( $parts as $i => $part ) {
+				$parts[ $i ] = $i ? $keep_sentences( $part ) : trim( $part );
+			}
+			// Drop parts that emptied out, so no line ends in a bare "|".
+			$parts   = array_merge( array( $parts[0] ), array_filter( array_slice( $parts, 1 ), 'strlen' ) );
+			$lines[] = implode( ' | ', $parts );
+		} else {
+			$kept = $keep_sentences( $line );
+			if ( '' !== $kept ) {
+				$lines[] = $kept;
+			}
+		}
+	}
+	return strtr( implode( "\n", $lines ), $values );
 }
 
 /**

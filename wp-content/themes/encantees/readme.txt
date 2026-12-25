@@ -1,5 +1,5 @@
 === Encantees ===
-Version: 1.8.2
+Version: 1.8.3
 Requires: WordPress 6.3+, PHP 7.4+, WooCommerce 8.0+
 
 Custom WooCommerce theme for Encantees, a perfume house selling its own perfumes (Version 5 "Studio" design).
@@ -67,7 +67,7 @@ Create a menu, tick "Main menu (header)" and add Men, Women, Unisex, How it’s 
 A menu item called "Sale" turns gold automatically.
 Until you assign a menu, the header shows those six links for you.
 Footer columns: assign menus to "Footer: Shop", "Footer: Help", "Footer: Company" (optional —
-without them the footer lists the pages that exist, like My account and Privacy policy).
+without them the footer lists the pages that exist, like Privacy policy).
 
 
 == 4. Home page settings (Appearance → Customize → Encantees home page) ==
@@ -76,13 +76,13 @@ without them the footer lists the pages that exist, like My account and Privacy 
                        text, button, quiz link, duo offer, round badge, bottle image.
                        "Inside" is filled in by itself from the "How it changes on your skin" product,
                        and "How it's made" from the How it's made steps.
-  Gold strip ......... one message per line — replace [AMOUNT], [N], [X] with your real numbers
+  Gold strip ......... one message per line ({free_shipping} and {duo_off} fill themselves in)
   Products ........... how many bestsellers, which product tells the "scent story"
   Newsletter ......... Mailchimp/Brevo form URL, or leave empty and sign-ups are emailed to you
   Contact and social . email, phone, hours, Instagram, Facebook, YouTube, WhatsApp number
   Deal of the day .... which product (must be on sale; automatic = biggest discount), end date,
                        headline and text. No end date = the product's scheduled sale end, or midnight daily
-  Duo and Why ........ the two duo perfumes (automatic = bestsellers), duo offer text,
+  Duo and Why ........ the two duo perfumes (automatic = bestsellers), duo discount (%), duo offer text,
                        the four "Why Encantees" reasons (one per line: Title | Text), seal words
   Shop page .......... the shop's heading, text and top line, the featured perfume (on or off, and its
                        gold label) and "With every order" (it uses the four Why Encantees reasons).
@@ -98,11 +98,21 @@ without them the footer lists the pages that exist, like My account and Privacy 
   How it's made ...... heading, text, button and the steps, one per line:
                        Title | Short line | Text | Fact
                        The bottle fills step by step, the cap goes on when it is full and the last step
-                       shows "On its way". Replace [XX], [N] and [CITY] with your real facts.
+                       shows "On its way".
   Footer ............. tagline, giant word, payment methods line
   Show or hide ....... switch any home page section on or off
 
-The hero's "[XX]%", "[DATE]" and "[X]%" are placeholders: change them before going live.
+Live values in the texts: these words in curly brackets fill themselves in from the store.
+  {max_off} ........ the biggest discount among perfumes on sale, e.g. 40
+  {sale_end} ....... the date that sale ends (Products → Edit → Sale price → Schedule)
+  {free_shipping} .. the minimum order for free shipping (WooCommerce → Settings → Shipping)
+  {duo_off} ........ the duo discount (Duo and Why → Duo discount)
+  If a value doesn't exist (no sale end date, no free-shipping rule, duo discount at 0), the
+  sentence that uses it is left out by itself. With nothing on sale, the hero says "Our own
+  perfumes, from Kozhikode." and its button says "Shop the collection".
+  If you saved a text in the Customizer before version 1.8.3, your saved text stays: type the
+  words in curly brackets into it, or click into the field, empty it and save to get the new
+  wording back.
 
 Deal of the day, the easy way: "Deal of the day" in the WordPress admin menu (between Comments and WooCommerce).
   One page to change the deal on the home page (handy for the shop owner):
@@ -132,7 +142,7 @@ About us:
   The facts take {perfumes} (counts your published products) and {steps} (counts the How it's made steps).
   The four promises are your "Why Encantees" reasons, so you only write them once.
   Your story is the page's own text: write it in the page editor. An outline to start from:
-    Encantees began in [YEAR] in [CITY]. [Who started it, and what they could not find when they went
+    Encantees began in [YEAR] in Kozhikode. [Who started it, and what they could not find when they went
     looking for perfume.]
     [What you set out to make: the kind of scents, who they are for, and what makes them yours.]
     Today every Encantees perfume is still blended, rested and sealed by us before it is sent to you.
@@ -168,7 +178,7 @@ Cart and Checkout always use the Encantees layout, whatever the Cart and Checkou
   Checkout .... no account or login: email, phone and address, then payment, on one page.
                 Works with any payment plugin (Razorpay, PhonePe, Cashfree, PayU, COD...).
                 Field order: Email | Phone, First | Last name, Country, Street address,
-                Flat/landmark, PIN code | City, State (also in My account → Addresses).
+                Flat/landmark, PIN code | City, State.
                 PIN code: once 6 digits are typed, the area shows under the field
                 (e.g. "Kozhikode, Kerala · Areas: ...") and City (if empty) and State fill in.
                 The place names come from India Post's PIN code directory (api.postalpincode.in),
@@ -184,7 +194,7 @@ Orders (admin menu, under Deal of the day):
 
 Order numbers (Orders page, right-hand box):
   Orders are numbered ENC-1001, ENC-1002… everywhere customers and you see them (emails,
-  thank-you page, My account, WooCommerce's order list, the Orders page, WhatsApp). Behind the
+  thank-you page, WooCommerce's order list, the Orders page, WhatsApp). Behind the
   scenes the order keeps its WordPress ID (the number in the order's web address).
   Change the prefix or the next number there. The next number can't go below a number an
   order already has. Going live: delete the test orders, then set "Next number" to 1001.
@@ -277,8 +287,11 @@ and set Site visibility to Live.
 The theme shows your offers; WooCommerce applies them.
   Deal of the day .... put the product on sale (Products → Edit → Sale price). To end the deal on a
                        date, click "Schedule" next to the sale price; the countdown uses that date.
-  Build your duo ..... the "extra [X]% off" needs a real rule: a coupon (Marketing → Coupons) or a
-                       discount plugin for "buy 2". Then replace [X] in the Customizer text.
+  Duo offer .......... applied by the theme: with 2 or more perfumes in the cart, "Duo offer (5% off)"
+                       is taken off the order (after any coupon, before shipping). It shows in the cart,
+                       at checkout, in the order and the emails. With one perfume the cart says "Add one
+                       more perfume and get 5% off". Change the % in Customize → Encantees home page →
+                       Duo and Why → Duo discount; 0 switches it off and hides every duo offer line.
   Shop by budget ..... tabs are Under ₹1,000, ₹1,000–₹1,999 and ₹2,000+. A tab with no products is hidden.
 
 

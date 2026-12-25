@@ -18,7 +18,7 @@ function encantees_defaults() {
 		'hero_issue_left'    => __( 'The year-end edit', 'encantees' ),
 		'hero_issue_mid'     => __( 'Our own perfumes, delivered', 'encantees' ),
 		'hero_issue_right'   => '',
-		'hero_wordmark'      => '',
+		'hero_wordmark'      => 'ENCANTESS',
 		'hero_title'         => __( 'Our own perfumes, delivered to your door', 'encantees' ),
 		'hero_eyebrow'       => __( 'The sale', 'encantees' ),
 		'hero_sale_title'    => __( "Up to {max_off}%\noff the whole\ncollection.", 'encantees' ),

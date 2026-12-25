@@ -25,7 +25,7 @@ wp-config.php
 .env
 .env.*
 *.log
-*.sql
+
 *.sql.gz
 *.zip
 debug.log

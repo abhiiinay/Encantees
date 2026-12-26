@@ -19,6 +19,35 @@ function encantees_sanitize_checkbox( $value ) {
 }
 
 /**
+ * Sanitize the hero style.
+ *
+ * @param string $value Value.
+ * @return string
+ */
+function encantees_sanitize_hero_style( $value ) {
+	return in_array( $value, array( 'scenes', 'cover' ), true ) ? $value : 'scenes';
+}
+
+/**
+ * Sanitize the seconds each perfume stays in the Scenes hero (3–15).
+ *
+ * @param mixed $value Value.
+ * @return int
+ */
+function encantees_sanitize_scene_seconds( $value ) {
+	return max( 3, min( 15, absint( $value ) ) );
+}
+
+/**
+ * True when the hero is the magazine cover: its settings only show then.
+ *
+ * @return bool
+ */
+function encantees_hero_is_cover() {
+	return 'cover' === encantees_mod( 'hero_style' );
+}
+
+/**
  * Sanitize a form field name (letters, numbers, _ - [ ]).
  *
  * @param string $value Value.
@@ -225,8 +254,79 @@ function encantees_customize_register( $wp_customize ) {
 		if ( isset( $field[4] ) ) {
 			$control['description'] = $field[4];
 		}
+		// The magazine cover's own settings show only when it is the hero (its button link is also the menu's Sale link, so it stays).
+		if ( 'encantees_hero' === $field[0] && 'hero_cta_url' !== $key ) {
+			$control['active_callback'] = 'encantees_hero_is_cover';
+		}
 		$wp_customize->add_control( 'enc_' . $key, $control );
 	}
+
+	// Hero style and the Scenes hero's timing.
+	$wp_customize->add_setting(
+		'enc_hero_style',
+		array(
+			'default'           => $defaults['hero_style'],
+			'sanitize_callback' => 'encantees_sanitize_hero_style',
+		)
+	);
+	$wp_customize->add_control(
+		'enc_hero_style',
+		array(
+			'section'     => 'encantees_hero',
+			'type'        => 'select',
+			'priority'    => 1,
+			'label'       => __( 'Hero style', 'encantees' ),
+			'description' => __( 'Scenes: one full-screen scene per perfume, changing with a burst of light. Set each perfume under Products → Edit → Home page scene. Magazine cover: the settings below.', 'encantees' ),
+			'choices'     => array(
+				'scenes' => __( 'Scenes (one per perfume)', 'encantees' ),
+				'cover'  => __( 'Magazine cover', 'encantees' ),
+			),
+		)
+	);
+	$wp_customize->add_setting(
+		'enc_scenes_autoplay',
+		array(
+			'default'           => $defaults['scenes_autoplay'],
+			'sanitize_callback' => 'encantees_sanitize_checkbox',
+		)
+	);
+	$wp_customize->add_control(
+		'enc_scenes_autoplay',
+		array(
+			'section'         => 'encantees_hero',
+			'type'            => 'checkbox',
+			'priority'        => 2,
+			'label'           => __( 'Scenes: move to the next perfume by itself', 'encantees' ),
+			'description'     => __( 'Visitors can stop it with the pause button. It also stops while the hero is off screen, and stays still for visitors who turn off motion on their device.', 'encantees' ),
+			'active_callback' => function () {
+				return ! encantees_hero_is_cover();
+			},
+		)
+	);
+	$wp_customize->add_setting(
+		'enc_scenes_seconds',
+		array(
+			'default'           => $defaults['scenes_seconds'],
+			'sanitize_callback' => 'encantees_sanitize_scene_seconds',
+		)
+	);
+	$wp_customize->add_control(
+		'enc_scenes_seconds',
+		array(
+			'section'         => 'encantees_hero',
+			'type'            => 'number',
+			'priority'        => 3,
+			'label'           => __( 'Scenes: seconds per perfume', 'encantees' ),
+			'input_attrs'     => array(
+				'min'  => 3,
+				'max'  => 15,
+				'step' => 1,
+			),
+			'active_callback' => function () {
+				return ! encantees_hero_is_cover();
+			},
+		)
+	);
 
 	// About page photo.
 	$wp_customize->add_setting(
@@ -262,7 +362,8 @@ function encantees_customize_register( $wp_customize ) {
 			$wp_customize,
 			'enc_hero_image',
 			array(
-				'section'     => 'encantees_hero',
+				'section'         => 'encantees_hero',
+				'active_callback' => 'encantees_hero_is_cover',
 				'label'       => __( 'Bottle image', 'encantees' ),
 				'description' => __( 'Your Encantees bottle. A PNG or WebP with a transparent background works best, about 740 × 1290 px. Empty = the sample bottle that comes with the theme.', 'encantees' ),
 				'mime_type'   => 'image',

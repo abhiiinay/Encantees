@@ -2,7 +2,7 @@
 /**
  * Home page. Every section is in this file, top to bottom:
  *
- *  1. Hero (magazine cover)       7. How it changes on your skin
+ *  1. Hero (scenes or cover)      7. How it changes on your skin
  *  2. Gold strip                  8. Build your duo
  *  3. Deal of the day             9. Scent quiz
  *  4. Shop by mood               10. Why Encantees
@@ -11,7 +11,8 @@
  *
  * Sections 2–12 can be switched off in
  * Appearance → Customize → Encantees home page → Show or hide sections.
- * The hero is edited in Appearance → Customize → Encantees home page → Hero.
+ * The hero is edited in Appearance → Customize → Encantees home page → Hero: Scenes (one per
+ * perfume, set under Products → Edit → Home page scene) or the magazine cover.
  *
  * @package Encantees
  */
@@ -24,13 +25,147 @@ get_header();
 $encantees_story       = encantees_mod( 'show_story' ) ? encantees_get_story_product() : null;
 $encantees_story_notes = $encantees_story ? encantees_note_chips( $encantees_story ) : array();
 $encantees_pair   = encantees_mod( 'show_duo' ) ? encantees_get_duo_products() : array();
+$encantees_has_duo = count( $encantees_pair ) >= 2;
 $encantees_making = encantees_mod( 'show_making' ) ? encantees_making_steps() : array();
 ?>
 <div class="enc-home">
 
 	<?php
 	/*
-	 * 1. Hero: a magazine cover. The big word is your site title, the left column is the sale,
+	 * 1. Hero. Customize → Hero → Hero style picks one of two:
+	 *    Scenes: one full-screen scene per perfume (Products → Edit → Home page scene).
+	 *    Magazine cover: the big word, the sale and the bottle (further down).
+	 */
+	$encantees_scenes = ( 'scenes' === encantees_mod( 'hero_style' ) && function_exists( 'encantees_scene_items' ) ) ? encantees_scene_items() : array();
+	if ( $encantees_scenes ) :
+		$encantees_scene_count = count( $encantees_scenes );
+		$encantees_scene_secs  = max( 3, min( 15, absint( encantees_mod( 'scenes_seconds' ) ) ) );
+		$encantees_scene_auto  = encantees_mod( 'scenes_autoplay' ) && $encantees_scene_count > 1;
+		$encantees_scene_names = wp_list_pluck( $encantees_scenes, 'name' );
+		?>
+	<section class="enc-scenes<?php echo 'light' === $encantees_scenes[0]['tone'] ? ' is-light' : ''; ?>" data-enc-scenes data-autoplay="<?php echo encantees_mod( 'scenes_autoplay' ) && $encantees_scene_count > 1 ? '1' : '0'; ?>" data-seconds="<?php echo esc_attr( $encantees_scene_secs ); ?>" tabindex="0" aria-roledescription="<?php esc_attr_e( 'carousel', 'encantees' ); ?>" aria-label="<?php esc_attr_e( 'Our perfumes', 'encantees' ); ?>">
+		<?php encantees_scene_defs(); ?>
+		<h1 class="screen-reader-text"><?php echo esc_html( get_bloginfo( 'name' ) . ': ' . implode( ', ', $encantees_scene_names ) ); ?></h1>
+		<p class="screen-reader-text" aria-live="off" data-enc-scene-live></p>
+
+		<?php foreach ( $encantees_scenes as $encantees_i => $encantees_scene ) : ?>
+			<?php
+			$encantees_p      = $encantees_scene['product'];
+			$encantees_bottle = $encantees_scene['bottle'];
+			$encantees_num    = sprintf( '%02d', $encantees_i + 1 );
+			$encantees_photo  = $encantees_scene['bg'] && wp_attachment_is_image( $encantees_scene['bg'] );
+			?>
+			<div class="enc-scene enc-scene--<?php echo esc_attr( $encantees_scene['style'] ); ?><?php echo 0 === $encantees_i ? ' is-on' : ' is-wait'; ?><?php echo $encantees_photo ? ' has-photo' : ''; ?>" data-enc-scene data-style="<?php echo esc_attr( $encantees_scene['style'] ); ?>" data-tone="<?php echo esc_attr( $encantees_scene['tone'] ); ?>" data-name="<?php echo esc_attr( $encantees_scene['name'] ); ?>" role="group" aria-roledescription="<?php esc_attr_e( 'slide', 'encantees' ); ?>" aria-label="<?php echo esc_attr( sprintf( /* translators: 1: number, 2: how many, 3: perfume. */ __( '%1$d of %2$d: %3$s', 'encantees' ), $encantees_i + 1, $encantees_scene_count, $encantees_scene['name'] ) ); ?>"<?php echo $encantees_i ? ' inert aria-hidden="true"' : ''; ?>>
+				<div class="enc-scene__bg"><?php $encantees_photo && encantees_scene_photo( $encantees_scene, 0 === $encantees_i ); ?></div>
+				<?php if ( ! $encantees_photo ) : ?>
+					<div class="enc-scene__fx" aria-hidden="true"><?php encantees_scene_fx( $encantees_scene['style'] ); ?></div>
+					<div class="enc-scene__layer enc-scene__layer--back" aria-hidden="true"><?php encantees_scene_particles( $encantees_scene['style'], 'back' ); ?></div>
+				<?php endif; ?>
+
+				<div class="enc-scene__wrap">
+					<div class="enc-scene__stage">
+						<p class="enc-scene__ghost" aria-hidden="true"><span><?php echo esc_html( $encantees_scene['name'] ); ?></span></p>
+						<div class="enc-scene__glow" aria-hidden="true"></div>
+						<div class="enc-scene__par">
+							<div class="enc-scene__bottle-wrap">
+								<div class="enc-scene__floor" aria-hidden="true"></div>
+								<div class="enc-scene__float">
+								<img class="enc-scene__bottle<?php echo $encantees_bottle['cutout'] ? '' : ' is-photo'; ?>" src="<?php echo esc_url( $encantees_bottle['url'] ); ?>" width="<?php echo esc_attr( $encantees_bottle['w'] ); ?>" height="<?php echo esc_attr( $encantees_bottle['h'] ); ?>" alt="<?php echo esc_attr( $encantees_p->get_name() ); ?>" decoding="async" draggable="false"<?php echo 0 === $encantees_i ? ' fetchpriority="high"' : ''; ?>>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+
+				<?php if ( ! $encantees_photo ) : ?>
+					<div class="enc-scene__layer enc-scene__layer--front" aria-hidden="true"><?php encantees_scene_particles( $encantees_scene['style'], 'front' ); ?></div>
+				<?php endif; ?>
+
+				<div class="enc-scene__wrap">
+					<div class="enc-scene__copy">
+						<div class="enc-scene__head">
+							<p class="enc-scene__rise enc-scene__eyebrow" style="--d: 0ms"><span><?php echo esc_html( $encantees_num ); ?></span><?php echo '' !== $encantees_scene['label'] ? ' — ' . esc_html( $encantees_scene['label'] ) : ''; ?></p>
+							<h2 class="enc-scene__rise enc-scene__title<?php echo mb_strlen( $encantees_scene['name'] ) > 9 ? ' is-long' : ''; ?>" style="--d: 30ms"><?php echo esc_html( $encantees_scene['name'] ); ?></h2>
+							<?php if ( '' !== $encantees_scene['line'] ) : ?>
+								<p class="enc-scene__rise enc-scene__line" style="--d: 80ms"><?php echo esc_html( $encantees_scene['line'] ); ?></p>
+							<?php endif; ?>
+						</div>
+						<div class="enc-scene__foot">
+							<?php if ( $encantees_scene['notes'] ) : ?>
+								<dl class="enc-scene__rise enc-scene__notes" style="--d: 160ms">
+									<?php foreach ( $encantees_scene['notes'] as $encantees_note ) : ?>
+										<div><dt><?php echo esc_html( $encantees_note[0] ); ?></dt><dd><?php echo esc_html( $encantees_note[1] ); ?></dd></div>
+									<?php endforeach; ?>
+								</dl>
+							<?php endif; ?>
+							<p class="enc-scene__rise enc-scene__price" style="--d: 240ms"><?php echo wp_kses_post( $encantees_p->get_price_html() ); ?></p>
+							<div class="enc-scene__rise enc-scene__actions" style="--d: 300ms">
+								<a class="enc-scene__btn enc-scene__btn--p" href="<?php echo esc_url( $encantees_p->get_permalink() ); ?>"><span><?php esc_html_e( 'Discover', 'encantees' ); ?><span class="enc-scene__name"> <?php echo esc_html( $encantees_scene['name'] ); ?></span></span><?php echo encantees_icon( 'arrow-right', 18 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG. ?></a>
+								<?php
+								encantees_add_to_cart_button(
+									$encantees_p,
+									array(
+										'class' => 'enc-scene__btn enc-scene__btn--s',
+										'icon'  => 'bag',
+									)
+								);
+								?>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		<?php endforeach; ?>
+
+		<?php if ( $encantees_scene_count > 1 ) : ?>
+			<div class="enc-scenes__ui">
+				<div class="enc-scenes__wrap">
+					<div class="enc-scenes__index">
+						<p class="enc-scenes__index-label"><?php esc_html_e( 'The collection', 'encantees' ); ?></p>
+						<div class="enc-scenes__index-list">
+							<?php foreach ( $encantees_scenes as $encantees_i => $encantees_scene ) : ?>
+								<button type="button" class="enc-scenes__index-btn<?php echo 0 === $encantees_i ? ' is-on' : ''; ?>" data-enc-scene-go="<?php echo esc_attr( $encantees_i ); ?>" aria-current="<?php echo 0 === $encantees_i ? 'true' : 'false'; ?>"><span class="enc-scenes__index-n"><?php echo esc_html( sprintf( '%02d', $encantees_i + 1 ) ); ?></span><?php echo esc_html( $encantees_scene['name'] ); ?><span class="enc-scenes__index-bar" aria-hidden="true"></span></button>
+							<?php endforeach; ?>
+						</div>
+					</div>
+					<div class="enc-scenes__bar">
+						<div class="enc-scenes__arrows">
+							<button type="button" class="enc-scenes__arrow" data-enc-scene-prev aria-label="<?php esc_attr_e( 'Previous perfume', 'encantees' ); ?>"><?php echo encantees_icon( 'arrow-left', 18 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG. ?></button>
+							<button type="button" class="enc-scenes__arrow" data-enc-scene-next aria-label="<?php esc_attr_e( 'Next perfume', 'encantees' ); ?>"><?php echo encantees_icon( 'arrow-right', 18 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG. ?></button>
+							<p class="enc-scenes__hint"><?php esc_html_e( 'Drag, swipe or use the arrow keys', 'encantees' ); ?></p>
+						</div>
+						<div class="enc-scenes__progress">
+							<?php if ( $encantees_scene_auto ) : ?>
+								<button type="button" class="enc-scenes__play" data-enc-scene-toggle aria-pressed="false" aria-label="<?php esc_attr_e( 'Pause the slideshow', 'encantees' ); ?>" data-label-pause="<?php esc_attr_e( 'Pause the slideshow', 'encantees' ); ?>" data-label-play="<?php esc_attr_e( 'Play the slideshow', 'encantees' ); ?>">
+									<svg class="is-pause" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+									<svg class="is-play" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l11-6.5a1 1 0 0 0 0-1.72l-11-6.5A1 1 0 0 0 8 5.5z"/></svg>
+								</button>
+							<?php endif; ?>
+							<p class="enc-scenes__count"><span data-enc-scene-count>01</span><span class="enc-scenes__count-all"> / <?php echo esc_html( sprintf( '%02d', $encantees_scene_count ) ); ?></span></p>
+							<div class="enc-scenes__segs">
+								<?php foreach ( $encantees_scenes as $encantees_i => $encantees_scene ) : ?>
+									<button type="button" class="enc-scenes__seg<?php echo 0 === $encantees_i ? ' is-on' : ''; ?>" data-enc-scene-seg="<?php echo esc_attr( $encantees_i ); ?>" aria-label="<?php echo esc_attr( sprintf( /* translators: %s: perfume. */ __( 'Show %s', 'encantees' ), $encantees_scene['name'] ) ); ?>"><span><i></i></span></button>
+								<?php endforeach; ?>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<div class="enc-scenes__flash" data-enc-scene-flash aria-hidden="true">
+				<div class="enc-scenes__wash"></div>
+				<div class="enc-scenes__wrap">
+					<div class="enc-scenes__bloom"></div>
+					<p class="enc-scenes__fword" data-enc-scene-word></p>
+				</div>
+			</div>
+		<?php endif; ?>
+	</section>
+	<?php else : ?>
+
+	<?php
+	/*
+	 * 1. Hero, magazine cover: the big word is your site title, the left column is the sale,
 	 * the right column points to the quiz, the duo offer and how it's made.
 	 */
 	$encantees_image_id   = absint( encantees_mod( 'hero_image' ) );
@@ -42,7 +177,6 @@ $encantees_making = encantees_mod( 'show_making' ) ? encantees_making_steps() : 
 		'right' => encantees_mod( 'hero_issue_right' ) ? encantees_mod( 'hero_issue_right' ) : wp_date( 'F Y' ),
 	);
 	$encantees_has_quiz   = encantees_mod( 'show_quiz' ) && encantees_mod( 'hero_quiz_label' );
-	$encantees_has_duo    = count( $encantees_pair ) >= 2;
 	$encantees_duo_line   = encantees_mod( 'hero_duo' );
 	// The sale headline fills in the biggest real discount. With nothing on sale, the left
 	// column talks about the collection instead, so the page never shows a sale that isn't on.
@@ -193,6 +327,7 @@ $encantees_making = encantees_mod( 'show_making' ) ? encantees_making_steps() : 
 			</div>
 		</div>
 	</section>
+	<?php endif; ?>
 
 	<?php
 	// 2. Gold strip: the scrolling messages. Edit them in Customize → Gold strip.

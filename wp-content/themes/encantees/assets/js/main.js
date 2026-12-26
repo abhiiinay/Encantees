@@ -2,7 +2,8 @@
  * Encantees front-end behaviour. No dependencies.
  * Header menu and search, rotating headline, mood panels, bestseller rail,
  * scent stages, scent quiz, how it's made, the contact form, the "added to cart" toast,
- * the shop and product pages, the cart page and the checkout's PIN code helper.
+ * the shop and product pages, the cart page, the checkout's PIN code helper and the fade-ins on scroll.
+ * The scenes hero has its own file, scenes.js.
  */
 (function () {
 	'use strict';
@@ -1166,8 +1167,75 @@
 		});
 	}
 
+	/* Fade in on scroll: sections, cards and grid items below the first screen ---- */
+	function initReveal() {
+		if (reduceMotion || !('IntersectionObserver' in window)) { return; }
+		var body = document.body;
+		if (body.classList.contains('woocommerce-cart') || body.classList.contains('woocommerce-checkout') || body.classList.contains('woocommerce-account')) { return; }
+
+		var selectors = [
+			// Home page
+			'.enc-section .enc-head', '.enc-deal > *', '.enc-moods > *', '.enc-rail > *', '.enc-budget > *',
+			'.enc-story__media', '.enc-story__copy > *', '.enc-duo > *', '.enc-quiz__intro > *', '.enc-quiz__card',
+			'.enc-why__intro > *', '.enc-why__grid > *', '.enc-making > *', '.enc-newsletter__grid > *',
+			// Shop and product pages
+			'.enc-pgrid > *', '.enc-pager', '.enc-promises__title', '.enc-promises__list > *',
+			'.enc-pd__head', '.enc-pd__stages > *', '.enc-pd__made .enc-wrap > *', '.enc-pd__reviews .enc-wrap > *',
+			// About, Contact, blog
+			'.enc-about__facts > *', '.enc-about__story-grid', '.enc-panel > *', '.enc-about__steps > *', '.enc-about__cta-inner > *',
+			'.enc-contact__card', '.enc-contact__side > *', '.enc-contact__extra',
+			'.enc-posts > *', '.single .enc-content > *',
+			// Footer
+			'.enc-footer__intro', '.enc-footer__cols > *', '.enc-footer__wordmark', '.enc-footer__bottom'
+		].join(',');
+
+		var observer = new IntersectionObserver(function (entries) {
+			var shown = entries.filter(function (e) { return e.isIntersecting; }).map(function (e) { return e.target; });
+			// Items that arrive together come in one after another: top to bottom, left to right.
+			shown.sort(function (a, b) {
+				var ra = a.getBoundingClientRect();
+				var rb = b.getBoundingClientRect();
+				return (Math.round(ra.top) - Math.round(rb.top)) || (ra.left - rb.left);
+			});
+			shown.forEach(function (el, k) {
+				observer.unobserve(el);
+				var delay = Math.min(k, 6) * 80;
+				el.style.setProperty('--rv-delay', delay + 'ms');
+				el.classList.add('is-in');
+				window.setTimeout(function () {
+					el.classList.remove('enc-rv', 'is-in');
+					el.style.removeProperty('--rv-delay');
+				}, delay + 1150);
+			});
+		}, { threshold: 0.1 });
+
+		function prepare(el, always) {
+			if (el.classList.contains('enc-rv') || el.closest('.enc-scenes')) { return; }
+			if (!el.getClientRects().length) { return; } // not shown now (a closed tab or panel): left alone
+			if (!always && el.getBoundingClientRect().top < window.innerHeight * 0.88) { return; } // already on the first screen
+			el.classList.add('enc-rv');
+			observer.observe(el);
+		}
+
+		$$(selectors).forEach(function (el) { prepare(el, false); });
+
+		// Cards added later ("Show more" on the shop) fade in too.
+		if ('MutationObserver' in window) {
+			$$('.enc-pgrid').forEach(function (grid) {
+				new MutationObserver(function (changes) {
+					changes.forEach(function (change) {
+						Array.prototype.forEach.call(change.addedNodes, function (node) {
+							if (node.nodeType === 1) { prepare(node, true); }
+						});
+					});
+				}).observe(grid, { childList: true });
+			});
+		}
+	}
+
 	function init() {
 		initHeader();
+		initReveal();
 		initWords();
 		initMoods();
 		initRail();

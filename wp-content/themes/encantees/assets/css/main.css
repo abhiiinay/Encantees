@@ -2029,6 +2029,333 @@ h1, h2, h3, h4 { font-family: var(--enc-head); }
 .search-form .search-field { flex: 1; min-height: 52px; padding: 0 18px; border: 1px solid #D8D2C4; border-radius: 999px; }
 .search-form .search-submit { min-height: 52px; padding: 0 24px; border: 0; border-radius: 999px; background: var(--enc-navy); color: var(--enc-pearl); font-weight: 600; }
 
+/* Scenes hero: one full-screen scene per perfume ------------------------------
+ * assets/js/scenes.js (GSAP) runs every change: the old bottle slides and turns away, the background
+ * crossfades through a burst of light, the next bottle rises in, the name builds letter by letter,
+ * the notes follow and the petals or droplets drift in by depth. Between changes the bottle floats,
+ * the particles drift and the light breathes. Everything below is the finished look, so the hero
+ * reads correctly before the script runs and for visitors who turn off motion.
+ */
+
+.enc-scenes {
+	--px: 0;
+	--py: 0;
+	--ink: var(--enc-pearl);
+	--ink2: rgba(245, 241, 232, .76);
+	--goldt: var(--enc-gold);
+	--line: rgba(245, 241, 232, .24);
+	--bh: clamp(320px, 58vh, 580px);
+	--sb: clamp(84px, 11vh, 120px);
+	--sx: 55.5%;
+	--top: 122px;
+	--bottom: 104px;
+	position: relative;
+	isolation: isolate;
+	overflow: hidden;
+	height: 100vh;
+	height: 100svh;
+	min-height: 640px;
+	max-height: 1000px;
+	background: #0d0308;
+	color: var(--ink);
+	outline: none;
+	touch-action: pan-y;
+	-webkit-user-select: none;
+	user-select: none;
+}
+
+.admin-bar .enc-scenes { height: calc(100vh - 32px); height: calc(100svh - 32px); }
+
+@media (max-width: 782px) {
+	.admin-bar .enc-scenes { height: calc(100vh - 46px); height: calc(100svh - 46px); }
+}
+
+.enc-scenes.is-light {
+	--ink: var(--enc-navy);
+	--ink2: var(--enc-text);
+	--goldt: var(--enc-gold-text);
+	--line: rgba(11, 31, 59, .18);
+}
+
+.enc-scenes:focus-visible { box-shadow: inset 0 0 0 3px var(--enc-gold); }
+.enc-scenes__defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+
+.enc-scene {
+	--t-ink: var(--enc-pearl);
+	--t-ink2: rgba(245, 241, 232, .76);
+	--t-gold: var(--enc-gold);
+	--t-line: rgba(245, 241, 232, .22);
+	--ghost: rgba(245, 241, 232, .085);
+	--btnbg: var(--enc-gold);
+	--btnfg: var(--enc-navy);
+	--floor: rgba(0, 0, 0, .6);
+	--glow: radial-gradient(closest-side, rgba(212, 175, 55, .36), rgba(150, 30, 60, .2) 55%, rgba(0, 0, 0, 0));
+	position: absolute;
+	inset: 0;
+	z-index: 1;
+	visibility: hidden;
+}
+
+.enc-scene.is-out { z-index: 2; visibility: visible; }
+.enc-scene.is-on { z-index: 3; visibility: visible; }
+
+.enc-scene--sea {
+	--ghost: rgba(220, 245, 255, .085);
+	--floor: rgba(0, 10, 25, .6);
+	--glow: radial-gradient(closest-side, rgba(120, 225, 240, .34), rgba(20, 120, 150, .16) 55%, rgba(0, 0, 0, 0));
+}
+
+.enc-scene--citrus {
+	--t-ink: var(--enc-navy);
+	--t-ink2: var(--enc-text);
+	--t-gold: var(--enc-gold-text);
+	--t-line: rgba(11, 31, 59, .16);
+	--ghost: rgba(11, 31, 59, .075);
+	--btnbg: var(--enc-navy);
+	--btnfg: var(--enc-pearl);
+	--floor: rgba(120, 80, 20, .3);
+	--glow: radial-gradient(closest-side, rgba(255, 196, 110, .55), rgba(255, 228, 176, .26) 55%, rgba(255, 255, 255, 0));
+}
+
+.enc-scene--navy {
+	--glow: radial-gradient(closest-side, rgba(212, 175, 55, .3), rgba(40, 80, 140, .2) 55%, rgba(0, 0, 0, 0));
+}
+
+.enc-scene__bg { position: absolute; inset: 0; }
+.enc-scene--plum .enc-scene__bg { background: radial-gradient(ellipse 55% 65% at 56% 50%, #6a1a36 0%, #3a0c1e 42%, #16050d 78%, #0d0308 100%); }
+.enc-scene--sea .enc-scene__bg { background: radial-gradient(ellipse 60% 70% at 56% 42%, #127186 0%, #0a4a66 38%, #05253f 72%, #031628 100%); }
+.enc-scene--citrus .enc-scene__bg { background: radial-gradient(circle at 80% 10%, rgba(255, 190, 105, .55) 0%, rgba(255, 214, 160, .22) 28%, rgba(255, 255, 255, 0) 52%), linear-gradient(165deg, #FCF8F0 0%, #F5F1E8 48%, #F2E2C2 100%); }
+.enc-scene--navy .enc-scene__bg { background: radial-gradient(ellipse 55% 65% at 56% 48%, #1d3d6b 0%, #102A50 40%, #0B1F3B 70%, #07152B 100%); }
+.enc-scene.has-photo .enc-scene__bg { background: #0d0308; }
+.enc-scene__bg picture { display: contents; }
+.enc-scene__photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+
+/* Slow light that keeps moving: smoke, beams, sun rays, water lines */
+.enc-scene__fx { position: absolute; inset: 0; overflow: hidden; }
+.enc-scene__smoke { position: absolute; border-radius: 50%; background: radial-gradient(closest-side, rgba(235, 185, 200, .2), rgba(235, 185, 200, 0)); filter: blur(18px); animation: enc-sc-drift 16s ease-in-out infinite alternate; }
+.enc-scene__smoke--gold { background: radial-gradient(closest-side, rgba(212, 175, 55, .14), rgba(212, 175, 55, 0)); }
+.enc-scene__ray { position: absolute; top: -80px; height: 1100px; transform-origin: 50% 0; background: linear-gradient(to bottom, rgba(200, 240, 255, .24), rgba(200, 240, 255, 0) 78%); filter: blur(6px); animation: enc-sc-ray 5s ease-in-out infinite alternate; }
+.enc-scene__ray--sun { background: linear-gradient(to bottom, rgba(255, 238, 200, .85), rgba(255, 238, 200, 0) 75%); }
+.enc-scene__waves { position: absolute; left: 0; right: 0; top: 110px; height: 300px; overflow: hidden; opacity: .7; }
+.enc-scene__waves svg { display: block; width: 200%; height: 100%; animation: enc-sc-waves 12s linear infinite; }
+.enc-scene:not(.is-on) .enc-scene__fx *,
+.enc-scenes.is-paused .enc-scene__fx *,
+.enc-scenes.is-stopped .enc-scene__fx * { animation-play-state: paused; }
+
+/* Bottle stage */
+.enc-scene__wrap,
+.enc-scenes__wrap { position: absolute; inset: 0; max-width: var(--enc-max); margin: 0 auto; pointer-events: none; }
+.enc-scene__wrap a,
+.enc-scene__wrap button,
+.enc-scenes__wrap a,
+.enc-scenes__wrap button { pointer-events: auto; }
+.enc-scene__stage { position: absolute; left: var(--sx); bottom: var(--sb); width: 0; height: 0; }
+
+.enc-scene__ghost {
+	position: absolute;
+	left: 0;
+	bottom: calc(var(--bh) * .28);
+	display: flex;
+	justify-content: center;
+	width: 0;
+	margin: 0;
+	font-family: var(--enc-head);
+	font-size: clamp(150px, 15vw, 270px);
+	font-weight: 800;
+	line-height: 1;
+	letter-spacing: .02em;
+	text-transform: uppercase;
+	white-space: nowrap;
+	color: transparent;
+	-webkit-text-stroke: 1.5px var(--ghost);
+}
+
+.enc-scene__ghost span { flex: none; }
+.enc-scene__glow { position: absolute; left: 0; bottom: calc(var(--bh) * -.05); width: calc(var(--bh) * 1.14); height: calc(var(--bh) * 1.14); margin-left: calc(var(--bh) * -.57); border-radius: 50%; background: var(--glow); }
+.enc-scene__par { position: absolute; left: 0; bottom: 0; }
+/* Centred on the stage without the CSS translate property, which GSAP takes over. */
+.enc-scene__bottle-wrap { position: absolute; left: 0; bottom: 0; display: flex; justify-content: center; align-items: flex-end; width: 0; transform-origin: 50% 100%; }
+.enc-scene__float { position: relative; flex: none; }
+.enc-scene__bottle { display: block; width: auto; max-width: none; height: var(--bh); -webkit-box-reflect: below 0 linear-gradient(rgba(255, 255, 255, 0) 86%, rgba(255, 255, 255, .18)); filter: drop-shadow(0 26px 34px rgba(0, 0, 0, .32)); -webkit-user-drag: none; }
+.enc-scene__bottle.is-photo { height: calc(var(--bh) * .8); border-radius: 28px; -webkit-box-reflect: unset; box-shadow: 0 30px 60px rgba(0, 0, 0, .35); filter: none; }
+.enc-scene__floor { position: absolute; left: 50%; bottom: -18px; width: calc(var(--bh) * .66); height: 44px; margin-left: calc(var(--bh) * -.33); border-radius: 50%; background: radial-gradient(closest-side, var(--floor), rgba(0, 0, 0, 0)); }
+
+/* Petals, droplets, slices, leaves and sparks */
+.enc-scene__layer { position: absolute; inset: 0; pointer-events: none; }
+.enc-scene__p { position: absolute; display: block; opacity: var(--o, 1); filter: blur(var(--b, 0px)); }
+.enc-scene__p--m { display: none; }
+.enc-scene__p > * { display: block; width: 100%; height: 100%; }
+.enc-scene__ember { border-radius: 50%; background: #F4D37C; box-shadow: 0 0 10px 3px rgba(242, 190, 90, .55); }
+.enc-scene__drop { border-radius: 50%; background: radial-gradient(circle at 32% 28%, rgba(255, 255, 255, .95) 0, rgba(255, 255, 255, .95) 7%, rgba(255, 255, 255, .16) 13%, rgba(160, 225, 240, .08) 46%, rgba(195, 242, 255, .42) 68%, rgba(255, 255, 255, 0) 72%); }
+.enc-scene__speck { border-radius: 50%; background: #F08A24; }
+.enc-scene__berry { border-radius: 50%; background: radial-gradient(circle at 34% 30%, #8C6A9E 0, #3A1E4A 38%, #1C0B26 75%); box-shadow: 0 4px 8px rgba(40, 20, 50, .3); }
+
+/* Words: sized to fit the screen's height, so nothing runs under the arrows */
+.enc-scene__copy { position: absolute; left: var(--enc-pad); top: var(--top); bottom: var(--bottom); display: flex; flex-direction: column; justify-content: center; width: min(520px, 38%); color: var(--t-ink); }
+.enc-scene__eyebrow { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .22em; text-transform: uppercase; color: var(--t-gold); }
+.enc-scene__title { margin: clamp(8px, 1.4vh, 14px) 0 0; padding-bottom: .08em; overflow: hidden; font-family: var(--enc-head); font-size: clamp(52px, min(7vw, 12.5vh), 124px); font-weight: 800; line-height: .95; letter-spacing: -.055em; color: var(--t-ink); }
+.enc-scene__title.is-long { font-size: clamp(42px, min(5vw, 9vh), 92px); letter-spacing: -.045em; }
+.enc-scene__word { display: inline-block; white-space: nowrap; }
+.enc-scene__char { display: inline-block; }
+.enc-scene__line { display: -webkit-box; max-width: 460px; margin: clamp(10px, 1.8vh, 18px) 0 0; overflow: hidden; font-size: clamp(15px, 2.2vh, 20px); line-height: 1.45; color: var(--t-ink2); -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.enc-scene__notes { margin: clamp(14px, 3vh, 30px) 0 0; border-bottom: 1px solid var(--t-line); }
+.enc-scene__notes div { display: flex; align-items: baseline; gap: 16px; padding: clamp(6px, 1.1vh, 11px) 0; border-top: 1px solid var(--t-line); }
+.enc-scene__notes dt { flex: none; width: 58px; font-size: 11px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; color: var(--t-gold); }
+.enc-scene__notes dd { margin: 0; font-size: 15px; color: var(--t-ink); }
+.enc-scene__price { margin: clamp(12px, 2.6vh, 26px) 0 0; font-family: var(--enc-head); font-size: clamp(22px, 3.3vh, 30px); font-weight: 700; letter-spacing: -.02em; color: var(--t-ink); }
+.enc-scene__price del { margin-right: 10px; font-size: .6em; font-weight: 600; opacity: .6; }
+.enc-scene__price ins { text-decoration: none; }
+.enc-scene__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: clamp(10px, 1.8vh, 18px); }
+.enc-scene__btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: clamp(46px, 6.2vh, 56px); padding: 0 26px; border-radius: 999px; font-size: 15px; font-weight: 600; line-height: 1; text-decoration: none; transition: transform .25s ease, background-color .3s ease, border-color .3s ease, color .3s ease; }
+.enc-scene__btn:hover { transform: translateY(-1px); }
+.enc-scene__btn--p { background: var(--btnbg); border: 1px solid var(--btnbg); color: var(--btnfg); }
+.enc-scene__btn--p:hover { color: var(--btnfg); }
+.enc-scene__btn--s { background: transparent; border: 1px solid var(--t-line); color: var(--t-ink); }
+.enc-scene__btn--s:hover { border-color: var(--t-ink); color: var(--t-ink); }
+.enc-scene__btn--s .enc-icon { display: none; }
+.enc-scene__btn--s.loading { opacity: .6; pointer-events: none; }
+.enc-scene__btn--s.added { border-color: var(--t-gold); }
+.enc-scene a.added_to_cart { display: none !important; }
+
+/* Collection list, arrows, pause and progress (they follow the scene's light or dark) */
+.enc-scenes__ui { position: absolute; inset: 0; z-index: 10; pointer-events: none; color: var(--ink); transition: color .6s ease .35s; }
+.enc-scenes__index { position: absolute; right: var(--enc-pad); top: 50%; width: 210px; transform: translateY(-50%); }
+.enc-scenes__index-label { margin: 0 0 12px; font-size: 11px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: var(--goldt); transition: color .6s ease .35s; }
+.enc-scenes__index-list { border-bottom: 1px solid var(--line); transition: border-color .6s ease; }
+.enc-scenes__index-btn { display: flex; align-items: baseline; gap: 14px; width: 100%; min-height: 52px; padding: 12px 0; border: 0; border-top: 1px solid var(--line); background: none; color: var(--ink2); font-family: var(--enc-head); font-size: 22px; font-weight: 700; letter-spacing: -.02em; text-align: left; cursor: pointer; transition: color .4s ease, border-color .6s ease; }
+.enc-scenes__index-btn:hover,
+.enc-scenes__index-btn.is-on { color: var(--ink); }
+.enc-scenes__index-n { font-family: var(--enc-body); font-size: 12px; font-weight: 600; letter-spacing: .12em; color: var(--goldt); transition: color .6s ease .35s; }
+.enc-scenes__index-bar { align-self: center; width: 0; height: 1px; margin-left: auto; background: currentColor; transition: width .6s cubic-bezier(.16, 1, .3, 1); }
+.enc-scenes__index-btn.is-on .enc-scenes__index-bar { width: 44px; }
+.enc-scenes__bar { position: absolute; left: var(--enc-pad); right: var(--enc-pad); bottom: 26px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
+.enc-scenes__arrows { display: flex; align-items: center; gap: 10px; }
+.enc-scenes__arrow,
+.enc-scenes__play { display: inline-flex; align-items: center; justify-content: center; width: 52px; height: 52px; padding: 0; border: 1px solid var(--line); border-radius: 50%; background: transparent; color: var(--ink); cursor: pointer; transition: background-color .3s ease, color .3s ease, border-color .6s ease; }
+.enc-scenes__play { width: 44px; height: 44px; }
+.enc-scenes__arrow:hover,
+.enc-scenes__play:hover { background: var(--enc-pearl); border-color: var(--enc-pearl); color: var(--enc-navy); }
+.enc-scenes.is-light .enc-scenes__arrow:hover,
+.enc-scenes.is-light .enc-scenes__play:hover { background: var(--enc-navy); border-color: var(--enc-navy); color: var(--enc-pearl); }
+.enc-scenes__play .is-play,
+.enc-scenes.is-stopped .enc-scenes__play .is-pause { display: none; }
+.enc-scenes.is-stopped .enc-scenes__play .is-play { display: block; }
+.enc-scenes__hint { margin: 0 0 0 12px; font-size: 13px; color: var(--ink2); transition: color .6s ease .35s; }
+.enc-scenes__progress { display: flex; align-items: center; gap: 14px; }
+.enc-scenes__count { margin: 0; font-family: var(--enc-head); font-size: 14px; font-weight: 700; letter-spacing: .08em; }
+.enc-scenes__count-all { color: var(--ink2); }
+.enc-scenes__segs { display: flex; gap: 8px; }
+.enc-scenes__seg { display: inline-flex; align-items: center; width: 64px; height: 32px; padding: 0; border: 0; background: none; cursor: pointer; }
+.enc-scenes__seg span { position: relative; display: block; width: 100%; height: 2px; overflow: hidden; background: var(--line); transition: background-color .6s ease; }
+.enc-scenes__seg i { position: absolute; inset: 0; background: var(--goldt); transform: scaleX(0); transform-origin: 0 50%; }
+.enc-scenes__seg.is-past i,
+.enc-scenes__seg.is-on i { transform: scaleX(1); }
+
+/* The burst of light between two perfumes (driven by the script) */
+.enc-scenes__flash { --wash: #F4DDE2; --bloom: rgba(255, 190, 165, .95); position: absolute; inset: 0; z-index: 20; overflow: hidden; pointer-events: none; }
+.enc-scenes__flash.to-sea { --wash: #D5E6F6; --bloom: rgba(140, 225, 255, .95); }
+.enc-scenes__flash.to-citrus { --wash: #FBF0DC; --bloom: rgba(255, 192, 96, .95); }
+.enc-scenes__flash.to-navy { --wash: #E3E8F1; --bloom: rgba(212, 175, 55, .9); }
+.enc-scenes__wash { position: absolute; inset: 0; background: var(--wash); opacity: 0; }
+.enc-scenes__bloom { position: absolute; left: var(--sx); bottom: calc(var(--sb) + var(--bh) * .8); width: calc(var(--bh) * 1.1); height: calc(var(--bh) * 1.1); margin: 0 0 calc(var(--bh) * -.55) calc(var(--bh) * -.55); border-radius: 50%; background: radial-gradient(closest-side, #fff 0%, rgba(255, 255, 255, .92) 16%, var(--bloom) 40%, rgba(255, 255, 255, 0) 100%); opacity: 0; }
+.enc-scenes__fword { position: absolute; left: var(--sx); bottom: calc(var(--sb) + var(--bh) * .28); display: flex; justify-content: center; width: 0; margin: 0; font-family: var(--enc-head); font-size: clamp(150px, 15vw, 270px); font-weight: 800; line-height: 1; letter-spacing: .02em; text-transform: uppercase; white-space: nowrap; color: transparent; -webkit-text-stroke: 2px rgba(255, 255, 255, .85); opacity: 0; }
+
+@keyframes enc-sc-drift {
+	from { transform: translate3d(-80px, 20px, 0) scale(1); }
+	to { transform: translate3d(90px, -30px, 0) scale(1.25); }
+}
+@keyframes enc-sc-ray { from { opacity: .45; } to { opacity: 1; } }
+@keyframes enc-sc-waves { from { transform: translateX(-50%); } to { transform: translateX(0); } }
+
+/* Tablets: the collection list steps aside, the bottle moves right. */
+@media (max-width: 1100px) {
+	.enc-scenes { --bh: clamp(320px, 50vh, 480px); --sx: 70%; }
+	.enc-scenes__index { display: none; }
+	.enc-scene__copy { width: min(460px, 52%); }
+	.enc-scene__layer { left: 14.5%; right: -14.5%; }
+}
+
+/* Phones: name at the top, bottle in the middle, notes, price and buttons below. */
+@media (max-width: 760px) {
+	.enc-scenes { --bh: clamp(200px, calc(100svh - 540px), 330px); --sb: 252px; --sx: 50%; min-height: 680px; max-height: none; }
+	.enc-scene--plum .enc-scene__bg { background: radial-gradient(ellipse 90% 60% at 50% 52%, #6a1a36 0%, #3a0c1e 45%, #16050d 80%, #0d0308 100%); }
+	.enc-scene--sea .enc-scene__bg { background: radial-gradient(ellipse 90% 60% at 50% 46%, #127186 0%, #0a4a66 40%, #05253f 75%, #031628 100%); }
+	.enc-scene--navy .enc-scene__bg { background: radial-gradient(ellipse 90% 60% at 50% 50%, #1d3d6b 0%, #102A50 42%, #0B1F3B 72%, #07152B 100%); }
+	.enc-scene__waves { top: 230px; height: 200px; opacity: .6; }
+	.enc-scene__layer { left: 0; right: 0; }
+	.enc-scene__p--d { display: none; }
+	.enc-scene__p--m { display: block; }
+	.enc-scene__ghost,
+	.enc-scenes__fword { font-size: 140px; }
+	.enc-scene__bottle { -webkit-box-reflect: below 0 linear-gradient(rgba(255, 255, 255, 0) 90%, rgba(255, 255, 255, .1)); }
+	.enc-scene__copy { inset: 0; justify-content: space-between; width: auto; padding: 88px 22px 100px; }
+	.enc-scene__eyebrow { font-size: 10px; letter-spacing: .2em; }
+	.enc-scene__title { margin-top: 6px; font-size: clamp(40px, 15vw, 62px); letter-spacing: -.05em; }
+	.enc-scene__title.is-long { font-size: clamp(34px, 11vw, 48px); }
+	.enc-scene__line { max-width: 320px; margin-top: 8px; font-size: 14px; line-height: 1.4; }
+	.enc-scene__foot { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px 10px; }
+	.enc-scene__notes { grid-column: 1 / -1; margin: 0; border: 0; }
+	.enc-scene__notes div { gap: 10px; padding: 3px 0; border: 0; }
+	.enc-scene__notes dt { width: 44px; font-size: 10px; letter-spacing: .16em; }
+	.enc-scene__notes dd { font-size: 13px; }
+	.enc-scene__price { margin: 0; font-size: 21px; }
+	.enc-scene__price del { display: block; margin: 0 0 2px; font-size: .55em; }
+	.enc-scene__actions { flex-wrap: nowrap; gap: 10px; margin: 0; }
+	.enc-scene__btn { min-height: 48px; padding: 0 20px; font-size: 14px; }
+	.enc-scene__name { display: none; }
+	.enc-scene__btn--s { width: 48px; padding: 0; }
+	.enc-scene__btn--s span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+	.enc-scene__btn--s .enc-icon { display: block; }
+	.enc-scenes__bar { left: 22px; right: 22px; bottom: 22px; }
+	.enc-scenes__hint { display: none; }
+	.enc-scenes__arrow { width: 44px; height: 44px; }
+	.enc-scenes__play { width: 40px; height: 40px; }
+	.enc-scenes__seg { width: 34px; }
+	.enc-scenes__progress { gap: 8px; }
+	.enc-scenes__segs { gap: 6px; }
+}
+
+/* Reduced motion: a plain fade, no burst, nothing floats or follows the mouse. */
+@media (prefers-reduced-motion: reduce) {
+	.enc-scenes__flash { display: none; }
+	.enc-scene__fx * { animation: none; }
+}
+
+/* Fade in ------------------------------------------------------------------
+ * Below the first screen, main.js gives sections, cards and grid items .enc-rv: they wait a little
+ * lower and transparent, then fade up as they scroll into view (items that arrive together follow one
+ * another). The classes are removed once the fade ends, so hover effects stay as they were.
+ * Nothing is hidden without the script, on the cart and checkout, or for reduced motion.
+ * The top of inner pages fades in as the page opens, with CSS alone.
+ */
+.enc-rv { opacity: 0; translate: 0 28px; }
+.enc-rv.is-in { opacity: 1; translate: 0 0; transition: opacity .8s ease var(--rv-delay, 0ms), translate 1s cubic-bezier(.16, 1, .3, 1) var(--rv-delay, 0ms); }
+
+.enc-pagehero__issue,
+.enc-pagehero__grid > *,
+.enc-shophead__grid > *,
+.enc-toolbar,
+.enc-pd__trail,
+.enc-pd__top > * { animation: enc-rise .9s cubic-bezier(.16, 1, .3, 1) both; }
+.enc-pagehero__grid > :nth-child(1),
+.enc-shophead__grid > :nth-child(1),
+.enc-pd__top > :nth-child(1) { animation-delay: .08s; }
+.enc-pagehero__grid > :nth-child(2),
+.enc-shophead__grid > :nth-child(2),
+.enc-pd__top > :nth-child(2) { animation-delay: .18s; }
+.enc-pd__top > :nth-child(3),
+.enc-toolbar { animation-delay: .28s; }
+
+@keyframes enc-rise { from { opacity: 0; translate: 0 24px; } to { opacity: 1; translate: 0 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+	.enc-rv { opacity: 1; translate: none; }
+}
+
+@media print {
+	.enc-rv { opacity: 1 !important; translate: none !important; }
+}
+
 /* Animations --------------------------------------------------------------- */
 
 @keyframes enc-marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }

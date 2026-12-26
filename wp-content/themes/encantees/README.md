@@ -4,7 +4,7 @@ A custom WordPress + WooCommerce theme for **Encantess**, a perfume house that s
 It covers the whole store: home page, shop, product pages, cart, checkout and thank-you page. It also
 adds two admin pages for the shop owner: **Deal of the day** and **Orders**.
 
-> **Version 1.8.3** · Tested on WordPress 7.2, WooCommerce 11.4.1 and PHP 8.3
+> **Version 1.8.6** · Tested on WordPress 7.2, WooCommerce 11.4.1 and PHP 8.3
 
 > **Name check:** the logo says **ENCANTESS**, while the theme, its texts and the current Site Title
 > say **Encantees**. Confirm the spelling with the client before launch (see [Before launch](#before-launch)).
@@ -46,10 +46,34 @@ adds two admin pages for the shop owner: **Deal of the day** and **Orders**.
 
 ## Features
 
-**Home page** (`front-page.php`, 12 sections in order): magazine-cover hero · gold strip · deal of the
+**Home page** (`front-page.php`, 12 sections in order): hero · gold strip · deal of the
 day with a live countdown · shop by mood · bestsellers · shop by budget · how it changes on your skin ·
 build your duo · scent quiz · why Encantees · how it's made · newsletter. Each section can be switched
 off in the Customizer.
+
+**Hero, two styles** (Customize → Encantees home page → Hero → Hero style):
+- **Scenes** (default): one full-screen scene per perfume, built from the product itself (short name,
+  type and size, pitch, notes, live price, AJAX Add to cart). Long product names are shortened for the
+  big name ("Deniz Eau de Parfum 50ml" → "Deniz", with "Eau de Parfum · 50 ml" above it), and the text
+  sizes follow the screen height, so the hero always fits.
+  Each change is a GSAP timeline (`assets/js/scenes.js`): the old bottle slides and turns away while a
+  burst of light grows from it, the background crossfades under the light, the next bottle rises in
+  with a little scale and turn, the name builds letter by letter, the notes, price and buttons follow,
+  then the petals, droplets or slices drift in, far ones first. A new change finishes the running one,
+  so timelines never overlap. The first scene comes in the same way when the page opens.
+  Between changes the bottle floats, the particles drift, the glow breathes and the outlined name
+  slides; on desktop the scene leans with the mouse, and scrolling down lifts it gently (ScrollTrigger).
+  Autoplay holds each perfume for 3 seconds once it has landed (Customizer: 3–15), has a pause button
+  (which stops all motion), stops off screen and in background tabs, and pauses while a keyboard user
+  moves through the hero. Arrows, the collection list, the progress lines, swipe or drag and the arrow
+  keys all change perfume. Reduced motion: a plain fade, no autoplay, nothing floats.
+  GSAP and ScrollTrigger (3.15.1) are shipped in `assets/js/vendor/` and load only on the home page
+  when the Scenes hero is on.
+- **Magazine cover**: the earlier hero (big word, sale headline, bottle, quiz and duo links).
+
+Scene styles: **Dark plum** (smoke, rose petals, gold sparks), **Deep sea** (light beams, droplets),
+**Morning light** (orange slices, tea leaves, zest; navy text), **Navy and gold**. Picked from the notes
+unless set per product. A product's background photo replaces the drawn scene.
 
 **Shop, category and mood pages:** "who it's for" filters, mood list, sorting, a featured perfume tile,
 a scent quiz band between the rows, "Show more" loading and a promises strip.
@@ -58,6 +82,13 @@ a scent quiz band between the rows, "Show more" loading and a promises strip.
 quantity stepper, Add to cart and Buy now, WhatsApp question link, the notes timeline ("How it changes
 on your skin"), details, the "Made by Encantees" panel, reviews, "You may also like" and a buy bar on
 phones.
+
+**Fade-ins:** on every page except the cart, checkout and account, sections, cards and grid items below
+the first screen fade up as they scroll into view; items that arrive together (a row of cards) follow
+one another, and cards added by "Show more" fade in too. The top of the shop, product, About and Contact
+pages fades in as the page opens (CSS only). The fade uses the CSS `translate` property and its classes
+are removed when it ends, so hover lifts are untouched. Nothing is hidden without JavaScript or for
+reduced motion. The list of what fades is `selectors` in `initReveal()` in `assets/js/main.js`.
 
 **Cart:** one card per perfume, quantities that save by themselves, coupon, navy order summary,
 free-shipping progress (only when a free-shipping rule exists), suggestions and a checkout bar on
@@ -202,6 +233,15 @@ Both stay editable afterwards.
 | Season | e.g. "Autumn · Winter" |
 | Ingredients | The box list, under "Ingredients" |
 
+**Products → Edit → Product data → Home page scene tab** (Scenes hero):
+
+| Field | Used for |
+|---|---|
+| Show in the hero | Automatic, Yes or No. With none set to Yes, the first six perfumes show (menu order) |
+| Scene style | Automatic (from the notes) or one of the four styles |
+| Bottle cut-out | Transparent PNG or WebP of the bottle, about 700 × 1300 px. Empty: the theme's own cut-out for that name (`assets/img/scenes/<name>.webp`), else the product photo |
+| Background photo / Phone background | Optional photos that replace the drawn scene (wide about 2400 × 1350, tall about 1080 × 1920, under about 400 KB each) |
+
 **Notes from attributes instead:** add attributes named **Top Notes**, **Heart Notes** and **Base Notes**
 (values like `Plum | Raspberry | Bergamot`). If both are filled in, the Scent profile fields win. Any
 other attribute ticked "Visible on the product page" (e.g. Concentration) is listed under "Details".
@@ -257,6 +297,7 @@ encantees/
 │   ├── customizer.php     Customizer settings
 │   ├── woocommerce.php    shop cards, sale badge, featured perfume, Buy now, "From ₹…"
 │   ├── product-fields.php "Scent profile" product tab
+│   ├── scenes.php         Scenes hero: perfumes, styles, drawn petals and light, "Home page scene" tab
 │   ├── cart-checkout.php  cart, checkout and thank-you layout, checkout fields, PIN code lookup
 │   ├── admin-deal.php     Deal of the day admin page
 │   ├── admin-orders.php   Orders admin page, order email settings, email check, email logo
@@ -266,9 +307,12 @@ encantees/
 ├── assets/
 │   ├── css/main.css       site styles (colour variables at the top)
 │   ├── css/woocommerce.css shop, product, cart, checkout styles
-│   ├── js/main.js         all front-end behaviour (no build step)
+│   ├── js/main.js         front-end behaviour (no build step)
+│   ├── js/scenes.js       Scenes hero motion (GSAP)
+│   ├── js/vendor/         GSAP + ScrollTrigger 3.15.1
+│   ├── js/admin-scene.js  picture buttons on the Home page scene tab
 │   ├── fonts/             Manrope and Inter (WOFF2) with licences
-│   └── img/               logos, favicon, hero bottle
+│   └── img/               logos, favicon, hero bottle, scenes/ bottle cut-outs
 ├── readme.txt             shop owner's guide
 └── README.md              this file
 ```
@@ -299,6 +343,7 @@ encantees/
 | | `encantees_mail_log` | Last 12 emails for the email check |
 | | `encantees_counts_ver` | Cache key for shop filter counts |
 | Product meta | `_enc_short_name`, `_enc_subtitle`, `_enc_brand`, `_enc_pitch`, `_enc_top_note` … `_enc_base_desc`, `_enc_best_worn`, `_enc_season`, `_enc_ingredients` | Scent profile tab |
+| | `_enc_scene_show`, `_enc_scene_style`, `_enc_scene_bottle`, `_enc_scene_bg`, `_enc_scene_bg_phone` | Home page scene tab (pictures as attachment IDs) |
 | Order meta | `_enc_order_number`, `_enc_order_seq` | ENC-1001 number and its counter value |
 | Transients | `enc_pin_{PIN}` (30 days), `enc_pin_rl_{hash}` (10 min) | PIN code answers and the lookup rate limit |
 | Theme mods | `enc_*` | Customizer settings (pictures are saved as attachment IDs) |
@@ -407,6 +452,9 @@ everywhere, including inside saved settings:
 
 | Version | Changes |
 |---|---|
+| 1.8.6 | Fade-in animations on scroll for the home sections, shop, product, About, Contact, blog and footer; the top of inner pages fades in on load. Cart, checkout and account left still; off for reduced motion |
+| 1.8.5 | Scenes hero rebuilt with GSAP to the brief: slide-out and turn, background crossfade through the light burst, bottle reveal with scale and turn, name letter by letter, staggered notes, particles in by depth; constant float and drift, mouse lean and scroll parallax; entrance on page load. Autoplay every 3 s with a pause button and no pause on hover. Hero fits the screen height (also with the admin bar): short names, type and size above the name, two-line description. Theme cut-outs found for longer product names. Front particles kept clear of the bottle |
+| 1.8.4 | Scenes hero: one full-screen scene per perfume with the light-burst change from the reel, four drawn scene styles picked from the notes, collection list, arrows, swipe, arrow keys, autoplay with pause, mouse lean, phone and tablet layouts, reduced-motion fade. "Home page scene" product tab (show, style, bottle cut-out, background photos). Hero style switch in the Customizer; the magazine cover stays as the other choice. Bottle cut-outs for Kenzar, Deniz and Zest |
 | 1.8.3 | Real values on the home and product pages: 7-day returns, dispatch in 1–2 working days, Kozhikode; sale %, sale end, free-shipping minimum and duo % fill themselves in, and sentences without a value drop out. Hero switches to a collection headline when nothing is on sale. Duo offer applied automatically (5% off 2+ perfumes) with a one-perfume hint in the cart. My account removed from the header and the Contact page |
 | 1.8.2 | Scent quiz works inside the shop page band (3 steps, match, add to cart); quiz questions and data shared with the home page |
 | 1.8.1 | Removed the duration bars and labels from the notes timeline |
@@ -432,4 +480,5 @@ everywhere, including inside saved settings:
 - **Theme:** GNU General Public License v2 or later.
 - **Fonts:** Manrope and Inter, SIL Open Font License (licence files in `assets/fonts/`).
 - **PIN code data:** India Post, through `api.postalpincode.in`.
+- **Animation:** GSAP and ScrollTrigger by GreenSock (Webflow), free under the GSAP Standard License, commercial use included (https://gsap.com/standard-license).
 - **Platform:** built for WordPress and WooCommerce.

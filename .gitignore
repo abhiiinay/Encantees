@@ -15,6 +15,9 @@
 # Uncomment if you also want to track the "ipsum" theme:
 # !/wp-content/themes/ipsum/
 
+# --- local backup folders/files ---
+*.bk.php
+
 # Uncomment later if you add custom plugins/mu-plugins:
 # !/wp-content/mu-plugins/
 # /wp-content/mu-plugins/*

@@ -1,10 +1,10 @@
 === Encantees ===
-Version: 1.8.3
+Version: 1.8.6
 Requires: WordPress 6.3+, PHP 7.4+, WooCommerce 8.0+
 
 Custom WooCommerce theme for Encantees, a perfume house selling its own perfumes (Version 5 "Studio" design).
 
-Home page, top to bottom: hero · gold strip · deal of the day (live countdown) · shop by mood ·
+Home page, top to bottom: hero (scenes or magazine cover) · gold strip · deal of the day (live countdown) · shop by mood ·
 bestsellers · shop by budget (price tabs) · how it changes on your skin · build your duo ·
 scent quiz · why Encantees · how it’s made · newsletter · footer.
 Royal Navy #0B1F3B + Classic Gold #D4AF37, Manrope headings + Inter body, 1650px max width.
@@ -48,6 +48,21 @@ The product page also uses:
   Reviews ............ WooCommerce → Settings → Products → Enable product reviews
   Featured (★) ....... star a product in Products → All products and it shows big at the start of the shop
 
+And a "Home page scene" tab, for the Scenes hero at the top of the home page:
+  Show in the hero .. Automatic, Yes or No. Automatic: when no perfume is set to Yes, the first six
+                      perfumes show, in their menu order (Advanced tab → Menu order: 1, 2, 3 …).
+  Scene style ....... Automatic picks it from the name and notes: marine notes → Deep sea, citrus →
+                      Morning light, rose, oud, leather, amber → Dark plum. Or pick one, or "Navy and gold".
+                      Morning light is a light scene, so its words turn navy.
+  Bottle cut-out .... the bottle alone on a transparent background (PNG or WebP), straight on, about
+                      700 × 1300 px. Empty: the cut-out that comes with the theme (Kenzar, Deniz and
+                      Zest), else the product photo in a frame.
+  Background photo .. optional, wide (about 2400 × 1350 px), empty middle, no text, under about 400 KB.
+                      It replaces the drawn scene (smoke, petals, droplets and slices).
+  Phone background .. optional, tall (about 1080 × 1920 px). Empty: phones use the wide photo.
+  The scene shows the short name, the Subtitle (or a Concentration attribute), the one-line pitch (or
+  the short description), the notes, the price and Add to cart from the product itself.
+
 Example (use your own perfume's notes):
   Short name: [PERFUME NAME]
   Top note: Juniper   — It opens crisp and bright. Juniper berries give a fresh, gin-like lift with a hint of spice.
@@ -72,8 +87,24 @@ without them the footer lists the pages that exist, like Privacy policy).
 
 == 4. Home page settings (Appearance → Customize → Encantees home page) ==
 
-  Hero ............... magazine cover: top line, big word (empty = site title), sale headline and
-                       text, button, quiz link, duo offer, round badge, bottle image.
+  Hero ............... Hero style: Scenes (default) or Magazine cover.
+                       Scenes: one full-screen scene per perfume. Moving to the next perfume: the
+                       bottle slides away into a burst of light, the next one rises in, its name builds
+                       letter by letter, the notes follow and the petals or droplets drift in. Between
+                       changes the bottle floats and everything drifts gently. Visitors change perfume
+                       with the arrows, the names on the right, the lines at the bottom right, a swipe
+                       or drag, or the arrow keys, and can stop it with the pause button.
+                       "Move to the next perfume by itself" and "Seconds per perfume" (3 by default,
+                       counted once the perfume has come in) set the timing. It stays still for
+                       visitors who turn off motion on their device. Each perfume is set under
+                       Products → Edit → Home page scene (section 2).
+                       The big name is the product's Short name, or its name without "Eau de Parfum"
+                       and the size ("Deniz Eau de Parfum" shows as "Deniz"). The line above it is the
+                       Subtitle, else the type and size found in the name or short description. The
+                       line under it is the One-line pitch, else the start of the short description.
+                       Magazine cover: top line, big word (empty = site title), sale headline and
+                       text, button, quiz link, duo offer, round badge, bottle image. These settings
+                       only show when Magazine cover is picked.
                        "Inside" is filled in by itself from the "How it changes on your skin" product,
                        and "How it's made" from the How it's made steps.
   Gold strip ......... one message per line ({free_shipping} and {duo_off} fill themselves in)
@@ -253,6 +284,9 @@ and set Site visibility to Live.
   inc/woocommerce.php ...... cart count, −% sale badge, shop cards, featured perfume, counts,
                              Buy now, "From ₹…" prices for sizes, You may also like
   inc/product-fields.php ... "Scent profile" product tab (notes, best worn, season, ingredients)
+  inc/scenes.php ........... Scenes hero: which perfumes, scene styles, the drawn petals and light, and
+                             the "Home page scene" product tab
+  assets/js/admin-scene.js . the picture buttons on the Home page scene tab
   inc/newsletter.php ....... newsletter form handler (nonce, honeypot, rate limit)
   inc/contact.php .......... contact form handler: emails messages to you (nonce, honeypot, rate limit)
   front-page.php ........... the whole home page: all 12 sections and the product cards, in order,
@@ -269,7 +303,13 @@ and set Site visibility to Live.
                              shop "Show more", product pictures, size buttons, quantity, buy bar, reviews,
                              cart quantity buttons and the phone checkout bar
   assets/fonts/ ............ Manrope + Inter (SIL Open Font License)
-  assets/img/hero-bottle.webp  the Kenzar bottle the hero shows when Hero → Bottle image is empty
+  assets/js/scenes.js ...... the Scenes hero's motion (GSAP timelines, autoplay, swipe, keys)
+  assets/js/vendor/ ........ GSAP and ScrollTrigger 3.15.1 (free GSAP Standard License, commercial use
+                             included). Loaded only on the home page when the Scenes hero is on.
+  assets/img/hero-bottle.webp  the Kenzar bottle the magazine cover shows when Hero → Bottle image is empty
+  assets/img/scenes/ ....... bottle cut-outs for Kenzar, Deniz and Zest, used by the Scenes hero when
+                             the product's Home page scene → Bottle cut-out is empty. The file name
+                             is the perfume's short name in lower case (kenzar.webp).
   assets/img/logo-light.webp the cream (#F5F1E8) Encantess logo in the header (Customize → Site
                              Identity → Logo replaces it if you upload one there)
   assets/img/favicon.ico, favicon-192.png, favicon-512.png, apple-touch-icon.png
@@ -297,6 +337,9 @@ The theme shows your offers; WooCommerce applies them.
 
 == Notes ==
 
+* Fade-ins: below the first screen, sections and cards fade up as they scroll into view (not on the cart,
+  checkout or account pages, and not for visitors who turn off motion on their device). To add or remove
+  something, edit the list called selectors in initReveal() in assets/js/main.js.
 * Newsletter, contact and order emails need your site to send mail. If test messages never arrive, install an SMTP plugin.
 * Change colours in one place: the :root variables at the top of assets/css/main.css.
 * Max width: --enc-max (1650px) in the same place.

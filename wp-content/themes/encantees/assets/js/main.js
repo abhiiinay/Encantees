@@ -2,7 +2,8 @@
  * Encantees front-end behaviour. No dependencies.
  * Header menu and search, rotating headline, mood panels, bestseller rail,
  * scent stages, scent quiz, how it's made, the contact form, the "added to cart" toast,
- * the shop and product pages, the cart page, the checkout's PIN code helper and the fade-ins on scroll.
+ * the shop and product pages, the cart page, the checkout's PIN code helper, the fade-ins on scroll
+ * and the product-card backgrounds that match each photo.
  * The scenes hero has its own file, scenes.js.
  */
 (function () {
@@ -1233,6 +1234,58 @@
 		}
 	}
 
+	/* Product photos: the card takes the photo's own background colour ----- */
+	/* Cards show the whole photo with room around it. When the photo has a flat studio background,
+	   the card is painted the same colour so no photo edge shows. Photos with transparent
+	   backgrounds, or from another site, keep the card's usual grey. */
+	function initPhotoBg() {
+		var selector = '.enc-card__media img, .enc-pcard__media img, .enc-duo__media img, .enc-dcard__media img';
+		var canvas = document.createElement('canvas');
+		var ctx;
+		canvas.width = 40;
+		canvas.height = 40;
+		try { ctx = canvas.getContext('2d', { willReadFrequently: true }); } catch (e) { ctx = null; }
+		if (!ctx) { return; }
+
+		// The photo is drawn whole into a 40 x 40 canvas, which works whatever size of photo the browser picked.
+		function pixel(x, y) {
+			return ctx.getImageData(x, y, 1, 1).data;
+		}
+
+		function paint(img) {
+			if (!img.naturalWidth || img.getAttribute('data-enc-bg')) { return; }
+			var media = img.closest('.enc-card__media, .enc-pcard__media, .enc-duo__media, .enc-dcard__media');
+			if (!media) { return; }
+			img.setAttribute('data-enc-bg', '1');
+			try {
+				// The top corners and the middle of each side; used only if they agree, i.e. the background is flat.
+				// The bottom is left out: packshots often have a floor shadow or reflection there.
+				ctx.clearRect(0, 0, 40, 40);
+				ctx.drawImage(img, 0, 0, 40, 40);
+				var pts = [pixel(0, 0), pixel(39, 0), pixel(0, 20), pixel(39, 20)];
+				var r = 0, g = 0, b = 0, flat = true;
+				pts.forEach(function (d) {
+					if (d[3] < 250 || Math.abs(d[0] - pts[0][0]) + Math.abs(d[1] - pts[0][1]) + Math.abs(d[2] - pts[0][2]) > 24) { flat = false; }
+					r += d[0]; g += d[1]; b += d[2];
+				});
+				if (flat) {
+					media.style.backgroundColor = 'rgb(' + Math.round(r / 4) + ', ' + Math.round(g / 4) + ', ' + Math.round(b / 4) + ')';
+				}
+			} catch (e) {
+				// A photo served from another site cannot be read: the card keeps its grey.
+			}
+		}
+
+		$$(selector).forEach(function (img) {
+			if (img.complete) { paint(img); }
+		});
+		// Photos that load later (lazy loading, "show more" on the shop page) are caught here.
+		document.addEventListener('load', function (event) {
+			var el = event.target;
+			if (el && el.tagName === 'IMG' && el.matches(selector)) { paint(el); }
+		}, true);
+	}
+
 	function init() {
 		initHeader();
 		initReveal();
@@ -1252,6 +1305,7 @@
 		initAccordions();
 		initCart();
 		initPin();
+		initPhotoBg();
 	}
 
 	if (document.readyState === 'loading') {

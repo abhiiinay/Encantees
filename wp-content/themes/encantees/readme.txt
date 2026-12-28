@@ -1,12 +1,13 @@
 === Encantees ===
-Version: 1.8.7
+Version: 1.8.8
 Requires: WordPress 6.3+, PHP 7.4+, WooCommerce 8.0+
 
 Custom WooCommerce theme for Encantees, a perfume house selling its own perfumes (Version 5 "Studio" design).
 
-Home page, top to bottom: hero (scenes or magazine cover) · gold strip · deal of the day (live countdown) · shop by mood ·
-bestsellers · shop by budget (price tabs) · how it changes on your skin · build your duo ·
-scent quiz · why Encantees · how it’s made · newsletter · footer.
+Home page, top to bottom: hero (scenes or magazine cover) · gold strip · bestsellers · deal of the day
+(live countdown) · how it changes on your skin · build your duo · how it’s made · scent quiz · newsletter · footer.
+Shop by mood, shop by budget and why Encantees are off by default; switch them on in
+Appearance → Customize → Encantees home page → Show or hide sections.
 Royal Navy #0B1F3B + Classic Gold #D4AF37, Manrope headings + Inter body, 1650px max width.
 
 

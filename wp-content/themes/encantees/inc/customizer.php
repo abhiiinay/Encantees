@@ -413,11 +413,12 @@ function encantees_customize_register( $wp_customize ) {
 		'show_making'      => __( 'How it’s made', 'encantees' ),
 		'show_newsletter'  => __( 'Newsletter', 'encantees' ),
 	);
+	$toggle_defaults = encantees_defaults();
 	foreach ( $toggles as $key => $label ) {
 		$wp_customize->add_setting(
 			'enc_' . $key,
 			array(
-				'default'           => true,
+				'default'           => ! empty( $toggle_defaults[ $key ] ),
 				'sanitize_callback' => 'encantees_sanitize_checkbox',
 			)
 		);

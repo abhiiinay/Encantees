@@ -129,11 +129,11 @@ function encantees_defaults() {
 		'why_seal'           => __( 'MADE BY ENCANTEES · BLENDED · SEALED ·', 'encantees' ),
 		// Sections on or off.
 		'show_deal'          => true,
-		'show_budget'        => true,
+		'show_budget'        => false,
 		'show_duo'           => true,
-		'show_why'           => true,
+		'show_why'           => false,
 		'show_marquee'       => true,
-		'show_moods'         => true,
+		'show_moods'         => false,
 		'show_bestsellers'   => true,
 		'show_story'         => true,
 		'show_quiz'          => true,
@@ -763,7 +763,8 @@ function encantees_note_chips( $product ) {
 function encantees_product_pitch( $product ) {
 	$pitch = (string) $product->get_meta( '_enc_pitch' );
 	if ( '' === $pitch ) {
-		$pitch = wp_trim_words( wp_strip_all_tags( $product->get_short_description() ), 22 );
+		// A real ellipsis, not the &hellip; entity: the scent quiz shows this as plain text.
+		$pitch = wp_trim_words( wp_strip_all_tags( $product->get_short_description() ), 22, '…' );
 	}
 	return $pitch;
 }
@@ -1387,12 +1388,21 @@ function encantees_get_duo_products() {
 		}
 	}
 	if ( count( $picked ) < 2 ) {
-		foreach ( encantees_get_bestsellers( 12 ) as $product ) {
-			if ( count( $picked ) >= 2 ) {
-				break;
-			}
-			if ( encantees_is_quick_buy( $product ) && ! isset( $picked[ $product->get_id() ] ) ) {
-				$picked[ $product->get_id() ] = $product;
+		// Filled automatically: leave out the deal-of-the-day perfume first, so it isn't shown twice in a row.
+		$deal       = encantees_mod( 'show_deal' ) ? encantees_get_deal_product() : null;
+		$deal_id    = ( $deal && $deal->is_on_sale() ) ? $deal->get_id() : 0;
+		$candidates = encantees_get_bestsellers( 12 );
+		foreach ( array( true, false ) as $skip_deal ) {
+			foreach ( $candidates as $product ) {
+				if ( count( $picked ) >= 2 ) {
+					break 2;
+				}
+				if ( $skip_deal && $product->get_id() === $deal_id ) {
+					continue;
+				}
+				if ( encantees_is_quick_buy( $product ) && ! isset( $picked[ $product->get_id() ] ) ) {
+					$picked[ $product->get_id() ] = $product;
+				}
 			}
 		}
 	}

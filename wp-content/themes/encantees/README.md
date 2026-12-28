@@ -4,7 +4,7 @@ A custom WordPress + WooCommerce theme for **Encantess**, a perfume house that s
 It covers the whole store: home page, shop, product pages, cart, checkout and thank-you page. It also
 adds two admin pages for the shop owner: **Deal of the day** and **Orders**.
 
-> **Version 1.8.7** · Tested on WordPress 7.2, WooCommerce 11.4.1 and PHP 8.3
+> **Version 1.8.8** · Tested on WordPress 7.2, WooCommerce 11.4.1 and PHP 8.3
 
 > **Name check:** the logo says **ENCANTESS**, while the theme, its texts and the current Site Title
 > say **Encantees**. Confirm the spelling with the client before launch (see [Before launch](#before-launch)).
@@ -46,10 +46,13 @@ adds two admin pages for the shop owner: **Deal of the day** and **Orders**.
 
 ## Features
 
-**Home page** (`front-page.php`, 12 sections in order): hero · gold strip · deal of the
-day with a live countdown · shop by mood · bestsellers · shop by budget · how it changes on your skin ·
-build your duo · scent quiz · why Encantees · how it's made · newsletter. Each section can be switched
-off in the Customizer.
+**Home page** (`front-page.php`, sections in order): hero · gold strip · bestsellers · deal of the day
+with a live countdown · how it changes on your skin (when a product has a scent story) · build your duo ·
+how it's made · scent quiz · newsletter. Shop by mood, shop by budget and why Encantees are still in the
+theme but off by default (worth switching on once there are around eight perfumes or more). Each
+section can be switched on or off in Customize → Encantees home page → Show or hide sections.
+Build your duo fills itself from the bestsellers when no pair is picked, and then leaves out the
+deal-of-the-day perfume so the same bottle isn't shown twice in a row.
 
 **Hero, two styles** (Customize → Encantees home page → Hero → Hero style):
 - **Scenes** (default): one full-screen scene per perfume, built from the product itself (short name,
@@ -456,6 +459,7 @@ everywhere, including inside saved settings:
 
 | Version | Changes |
 |---|---|
+| 1.8.8 | Leaner home page: shop by mood, shop by budget and why Encantees off by default (still in Show or hide sections); bestsellers moved up under the gold strip, how it's made before the quiz, scent quiz on pearl. Build your duo, when filled automatically, leaves out the deal-of-the-day perfume. Product photos in cards (bestsellers, shop, related, duo, budget) sit at 88% of the card, and each card takes the photo's own background colour so no edge shows. Scent quiz result no longer shows "&amp;hellip;" after a shortened description |
 | 1.8.7 | Smoother hero changes on phones and tablets (no animated filters, layers drawn once, no live blur, no reflection or frosted header below 1100 px, bottles decoded after load). Type and size label removed from above the name |
 | 1.8.6 | Fade-in animations on scroll for the home sections, shop, product, About, Contact, blog and footer; the top of inner pages fades in on load. Cart, checkout and account left still; off for reduced motion |
 | 1.8.5 | Scenes hero rebuilt with GSAP to the brief: slide-out and turn, background crossfade through the light burst, bottle reveal with scale and turn, name letter by letter, staggered notes, particles in by depth; constant float and drift, mouse lean and scroll parallax; entrance on page load. Autoplay every 3 s with a pause button and no pause on hover. Hero fits the screen height (also with the admin bar): short names, type and size above the name, two-line description. Theme cut-outs found for longer product names. Front particles kept clear of the bottle |

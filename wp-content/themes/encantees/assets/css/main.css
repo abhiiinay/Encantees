@@ -870,8 +870,9 @@ h1, h2, h3, h4 { font-family: var(--enc-head); }
 
 .enc-card__media { position: relative; height: 420px; border-radius: 24px; overflow: hidden; background: var(--enc-photo); }
 .enc-card__link { display: block; height: 100%; }
-.enc-card__media img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .6s ease; }
-.enc-card:hover .enc-card__media img { transform: scale(1.04); }
+/* The photo sits at 88% of the card, so the bottle has a little room. main.js paints the card in the photo's own background colour, so no edge shows. */
+.enc-card__media img { width: 100%; height: 100%; object-fit: cover; transform: scale(.88); transform-origin: 50% 42%; display: block; transition: transform .6s ease; }
+.enc-card:hover .enc-card__media img { transform: scale(.915); }
 
 .enc-card__badge { position: absolute; top: 16px; left: 16px; }
 .enc-card__add { position: absolute; right: 16px; bottom: 16px; min-height: 50px; padding: 0 20px; font-size: 14px; }
@@ -1016,11 +1017,13 @@ h1, h2, h3, h4 { font-family: var(--enc-head); }
 
 .enc-quiz__intro { flex: 1 1 420px; min-width: 0; display: flex; flex-direction: column; justify-content: center; }
 .enc-quiz__lead { margin: 24px 0 0; max-width: 440px; font-size: 17px; line-height: 1.65; color: var(--enc-mist); }
+.enc-section--pearl .enc-quiz__lead { color: var(--enc-muted); }
 
 .enc-quiz__card {
 	flex: 1.3 1 560px;
 	min-width: 0;
 	padding: 48px;
+	color: var(--enc-pearl);
 	background: var(--enc-navy-2);
 	border-radius: 32px;
 }
@@ -1264,7 +1267,7 @@ h1, h2, h3, h4 { font-family: var(--enc-head); }
 .enc-dcard { flex: 0 1 380px; min-width: 260px; border-radius: 28px; overflow: hidden; background: var(--enc-navy-2); transition: transform .35s ease; }
 .enc-dcard:hover { transform: translateY(-6px); }
 .enc-dcard__media { position: relative; display: block; height: 330px; background: var(--enc-photo); }
-.enc-dcard__media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.enc-dcard__media img { width: 100%; height: 100%; object-fit: cover; transform: scale(.88); transform-origin: 50% 42%; display: block; }
 .enc-dcard__body { padding: 22px 24px 24px; }
 .enc-dcard__title { margin: 6px 0 0; font-size: 19px; font-weight: 700; line-height: 1.2; letter-spacing: -.015em; color: var(--enc-pearl); }
 .enc-dcard__foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; }
@@ -1302,7 +1305,7 @@ h1, h2, h3, h4 { font-family: var(--enc-head); }
 .enc-duo__item:not(.is-picked) .enc-duo__media { opacity: .6; }
 
 .enc-duo__media { position: relative; display: block; height: 340px; border-radius: 20px; overflow: hidden; background: var(--enc-photo); transition: opacity .2s ease; }
-.enc-duo__media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.enc-duo__media img { width: 100%; height: 100%; object-fit: cover; transform: scale(.88); transform-origin: 50% 42%; display: block; }
 .enc-duo__media .enc-card__badge { top: 14px; left: 14px; }
 
 .enc-duo__info { flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 16px; padding: 20px 6px 6px; }

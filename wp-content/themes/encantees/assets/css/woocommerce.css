@@ -403,8 +403,8 @@
 .enc-pcard__media--spicy { background: #F1E3D1; }
 .enc-pcard__media--oud { background: #E9E1D6; }
 .enc-pcard__link { display: block; height: 100%; }
-.enc-pcard__media .enc-pcard__img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .6s ease; }
-.enc-pcard:hover .enc-pcard__media .enc-pcard__img { transform: scale(1.04); }
+.enc-pcard__media .enc-pcard__img { display: block; width: 100%; height: 100%; object-fit: cover; transform: scale(.88); transform-origin: 50% 42%; transition: transform .6s ease; }
+.enc-pcard:hover .enc-pcard__media .enc-pcard__img { transform: scale(.915); }
 
 .enc-pcard__tag {
 	position: absolute;
@@ -757,7 +757,7 @@
 	.enc-feature__media .enc-feature__img,
 	.enc-moodrow__arrow,
 	.enc-pager__bar > span { transition: none; }
-	.enc-pcard:hover .enc-pcard__media .enc-pcard__img,
+	.enc-pcard:hover .enc-pcard__media .enc-pcard__img { transform: scale(.88); }
 	.enc-feature:hover .enc-feature__media .enc-feature__img,
 	.enc-moodrow:hover .enc-moodrow__arrow { transform: none; }
 }

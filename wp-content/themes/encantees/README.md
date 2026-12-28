@@ -4,7 +4,7 @@ A custom WordPress + WooCommerce theme for **Encantess**, a perfume house that s
 It covers the whole store: home page, shop, product pages, cart, checkout and thank-you page. It also
 adds two admin pages for the shop owner: **Deal of the day** and **Orders**.
 
-> **Version 1.8.8** · Tested on WordPress 7.2, WooCommerce 11.4.1 and PHP 8.3
+> **Version 1.8.10** · Tested on WordPress 7.2, WooCommerce 11.4.1 and PHP 8.3
 
 > **Name check:** the logo says **ENCANTESS**, while the theme, its texts and the current Site Title
 > say **Encantees**. Confirm the spelling with the client before launch (see [Before launch](#before-launch)).
@@ -138,6 +138,10 @@ WooCommerce sale price), the end time and the wording.
 - **The list:** each order with customer, phone (call or WhatsApp), address, items, gift message and a
   payment hint, e.g. "Collect ₹2,199 in cash on delivery".
 - **Mark completed:** one button once an order is sent.
+- **Delete:** moves an order to the Bin after a small confirm box under the button (Cancel or Move to bin), with an Undo in the message. The Bin tab
+  appears while it holds orders; there, **Restore** brings an order back with its old status and
+  **Delete permanently** removes it (asked first). Stock levels and order numbers are left alone.
+  Only users who can delete orders (shop managers, administrators) see these buttons.
 - **Settings box:** where new-order emails go, customer emails on/off, guest checkout, phone required,
   order number prefix and next number.
 - **Email check:** a test email and a log of the last emails with any error.
@@ -459,6 +463,8 @@ everywhere, including inside saved settings:
 
 | Version | Changes |
 |---|---|
+| 1.8.10 | Orders page: Delete and Delete permanently ask in a small drop-down box under the button (Cancel, or the red confirm button; Esc or a click elsewhere closes it) instead of the browser's pop-up |
+| 1.8.9 | Orders page: Delete (to the Bin, with Undo), a Bin tab with Restore and Delete permanently. Founded year 2026 and "We reply within 24 hours" as defaults; the shop's Show more bar hides once every perfume is shown |
 | 1.8.8 | Leaner home page: shop by mood, shop by budget and why Encantees off by default (still in Show or hide sections); bestsellers moved up under the gold strip, how it's made before the quiz, scent quiz on pearl. Build your duo, when filled automatically, leaves out the deal-of-the-day perfume. Product photos in cards (bestsellers, shop, related, duo, budget) sit at 88% of the card, and each card takes the photo's own background colour so no edge shows. Scent quiz result no longer shows "&amp;hellip;" after a shortened description |
 | 1.8.7 | Smoother hero changes on phones and tablets (no animated filters, layers drawn once, no live blur, no reflection or frosted header below 1100 px, bottles decoded after load). Type and size label removed from above the name |
 | 1.8.6 | Fade-in animations on scroll for the home sections, shop, product, About, Contact, blog and footer; the top of inner pages fades in on load. Cart, checkout and account left still; off for reduced motion |

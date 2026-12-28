@@ -603,11 +603,7 @@
 					more.removeAttribute('aria-busy');
 				} else {
 					pager.textContent = '';
-					var done = document.createElement('p');
-					done.className = 'enc-pager__text';
-					done.setAttribute('role', 'status');
-					done.textContent = allText.replace('%s', num(total));
-					pager.appendChild(done);
+					pager.hidden = true;
 				}
 				var link = first ? $('.enc-pcard__title a', first) : null;
 				if (link) { link.focus({ preventScroll: true }); }

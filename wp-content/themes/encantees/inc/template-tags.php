@@ -61,11 +61,11 @@ function encantees_defaults() {
 
 		// About page.
 		'about_issue_mid'        => __( 'A perfume house from Kozhikode', 'encantees' ),
-		'about_issue_right'      => __( 'Est. [YEAR]', 'encantees' ),
+		'about_issue_right'      => __( 'Est. 2026', 'encantees' ),
 		'about_title'            => __( 'Perfume we make', 'encantees' ),
 		'about_title_gold'       => __( 'ourselves.', 'encantees' ),
 		'about_intro'            => __( 'Encantees blends, rests and bottles its own perfumes, then sends them straight to your door. This is who we are and how we work.', 'encantees' ),
-		'about_facts'            => __( "[YEAR] | Founded\nKozhikode | Where we blend\n{perfumes} | Perfumes in the collection\n{steps} | Steps from blend to door", 'encantees' ),
+		'about_facts'            => __( "2026 | Founded\nKozhikode | Where we blend\n{perfumes} | Perfumes in the collection\n{steps} | Steps from blend to door", 'encantees' ),
 		'about_image'            => 0,
 		'about_story_title'      => __( 'How it started.', 'encantees' ),
 		'about_quote'            => __( '[One line from the founder on why Encantees exists.]', 'encantees' ),
@@ -74,7 +74,7 @@ function encantees_defaults() {
 		'about_cta_title'        => __( "Find the one\nthat’s yours.", 'encantees' ),
 
 		// Contact page.
-		'contactpage_reply'      => __( 'We reply within [N] hours', 'encantees' ),
+		'contactpage_reply'      => __( 'We reply within 24 hours', 'encantees' ),
 		'contactpage_title'      => __( 'Ask us', 'encantees' ),
 		'contactpage_title_gold' => __( 'anything.', 'encantees' ),
 		'contactpage_intro'      => __( 'About a scent, an order or a gift. WhatsApp is the fastest way to reach us, or write to us below.', 'encantees' ),

@@ -811,8 +811,8 @@ $encantees_band_html = static function () use ( $encantees_quiz_products ) {
 
 				<?php do_action( 'woocommerce_after_shop_loop' ); ?>
 
-				<nav class="enc-pager" aria-label="<?php esc_attr_e( 'More perfumes', 'encantees' ); ?>" data-enc-pager data-total="<?php echo esc_attr( $encantees_total ); ?>" data-shown="<?php echo esc_attr( $encantees_upto ); ?>" data-showing="<?php echo esc_attr( $encantees_showing ); ?>" data-all="<?php echo esc_attr( $encantees_all_text ); ?>">
-					<?php if ( $encantees_next || $encantees_prev ) : ?>
+				<?php if ( $encantees_next || $encantees_prev ) : ?>
+					<nav class="enc-pager" aria-label="<?php esc_attr_e( 'More perfumes', 'encantees' ); ?>" data-enc-pager data-total="<?php echo esc_attr( $encantees_total ); ?>" data-shown="<?php echo esc_attr( $encantees_upto ); ?>" data-showing="<?php echo esc_attr( $encantees_showing ); ?>" data-all="<?php echo esc_attr( $encantees_all_text ); ?>">
 						<p class="enc-pager__text" data-enc-pager-text aria-live="polite">
 							<?php
 							if ( 1 === $encantees_paged ) {
@@ -832,10 +832,8 @@ $encantees_band_html = static function () use ( $encantees_quiz_products ) {
 								<a class="enc-link" href="<?php echo esc_url( $encantees_prev ); ?>"><span><?php esc_html_e( 'See earlier perfumes', 'encantees' ); ?></span></a>
 							<?php endif; ?>
 						</span>
-					<?php elseif ( $encantees_total > 1 ) : ?>
-						<p class="enc-pager__text"><?php echo esc_html( sprintf( $encantees_all_text, number_format_i18n( $encantees_total ) ) ); ?></p>
-					<?php endif; ?>
-				</nav>
+					</nav>
+				<?php endif; ?>
 
 			<?php else : ?>
 

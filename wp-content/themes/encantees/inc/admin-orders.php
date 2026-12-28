@@ -115,6 +115,127 @@ function encantees_order_done() {
 add_action( 'admin_post_encantees_order_done', 'encantees_order_done' );
 
 /**
+ * Who may delete orders: shop managers and administrators.
+ *
+ * @return bool
+ */
+function encantees_can_delete_orders() {
+	return current_user_can( 'delete_shop_orders' );
+}
+
+/**
+ * Brings an order back from the bin, to the status it had before.
+ *
+ * @param WC_Order $order Order in the bin.
+ * @return bool
+ */
+function encantees_order_untrash( $order ) {
+	if ( method_exists( $order, 'untrash' ) ) {
+		return (bool) $order->untrash();
+	}
+	$store = WC_Data_Store::load( 'order' );
+	if ( method_exists( $store->get_current_class_name(), 'untrash_order' ) ) {
+		return (bool) $store->untrash_order( $order );
+	}
+	return (bool) wp_untrash_post( $order->get_id() );
+}
+
+/**
+ * "Delete" on the Orders page. An order goes to the bin first (with an Undo); from the bin it can be
+ * restored or deleted for good. Stock levels and the order numbers are left as they are.
+ */
+function encantees_order_bin() {
+	$id = isset( $_POST['order'] ) ? absint( $_POST['order'] ) : 0;
+	check_admin_referer( 'encantees_order_bin_' . $id );
+	if ( ! encantees_can_delete_orders() ) {
+		wp_die( esc_html__( 'Sorry, you are not allowed to delete orders.', 'encantees' ), 403 );
+	}
+	$do    = isset( $_POST['do'] ) ? sanitize_key( wp_unslash( $_POST['do'] ) ) : '';
+	$order = wc_get_order( $id );
+	$back  = encantees_orders_back();
+	if ( $order && 'shop_order' === $order->get_type() ) {
+		$number = $order->get_order_number();
+		$binned = $order->has_status( 'trash' );
+		if ( 'trash' === $do && ! $binned ) {
+			$order->delete( false );
+			// A site set up without a bin (EMPTY_TRASH_DAYS at 0) deletes the order at once.
+			$back = wc_get_order( $id )
+				? add_query_arg(
+					array(
+						'enc_binned' => $number,
+						'enc_undo'   => $id,
+					),
+					$back
+				)
+				: add_query_arg( 'enc_deleted', $number, $back );
+		} elseif ( 'restore' === $do && $binned ) {
+			if ( encantees_order_untrash( $order ) ) {
+				$back = add_query_arg( 'enc_restored', $number, $back );
+			}
+		} elseif ( 'delete' === $do && $binned ) {
+			$order->delete( true );
+			$back = add_query_arg( 'enc_deleted', $number, $back );
+		}
+	}
+	wp_safe_redirect( $back );
+	exit;
+}
+add_action( 'admin_post_encantees_order_bin', 'encantees_order_bin' );
+
+/**
+ * A button that sends an order to the bin, back from it, or deletes it for good.
+ * With a question, the button opens a small box under it that asks first (Cancel or confirm).
+ *
+ * @param WC_Order $order Order.
+ * @param string   $do    trash, restore or delete.
+ * @param string   $back  Where to come back to.
+ * @param string   $label Button text.
+ * @param string   $class Button classes.
+ * @param array    $ask   Optional: title, text and yes (the confirm button's text).
+ */
+function encantees_order_bin_button( $order, $do, $back, $label, $class, $ask = array() ) {
+	$form = static function ( $button_class, $button_label ) use ( $order, $do, $back ) {
+		?>
+		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+			<input type="hidden" name="action" value="encantees_order_bin">
+			<input type="hidden" name="do" value="<?php echo esc_attr( $do ); ?>">
+			<input type="hidden" name="order" value="<?php echo esc_attr( $order->get_id() ); ?>">
+			<input type="hidden" name="back" value="<?php echo esc_url( $back ); ?>">
+			<?php wp_nonce_field( 'encantees_order_bin_' . $order->get_id() ); ?>
+			<button type="submit" class="<?php echo esc_attr( $button_class ); ?>"><?php echo esc_html( $button_label ); ?></button>
+		</form>
+		<?php
+	};
+	if ( ! $ask ) {
+		$form( $class, $label );
+		return;
+	}
+	$box = 'enc-drop-' . $do . '-' . $order->get_id();
+	?>
+	<details class="enc-drop">
+		<summary class="<?php echo esc_attr( $class ); ?>" aria-controls="<?php echo esc_attr( $box ); ?>"><?php echo esc_html( $label ); ?></summary>
+		<div class="enc-drop__box" id="<?php echo esc_attr( $box ); ?>" role="group" aria-labelledby="<?php echo esc_attr( $box ); ?>-title">
+			<div class="enc-drop__head">
+				<span class="enc-drop__icon" aria-hidden="true">
+					<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+				</span>
+				<div class="enc-drop__copy">
+					<p class="enc-drop__title" id="<?php echo esc_attr( $box ); ?>-title"><?php echo esc_html( $ask['title'] ); ?></p>
+					<?php if ( ! empty( $ask['text'] ) ) : ?>
+						<p class="enc-drop__text"><?php echo esc_html( $ask['text'] ); ?></p>
+					<?php endif; ?>
+				</div>
+			</div>
+			<div class="enc-drop__actions">
+				<button type="button" class="button enc-drop__cancel" data-enc-drop-cancel><?php esc_html_e( 'Cancel', 'encantees' ); ?></button>
+				<?php $form( 'button enc-drop__yes', $ask['yes'] ); ?>
+			</div>
+		</div>
+	</details>
+	<?php
+}
+
+/**
  * Saves the order email and checkout settings.
  */
 function encantees_order_settings_save() {
@@ -438,6 +559,23 @@ function encantees_orders_page() {
 		$counts[ $key ] = encantees_orders_count( $tab[1] );
 	}
 	$tab = isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : '';
+	// The Bin: orders deleted from this page. Shown while it has orders in it.
+	$can_delete = encantees_can_delete_orders();
+	if ( $can_delete ) {
+		$binned = wc_get_orders(
+			array(
+				'type'     => 'shop_order',
+				'status'   => array( 'trash' ),
+				'limit'    => 1,
+				'paginate' => true,
+				'return'   => 'ids',
+			)
+		);
+		if ( $binned->total > 0 || 'bin' === $tab ) {
+			$tabs['bin']   = array( __( 'Bin', 'encantees' ), array( 'trash' ) );
+			$counts['bin'] = (int) $binned->total;
+		}
+	}
 	if ( ! isset( $tabs[ $tab ] ) ) {
 		$tab = $counts['new'] > 0 ? 'new' : 'all';
 	}
@@ -445,6 +583,10 @@ function encantees_orders_page() {
 	$done   = isset( $_GET['enc_done'] ) ? sanitize_text_field( wp_unslash( $_GET['enc_done'] ) ) : '';
 	$saved  = isset( $_GET['enc_saved'] ) ? sanitize_key( wp_unslash( $_GET['enc_saved'] ) ) : '';
 	$tested = isset( $_GET['enc_test'] ) ? sanitize_key( wp_unslash( $_GET['enc_test'] ) ) : '';
+	$binned_num = isset( $_GET['enc_binned'] ) ? sanitize_text_field( wp_unslash( $_GET['enc_binned'] ) ) : '';
+	$undo_order = isset( $_GET['enc_undo'] ) ? wc_get_order( absint( $_GET['enc_undo'] ) ) : false;
+	$restored   = isset( $_GET['enc_restored'] ) ? sanitize_text_field( wp_unslash( $_GET['enc_restored'] ) ) : '';
+	$deleted    = isset( $_GET['enc_deleted'] ) ? sanitize_text_field( wp_unslash( $_GET['enc_deleted'] ) ) : '';
 	// phpcs:enable
 
 	$result = wc_get_orders(
@@ -472,6 +614,35 @@ function encantees_orders_page() {
 				<?php
 				/* translators: %s: order number. */
 				echo esc_html( sprintf( __( 'Order #%s is marked as completed. WooCommerce has emailed the customer.', 'encantees' ), $done ) );
+				?>
+			</p></div>
+		<?php endif; ?>
+		<?php if ( '' !== $binned_num ) : ?>
+			<div class="notice notice-success is-dismissible enc-orders__binned">
+				<p>
+					<?php
+					/* translators: %s: order number. */
+					echo esc_html( sprintf( __( 'Order #%s is in the bin.', 'encantees' ), $binned_num ) );
+					?>
+				</p>
+				<?php if ( $undo_order && $undo_order->has_status( 'trash' ) && $can_delete ) : ?>
+					<?php encantees_order_bin_button( $undo_order, 'restore', remove_query_arg( array( 'enc_binned', 'enc_undo' ), $here ), __( 'Undo', 'encantees' ), 'button button-small' ); ?>
+				<?php endif; ?>
+			</div>
+		<?php endif; ?>
+		<?php if ( '' !== $restored ) : ?>
+			<div class="notice notice-success is-dismissible"><p>
+				<?php
+				/* translators: %s: order number. */
+				echo esc_html( sprintf( __( 'Order #%s is back.', 'encantees' ), $restored ) );
+				?>
+			</p></div>
+		<?php endif; ?>
+		<?php if ( '' !== $deleted ) : ?>
+			<div class="notice notice-success is-dismissible"><p>
+				<?php
+				/* translators: %s: order number. */
+				echo esc_html( sprintf( __( 'Order #%s is deleted for good.', 'encantees' ), $deleted ) );
 				?>
 			</p></div>
 		<?php endif; ?>
@@ -538,7 +709,17 @@ function encantees_orders_page() {
 				<?php if ( ! $result->orders ) : ?>
 					<div class="enc-orders__empty">
 						<span class="dashicons dashicons-cart" aria-hidden="true"></span>
-						<p><?php echo 'new' === $tab || 'all' === $tab ? esc_html__( 'No orders here yet. New orders appear here as soon as they come in.', 'encantees' ) : esc_html__( 'No orders here.', 'encantees' ); ?></p>
+						<p>
+							<?php
+							if ( 'bin' === $tab ) {
+								esc_html_e( 'The bin is empty.', 'encantees' );
+							} elseif ( 'new' === $tab || 'all' === $tab ) {
+								esc_html_e( 'No orders here yet. New orders appear here as soon as they come in.', 'encantees' );
+							} else {
+								esc_html_e( 'No orders here.', 'encantees' );
+							}
+							?>
+						</p>
 					</div>
 				<?php endif; ?>
 
@@ -554,13 +735,13 @@ function encantees_orders_page() {
 					$address = $order->get_formatted_shipping_address();
 					$address = $address ? $address : $order->get_formatted_billing_address();
 					$wa      = encantees_order_whatsapp( $order );
-					$hint    = encantees_order_payment_hint( $order );
+					$hint    = $order->has_status( 'trash' ) ? '' : encantees_order_payment_hint( $order );
 					$note    = trim( (string) $order->get_customer_note() );
 					?>
 					<article class="enc-order">
 						<header class="enc-order__top">
 							<a class="enc-order__num" href="<?php echo esc_url( $order->get_edit_order_url() ); ?>">#<?php echo esc_html( $order->get_order_number() ); ?></a>
-							<span class="enc-order__status enc-order__status--<?php echo esc_attr( $order->get_status() ); ?>"><?php echo esc_html( wc_get_order_status_name( $order->get_status() ) ); ?></span>
+							<span class="enc-order__status enc-order__status--<?php echo esc_attr( $order->get_status() ); ?>"><?php echo esc_html( $order->has_status( 'trash' ) ? __( 'In the bin', 'encantees' ) : wc_get_order_status_name( $order->get_status() ) ); ?></span>
 							<?php if ( $created ) : ?>
 								<time class="enc-order__when" datetime="<?php echo esc_attr( $created->date( 'c' ) ); ?>" title="<?php echo esc_attr( wc_format_datetime( $created, $format ) ); ?>"><?php echo esc_html( $when ); ?></time>
 							<?php endif; ?>
@@ -635,6 +816,43 @@ function encantees_orders_page() {
 								<p class="enc-order__hint"><?php echo esc_html( $hint ); ?></p>
 							<?php endif; ?>
 							<div class="enc-order__actions">
+								<?php if ( $order->has_status( 'trash' ) ) : ?>
+									<?php if ( $can_delete ) : ?>
+										<?php
+										encantees_order_bin_button(
+											$order,
+											'delete',
+											$here,
+											__( 'Delete permanently', 'encantees' ),
+											'button enc-order__delete',
+											array(
+												/* translators: %s: order number. */
+												'title' => sprintf( __( 'Delete order #%s for good?', 'encantees' ), $order->get_order_number() ),
+												'text'  => __( 'This can’t be undone.', 'encantees' ),
+												'yes'   => __( 'Delete for good', 'encantees' ),
+											)
+										);
+										encantees_order_bin_button( $order, 'restore', $here, __( 'Restore', 'encantees' ), 'button button-primary' );
+										?>
+									<?php endif; ?>
+								<?php else : ?>
+								<?php if ( $can_delete ) : ?>
+									<?php
+									encantees_order_bin_button(
+										$order,
+										'trash',
+										$here,
+										__( 'Delete', 'encantees' ),
+										'button enc-order__delete',
+										array(
+											/* translators: %s: order number. */
+											'title' => sprintf( __( 'Move order #%s to the bin?', 'encantees' ), $order->get_order_number() ),
+											'text'  => __( 'You can restore it from the Bin tab.', 'encantees' ),
+											'yes'   => __( 'Move to bin', 'encantees' ),
+										)
+									);
+									?>
+								<?php endif; ?>
 								<?php if ( $wa ) : ?>
 									<a class="button" href="<?php echo esc_url( $wa ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'WhatsApp the customer', 'encantees' ); ?></a>
 								<?php endif; ?>
@@ -647,6 +865,7 @@ function encantees_orders_page() {
 										<?php wp_nonce_field( 'encantees_order_done_' . $order->get_id() ); ?>
 										<button type="submit" class="button button-primary" title="<?php esc_attr_e( 'Use this once the order is sent. WooCommerce emails the customer.', 'encantees' ); ?>"><?php esc_html_e( 'Mark completed', 'encantees' ); ?></button>
 									</form>
+								<?php endif; ?>
 								<?php endif; ?>
 							</div>
 						</footer>
@@ -837,8 +1056,9 @@ function encantees_orders_styles( $hook ) {
 .enc-orders__tabs a:focus{box-shadow:0 0 0 2px #D4AF37}
 .enc-orders__empty{padding:48px 24px;border:1px dashed #c3c4c7;border-radius:12px;background:#fff;text-align:center;color:#50575e}
 .enc-orders__empty .dashicons{width:40px;height:40px;font-size:40px;color:#c3c4c7}
-.enc-order{margin:0 0 14px;border:1px solid #dcdcde;border-radius:12px;background:#fff;overflow:hidden}
-.enc-order__top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:14px 18px;border-bottom:1px solid #f0f0f1;background:#fbfaf7}
+.enc-order{position:relative;margin:0 0 14px;border:1px solid #dcdcde;border-radius:12px;background:#fff}
+.enc-order:focus-within{z-index:2}
+.enc-order__top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:14px 18px;border-bottom:1px solid #f0f0f1;border-radius:11px 11px 0 0;background:#fbfaf7}
 .enc-order__num{color:#0B1F3B;font-size:17px;font-weight:700;text-decoration:none}
 .enc-order__status{display:inline-flex;align-items:center;min-height:24px;padding:0 10px;border-radius:999px;background:#e5e5e5;color:#454545;font-size:12px;font-weight:600}
 .enc-order__status--processing{background:#c6e1c6;color:#2c4700}
@@ -869,6 +1089,33 @@ function encantees_orders_styles( $hook ) {
 .enc-order__hint{margin:0;font-weight:600;color:#0B1F3B}
 .enc-order__actions{display:flex;flex-wrap:wrap;gap:8px;margin-left:auto}
 .enc-order__actions form{margin:0}
+.enc-order__actions .enc-order__delete{border-color:#e6b8b8;color:#b32d2e}
+.enc-order__actions .enc-order__delete:hover,.enc-order__actions .enc-order__delete:focus{border-color:#b32d2e;background:#fcf0f1;color:#8a2424}
+.enc-order__status--trash{background:#f0f0f1;color:#50575e}
+.enc-drop{position:relative}
+.enc-drop>summary{list-style:none}
+.enc-drop>summary::-webkit-details-marker{display:none}
+.enc-drop[open]>summary{border-color:#b32d2e;background:#fcf0f1;color:#8a2424}
+.enc-drop__box{position:absolute;top:calc(100% + 10px);right:0;z-index:30;width:320px;max-width:calc(100vw - 48px);padding:18px;border:1px solid rgba(11,31,59,.1);border-radius:14px;background:#fff;box-shadow:0 18px 42px rgba(11,31,59,.16),0 2px 8px rgba(11,31,59,.06);text-align:left;animation:enc-drop-in .16s ease-out}
+.enc-drop__box::before{content:"";position:absolute;top:-6px;right:24px;width:10px;height:10px;border-top:1px solid rgba(11,31,59,.1);border-left:1px solid rgba(11,31,59,.1);background:#fff;transform:rotate(45deg)}
+.enc-drop__head{display:flex;align-items:flex-start;gap:12px}
+.enc-drop__icon{flex:none;display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:10px;background:#fcf0f1;color:#b32d2e}
+.enc-drop__copy{min-width:0;flex:1}
+.enc-drop__title{margin:1px 0 4px !important;color:#0B1F3B;font-size:14px;font-weight:700;line-height:1.35}
+.enc-drop__text{margin:0 !important;color:#5B6577;font-size:13px;line-height:1.45}
+.enc-drop__actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px;padding-top:14px;border-top:1px solid #f0f0f1}
+.enc-drop__actions form{margin:0;display:flex}
+.enc-drop__actions .button{flex:1;width:100%;min-height:36px;padding:0 14px;border-radius:8px;font-size:13px;font-weight:600;line-height:34px;text-align:center;box-shadow:none;transition:background-color .15s ease,border-color .15s ease,color .15s ease}
+.enc-drop__actions .enc-drop__cancel{border:1px solid #d5d9df;background:#fff;color:#0B1F3B}
+.enc-drop__actions .enc-drop__cancel:hover{border-color:#aeb6c2;background:#f7f5f0;color:#0B1F3B}
+.enc-drop__actions .enc-drop__cancel:focus{border-color:#d5d9df;background:#fff;color:#0B1F3B;outline:none;box-shadow:none}
+.enc-drop__actions .enc-drop__cancel:focus-visible{border-color:#0B1F3B;box-shadow:0 0 0 2px rgba(11,31,59,.18)}
+.enc-drop__actions .enc-drop__yes{border:1px solid #b32d2e;background:#b32d2e;color:#fff}
+.enc-drop__actions .enc-drop__yes:hover,.enc-drop__actions .enc-drop__yes:focus{border-color:#8a2424;background:#8a2424;color:#fff;outline:none;box-shadow:none}
+.enc-drop__actions .enc-drop__yes:focus-visible{box-shadow:0 0 0 2px rgba(179,45,46,.3)}
+@keyframes enc-drop-in{from{opacity:0;transform:translateY(-4px) scale(.98)}to{opacity:1;transform:none}}
+.enc-orders__binned{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px}
+.enc-orders__binned form{margin:6px 0}
 .enc-orders__pages{margin:18px 0}
 .enc-orders__pages .page-numbers{display:inline-block;min-width:32px;padding:6px 10px;margin-right:4px;border:1px solid #dcdcde;border-radius:6px;background:#fff;text-align:center;text-decoration:none}
 .enc-orders__pages .page-numbers.current{border-color:#0B1F3B;background:#0B1F3B;color:#fff}
@@ -904,10 +1151,35 @@ function encantees_orders_styles( $hook ) {
 .enc-orders__logto{color:#646970}
 .enc-orders__logerr{padding:6px 8px;border-left:3px solid #d63638;background:#fcf0f1;color:#8a2424}
 @media (max-width:1280px){.enc-orders__grid{grid-template-columns:minmax(0,1fr)}.enc-orders__side{position:static}}
-@media (max-width:782px){.enc-order__body{grid-template-columns:minmax(0,1fr)}.enc-order__total{margin-left:0}.enc-order__actions{margin-left:0}}
+@media (max-width:782px){.enc-order__body{grid-template-columns:minmax(0,1fr)}.enc-order__total{margin-left:0}.enc-order__actions{margin-left:0}.enc-drop__box{right:auto;left:0}.enc-drop__box::before{right:auto;left:22px}}
 ';
 	wp_register_style( 'encantees-orders', false, array(), ENCANTEES_VERSION );
 	wp_enqueue_style( 'encantees-orders' );
 	wp_add_inline_style( 'encantees-orders', $css );
+
+	// The drop-down confirm boxes: Cancel, a click outside or Esc closes them; one open at a time.
+	$js = "(function () {
+	function boxes() { return Array.prototype.slice.call(document.querySelectorAll('details.enc-drop[open]')); }
+	function shut(d, focus) { d.open = false; if (focus) { d.querySelector('summary').focus(); } }
+	document.addEventListener('toggle', function (e) {
+		var d = e.target;
+		if (!d.matches || !d.matches('details.enc-drop') || !d.open) { return; }
+		boxes().forEach(function (o) { if (o !== d) { shut(o, false); } });
+		var cancel = d.querySelector('[data-enc-drop-cancel]');
+		if (cancel) { cancel.focus(); }
+	}, true);
+	document.addEventListener('click', function (e) {
+		var cancel = e.target.closest('[data-enc-drop-cancel]');
+		boxes().forEach(function (d) {
+			if (cancel && d.contains(cancel)) { shut(d, true); } else if (!d.contains(e.target)) { shut(d, false); }
+		});
+	});
+	document.addEventListener('keydown', function (e) {
+		if (e.key === 'Escape') { boxes().forEach(function (d) { shut(d, true); }); }
+	});
+}());";
+	wp_register_script( 'encantees-orders', false, array(), ENCANTEES_VERSION, true );
+	wp_enqueue_script( 'encantees-orders' );
+	wp_add_inline_script( 'encantees-orders', $js );
 }
 add_action( 'admin_enqueue_scripts', 'encantees_orders_styles' );

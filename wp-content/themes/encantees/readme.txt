@@ -1,5 +1,5 @@
 === Encantees ===
-Version: 1.8.8
+Version: 1.8.10
 Requires: WordPress 6.3+, PHP 7.4+, WooCommerce 8.0+
 
 Custom WooCommerce theme for Encantees, a perfume house selling its own perfumes (Version 5 "Studio" design).
@@ -222,6 +222,9 @@ Orders (admin menu, under Deal of the day):
   message and what to do about payment. "Mark completed" once it's sent: WooCommerce then
   emails the customer. Refunds, invoices and edits: "Open order" (WooCommerce's order screen).
   The red number on the menu = orders waiting to be packed.
+  "Delete" moves an order to the Bin (a small box under the button asks first, and the message has an Undo). The Bin
+  tab appears while it has orders: "Restore" brings one back as it was, "Delete permanently"
+  removes it for good. Stock and order numbers aren't changed. Shop managers and admins only.
 
 Order numbers (Orders page, right-hand box):
   Orders are numbered ENC-1001, ENC-1002… everywhere customers and you see them (emails,

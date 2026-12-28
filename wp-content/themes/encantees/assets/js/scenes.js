@@ -144,8 +144,9 @@
 
 		/* Everything that comes in with a scene: used for each change and for the first scene on load. */
 		function enter(timeline, p, dir, at, first) {
-			timeline.fromTo(p.bottle, { x: first ? 0 : dir * 140, y: first ? 70 : 50, rotation: first ? 0 : dir * 8, scale: 0.86, opacity: 0, filter: 'blur(10px) brightness(1.7)' },
-				{ x: 0, y: 0, rotation: 0, scale: 1, opacity: 1, filter: 'blur(0px) brightness(1)', duration: 1.25, ease: 'expo.out', clearProps: 'filter' }, at);
+			// Position, scale, turn and fade only: phones move these without redrawing the bottle.
+			timeline.fromTo(p.bottle, { x: first ? 0 : dir * 140, y: first ? 70 : 50, rotation: first ? 0 : dir * 8, scale: 0.86, opacity: 0 },
+				{ x: 0, y: 0, rotation: 0, scale: 1, opacity: 1, duration: 1.25, ease: 'expo.out' }, at);
 			if (p.glow) { timeline.fromTo(p.glow, { opacity: 0 }, { opacity: 1, duration: 1 }, at + 0.05); }
 			if (p.ghost) { timeline.fromTo(p.ghost, { x: dir * 220, opacity: 0 }, { x: 0, opacity: 1, duration: 1.6, ease: 'expo.out' }, at - 0.05); }
 			if (p.eyebrow) { timeline.fromTo(p.eyebrow, { y: 16, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6 }, at + 0.15); }
@@ -257,7 +258,7 @@
 			}
 
 			// Out: the old bottle slides and turns away, the words lift off, the particles drift up.
-			tl.fromTo(a.bottle, { filter: 'blur(0px) brightness(1)' }, { x: -dir * 140, rotation: -dir * 7, scale: 0.94, opacity: 0, filter: 'blur(8px) brightness(1.6)', duration: 0.55, ease: 'power2.in', immediateRender: false }, 0);
+			tl.to(a.bottle, { x: -dir * 140, rotation: -dir * 7, scale: 0.94, opacity: 0, duration: 0.55, ease: 'power2.in' }, 0);
 			if (a.chars.length) { tl.to(a.chars, { yPercent: -110, opacity: 0, duration: 0.35, stagger: 0.015, ease: 'power2.in' }, 0); }
 			if (words(a).length) { tl.to(words(a), { y: -14, opacity: 0, duration: 0.3, stagger: 0.03, ease: 'power2.in' }, 0); }
 			if (particles(a).length) { tl.to(particles(a), { y: -60, opacity: 0, duration: 0.5, stagger: 0.01, ease: 'power2.in' }, 0); }
@@ -396,6 +397,13 @@
 		intro();
 		playLoops(parts[0], true);
 		startFill(1.6);
+
+		// Decode the other bottles now, so a scene's first appearance doesn't stall a frame.
+		window.addEventListener('load', function () {
+			all('.enc-scene__bottle', root).forEach(function (img) {
+				if (img.decode) { img.decode().catch(function () {}); }
+			});
+		});
 	}
 
 	/* Without GSAP (blocked or failed to load) the hero still changes, with a plain switch. */

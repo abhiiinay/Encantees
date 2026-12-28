@@ -52,7 +52,6 @@ $encantees_making = encantees_mod( 'show_making' ) ? encantees_making_steps() : 
 			<?php
 			$encantees_p      = $encantees_scene['product'];
 			$encantees_bottle = $encantees_scene['bottle'];
-			$encantees_num    = sprintf( '%02d', $encantees_i + 1 );
 			$encantees_photo  = $encantees_scene['bg'] && wp_attachment_is_image( $encantees_scene['bg'] );
 			?>
 			<div class="enc-scene enc-scene--<?php echo esc_attr( $encantees_scene['style'] ); ?><?php echo 0 === $encantees_i ? ' is-on' : ' is-wait'; ?><?php echo $encantees_photo ? ' has-photo' : ''; ?>" data-enc-scene data-style="<?php echo esc_attr( $encantees_scene['style'] ); ?>" data-tone="<?php echo esc_attr( $encantees_scene['tone'] ); ?>" data-name="<?php echo esc_attr( $encantees_scene['name'] ); ?>" role="group" aria-roledescription="<?php esc_attr_e( 'slide', 'encantees' ); ?>" aria-label="<?php echo esc_attr( sprintf( /* translators: 1: number, 2: how many, 3: perfume. */ __( '%1$d of %2$d: %3$s', 'encantees' ), $encantees_i + 1, $encantees_scene_count, $encantees_scene['name'] ) ); ?>"<?php echo $encantees_i ? ' inert aria-hidden="true"' : ''; ?>>
@@ -84,7 +83,6 @@ $encantees_making = encantees_mod( 'show_making' ) ? encantees_making_steps() : 
 				<div class="enc-scene__wrap">
 					<div class="enc-scene__copy">
 						<div class="enc-scene__head">
-							<p class="enc-scene__rise enc-scene__eyebrow" style="--d: 0ms"><span><?php echo esc_html( $encantees_num ); ?></span><?php echo '' !== $encantees_scene['label'] ? ' — ' . esc_html( $encantees_scene['label'] ) : ''; ?></p>
 							<h2 class="enc-scene__rise enc-scene__title<?php echo mb_strlen( $encantees_scene['name'] ) > 9 ? ' is-long' : ''; ?>" style="--d: 30ms"><?php echo esc_html( $encantees_scene['name'] ); ?></h2>
 							<?php if ( '' !== $encantees_scene['line'] ) : ?>
 								<p class="enc-scene__rise enc-scene__line" style="--d: 80ms"><?php echo esc_html( $encantees_scene['line'] ); ?></p>

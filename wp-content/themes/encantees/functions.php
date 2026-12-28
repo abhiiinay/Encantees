@@ -9,7 +9,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'ENCANTEES_VERSION', '1.8.6' );
+define( 'ENCANTEES_VERSION', '1.8.7' );
 define( 'ENCANTEES_DIR', get_template_directory() );
 define( 'ENCANTEES_URI', get_template_directory_uri() );
 

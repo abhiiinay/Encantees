@@ -2132,9 +2132,9 @@ h1, h2, h3, h4 { font-family: var(--enc-head); }
 
 /* Slow light that keeps moving: smoke, beams, sun rays, water lines */
 .enc-scene__fx { position: absolute; inset: 0; overflow: hidden; }
-.enc-scene__smoke { position: absolute; border-radius: 50%; background: radial-gradient(closest-side, rgba(235, 185, 200, .2), rgba(235, 185, 200, 0)); filter: blur(18px); animation: enc-sc-drift 16s ease-in-out infinite alternate; }
+.enc-scene__smoke { position: absolute; border-radius: 50%; background: radial-gradient(closest-side, rgba(235, 185, 200, .2), rgba(235, 185, 200, 0)); animation: enc-sc-drift 16s ease-in-out infinite alternate; }
 .enc-scene__smoke--gold { background: radial-gradient(closest-side, rgba(212, 175, 55, .14), rgba(212, 175, 55, 0)); }
-.enc-scene__ray { position: absolute; top: -80px; height: 1100px; transform-origin: 50% 0; background: linear-gradient(to bottom, rgba(200, 240, 255, .24), rgba(200, 240, 255, 0) 78%); filter: blur(6px); animation: enc-sc-ray 5s ease-in-out infinite alternate; }
+.enc-scene__ray { position: absolute; top: -80px; height: 1100px; transform-origin: 50% 0; background: linear-gradient(to bottom, rgba(200, 240, 255, .24), rgba(200, 240, 255, 0) 78%); -webkit-mask-image: linear-gradient(90deg, transparent, #000 35%, #000 65%, transparent); mask-image: linear-gradient(90deg, transparent, #000 35%, #000 65%, transparent); animation: enc-sc-ray 5s ease-in-out infinite alternate; }
 .enc-scene__ray--sun { background: linear-gradient(to bottom, rgba(255, 238, 200, .85), rgba(255, 238, 200, 0) 75%); }
 .enc-scene__waves { position: absolute; left: 0; right: 0; top: 110px; height: 300px; overflow: hidden; opacity: .7; }
 .enc-scene__waves svg { display: block; width: 200%; height: 100%; animation: enc-sc-waves 12s linear infinite; }
@@ -2192,8 +2192,7 @@ h1, h2, h3, h4 { font-family: var(--enc-head); }
 
 /* Words: sized to fit the screen's height, so nothing runs under the arrows */
 .enc-scene__copy { position: absolute; left: var(--enc-pad); top: var(--top); bottom: var(--bottom); display: flex; flex-direction: column; justify-content: center; width: min(520px, 38%); color: var(--t-ink); }
-.enc-scene__eyebrow { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .22em; text-transform: uppercase; color: var(--t-gold); }
-.enc-scene__title { margin: clamp(8px, 1.4vh, 14px) 0 0; padding-bottom: .08em; overflow: hidden; font-family: var(--enc-head); font-size: clamp(52px, min(7vw, 12.5vh), 124px); font-weight: 800; line-height: .95; letter-spacing: -.055em; color: var(--t-ink); }
+.enc-scene__title { margin: 0; padding-bottom: .08em; overflow: hidden; font-family: var(--enc-head); font-size: clamp(52px, min(7vw, 12.5vh), 124px); font-weight: 800; line-height: .95; letter-spacing: -.055em; color: var(--t-ink); }
 .enc-scene__title.is-long { font-size: clamp(42px, min(5vw, 9vh), 92px); letter-spacing: -.045em; }
 .enc-scene__word { display: inline-block; white-space: nowrap; }
 .enc-scene__char { display: inline-block; }
@@ -2267,12 +2266,34 @@ h1, h2, h3, h4 { font-family: var(--enc-head); }
 @keyframes enc-sc-ray { from { opacity: .45; } to { opacity: 1; } }
 @keyframes enc-sc-waves { from { transform: translateX(-50%); } to { transform: translateX(0); } }
 
+/* Smooth motion: what moves is drawn once as its own layer and only moved or faded after that. */
+.enc-scene.is-on .enc-scene__bottle-wrap,
+.enc-scene.is-out .enc-scene__bottle-wrap,
+.enc-scene.is-on .enc-scene__float,
+.enc-scene.is-on .enc-scene__glow,
+.enc-scene.is-on .enc-scene__ghost,
+.enc-scene.is-out .enc-scene__ghost,
+.enc-scenes__wash,
+.enc-scenes__bloom,
+.enc-scenes__fword { will-change: transform, opacity; }
+.enc-scene.is-on .enc-scene__bg,
+.enc-scene.is-out .enc-scene__bg,
+.enc-scene.is-on .enc-scene__fx,
+.enc-scene.is-out .enc-scene__fx { will-change: opacity; }
+.enc-scene__stage,
+.enc-scene__copy { will-change: transform; }
+
 /* Tablets: the collection list steps aside, the bottle moves right. */
 @media (max-width: 1100px) {
 	.enc-scenes { --bh: clamp(320px, 50vh, 480px); --sx: 70%; }
 	.enc-scenes__index { display: none; }
 	.enc-scene__copy { width: min(460px, 52%); }
 	.enc-scene__layer { left: 14.5%; right: -14.5%; }
+	/* Phones and tablets: no blur on the petals, no bottle reflection, no frosted glass behind the
+	   header (it is 97% solid anyway), so every frame stays light. */
+	.enc-scene__p { filter: none; }
+	.enc-scene__bottle { -webkit-box-reflect: unset; }
+	.enc-nav { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(11, 31, 59, .97); }
 }
 
 /* Phones: name at the top, bottle in the middle, notes, price and buttons below. */
@@ -2287,10 +2308,8 @@ h1, h2, h3, h4 { font-family: var(--enc-head); }
 	.enc-scene__p--m { display: block; }
 	.enc-scene__ghost,
 	.enc-scenes__fword { font-size: 140px; }
-	.enc-scene__bottle { -webkit-box-reflect: below 0 linear-gradient(rgba(255, 255, 255, 0) 90%, rgba(255, 255, 255, .1)); }
 	.enc-scene__copy { inset: 0; justify-content: space-between; width: auto; padding: 88px 22px 100px; }
-	.enc-scene__eyebrow { font-size: 10px; letter-spacing: .2em; }
-	.enc-scene__title { margin-top: 6px; font-size: clamp(40px, 15vw, 62px); letter-spacing: -.05em; }
+	.enc-scene__title { font-size: clamp(40px, 15vw, 62px); letter-spacing: -.05em; }
 	.enc-scene__title.is-long { font-size: clamp(34px, 11vw, 48px); }
 	.enc-scene__line { max-width: 320px; margin-top: 8px; font-size: 14px; line-height: 1.4; }
 	.enc-scene__foot { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px 10px; }

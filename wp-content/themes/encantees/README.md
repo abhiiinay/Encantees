@@ -4,7 +4,7 @@ A custom WordPress + WooCommerce theme for **Encantess**, a perfume house that s
 It covers the whole store: home page, shop, product pages, cart, checkout and thank-you page. It also
 adds two admin pages for the shop owner: **Deal of the day** and **Orders**.
 
-> **Version 1.8.6** · Tested on WordPress 7.2, WooCommerce 11.4.1 and PHP 8.3
+> **Version 1.8.7** · Tested on WordPress 7.2, WooCommerce 11.4.1 and PHP 8.3
 
 > **Name check:** the logo says **ENCANTESS**, while the theme, its texts and the current Site Title
 > say **Encantees**. Confirm the spelling with the client before launch (see [Before launch](#before-launch)).
@@ -53,9 +53,13 @@ off in the Customizer.
 
 **Hero, two styles** (Customize → Encantees home page → Hero → Hero style):
 - **Scenes** (default): one full-screen scene per perfume, built from the product itself (short name,
-  type and size, pitch, notes, live price, AJAX Add to cart). Long product names are shortened for the
-  big name ("Deniz Eau de Parfum 50ml" → "Deniz", with "Eau de Parfum · 50 ml" above it), and the text
-  sizes follow the screen height, so the hero always fits.
+  pitch, notes, live price, AJAX Add to cart). Long product names are shortened for the big name
+  ("Deniz Eau de Parfum 50ml" → "Deniz"), and the text sizes follow the screen height, so the hero
+  always fits.
+  Smooth on phones and tablets: changes animate only position, scale, turn and opacity; the bottle,
+  glow, background and light burst are their own layers (drawn once, then moved); the smoke and beams
+  are soft gradients, not live blur; below 1100 px the petals lose their blur, the bottle its reflection
+  and the header its frosted glass (it is 97% solid); the bottle pictures are decoded after load.
   Each change is a GSAP timeline (`assets/js/scenes.js`): the old bottle slides and turns away while a
   burst of light grows from it, the background crossfades under the light, the next bottle rises in
   with a little scale and turn, the name builds letter by letter, the notes, price and buttons follow,
@@ -452,6 +456,7 @@ everywhere, including inside saved settings:
 
 | Version | Changes |
 |---|---|
+| 1.8.7 | Smoother hero changes on phones and tablets (no animated filters, layers drawn once, no live blur, no reflection or frosted header below 1100 px, bottles decoded after load). Type and size label removed from above the name |
 | 1.8.6 | Fade-in animations on scroll for the home sections, shop, product, About, Contact, blog and footer; the top of inner pages fades in on load. Cart, checkout and account left still; off for reduced motion |
 | 1.8.5 | Scenes hero rebuilt with GSAP to the brief: slide-out and turn, background crossfade through the light burst, bottle reveal with scale and turn, name letter by letter, staggered notes, particles in by depth; constant float and drift, mouse lean and scroll parallax; entrance on page load. Autoplay every 3 s with a pause button and no pause on hover. Hero fits the screen height (also with the admin bar): short names, type and size above the name, two-line description. Theme cut-outs found for longer product names. Front particles kept clear of the bottle |
 | 1.8.4 | Scenes hero: one full-screen scene per perfume with the light-burst change from the reel, four drawn scene styles picked from the notes, collection list, arrows, swipe, arrow keys, autoplay with pause, mouse lean, phone and tablet layouts, reduced-motion fade. "Home page scene" product tab (show, style, bottle cut-out, background photos). Hero style switch in the Customizer; the magazine cover stays as the other choice. Bottle cut-outs for Kenzar, Deniz and Zest |

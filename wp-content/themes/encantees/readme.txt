@@ -1,5 +1,5 @@
 === Encantees ===
-Version: 1.8.6
+Version: 1.8.7
 Requires: WordPress 6.3+, PHP 7.4+, WooCommerce 8.0+
 
 Custom WooCommerce theme for Encantees, a perfume house selling its own perfumes (Version 5 "Studio" design).
@@ -99,9 +99,8 @@ without them the footer lists the pages that exist, like Privacy policy).
                        visitors who turn off motion on their device. Each perfume is set under
                        Products → Edit → Home page scene (section 2).
                        The big name is the product's Short name, or its name without "Eau de Parfum"
-                       and the size ("Deniz Eau de Parfum" shows as "Deniz"). The line above it is the
-                       Subtitle, else the type and size found in the name or short description. The
-                       line under it is the One-line pitch, else the start of the short description.
+                       and the size ("Deniz Eau de Parfum" shows as "Deniz"). The line under it is
+                       the One-line pitch, else the start of the short description.
                        Magazine cover: top line, big word (empty = site title), sale headline and
                        text, button, quiz link, duo offer, round badge, bottle image. These settings
                        only show when Magazine cover is picked.
